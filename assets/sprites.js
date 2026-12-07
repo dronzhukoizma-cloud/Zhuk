@@ -136,6 +136,7 @@ const ROLES={
   scav:   {coat:'#566f2c',pants:'#4d4535',boots:'#2a221b',head:'cap',hat:'#6e5536',pack:'#7a5a33',belt:'#3a2a1c',weap:'pick',lamp:true},
   kasper: {coat:'#4a4458',pants:'#3a3530',boots:'#221c18',head:'shroom',hood:'#3a3448',belt:'#2a2018',beard:'#9a968a',rag:true,shrooms:true},
   beret:  {coat:'#4f5a38',pants:'#363b2a',boots:'#1e1a17',head:'beret',hat:'#c0222c',hair:'#2e1c14',belt:'#2a2018',weap:'rifle',vest:'#5f6b45',scarf:'#3d4a2c'},
+  keeper: {coat:'#c9a227',pants:'#2f3b3a',boots:'#1d2a2a',head:'beanie',hat:'#2f4a5a',belt:'#3a2a1c',weap:'hammer',beard:'#d6d3c8',long:true},
   driver: {coat:'#40526d',pants:'#2e3542',boots:'#1e1a17',head:'cap',hat:'#2a2f3a',belt:'#2a2018',beard:'#cfcac0',scarf:'#a8a294'}
 };
 const sc=(pts,k)=>pts.map(([x,y])=>[x*k,y*k]);
@@ -375,8 +376,8 @@ function riftSpr(st){const W=120,H=150,p=new Pn(W,H),R=rng(300);
   for(let i=0;i<8;i++){const x=30+R()*60,y=R()*140;p.ell(x,y,3+R()*3,2+R()*2,'#3a5a26',{amb:-.05});}
   p.noise(.08,9);return p.done({ay:150});}
 // БОС рівня 2 — «Ком»: безформна маса, п'ять лап спереду, паща зверху, гроно очей
-function blobSpr(leg,atk){const W=220,H=160,G=158,p=new Pn(W,H,HS*PIXK);p.f=HS;p.pop=1;const R=rng(700+leg*5+(atk?50:0));
-  const SK='#55465c',FL='#8a5866',DK='#271c2c',ph=leg>0?(leg-1)/6*Math.PI*2:0,bob=leg>0?Math.sin(ph*2)*2:0;
+function blobSpr(leg,atk,pal){const W=220,H=160,G=158,p=new Pn(W,H,HS*PIXK);p.f=HS;p.pop=1;const R=rng(700+leg*5+(atk?50:0)+(pal?300:0));
+  const SK=pal?'#3e5a5c':'#55465c',FL=pal?'#7d9c8c':'#8a5866',DK=pal?'#14262a':'#271c2c',ph=leg>0?(leg-1)/6*Math.PI*2:0,bob=leg>0?Math.sin(ph*2)*2:0;
   const cx=86,cy=G-46+bob;
   // тіло — осіла безформна маса, що розтікається по підлозі
   p.ell(cx-6,G-10,62,12,tone(SK,-.1),{amb:-.04});
@@ -395,6 +396,11 @@ function blobSpr(leg,atk){const W=220,H=160,G=158,p=new Pn(W,H,HS*PIXK);p.f=HS;p
   for(let i=0;i<4;i++)p.cap(cx-40+i*5,cy+14,cx-36+i*6,cy+26,1,.8,'#d9d2bc',{amb:-.1});
   p.cap(cx-18,cy+30,cx-30,cy+38,1.6,1.2,'#a88a74');
   for(let i=0;i<9;i++){const x=cx-40+R()*66,y=cy-6+R()*40;if(p.get(x|0,y|0)){const r=1.4+R()*1.6;p.ell(x,y,r,r,'#ffcf4a',{emit:true});p.dot(x,y,'#120404');}}
+  if(pal){// утопленик: іржаві труби, ланцюг і водорості
+    for(const[x0,y0,x1,y1]of[[cx-30,cy-6,cx-52,cy-34],[cx+20,cy-2,cx+44,cy-26],[cx-6,cy-20,cx-14,cy-52]]){p.cap(x0,y0,x1,y1,3.2,3,'#7a4a2a');p.cap(x0,y0,x1,y1,1.2,1,'#a8683a');p.ell(x1,y1,4,4,'#5a3420');p.ell(x1,y1,2,2,'#140c08');}
+    for(let i=0;i<8;i++){let x=cx-44+i*11+R()*4,y=cy-24+R()*10;for(let k=0;k<10;k++){p.ell(x,y,1.6,1.4,i%3?'#3f6b3a':'#5a8a3e');x+=Math.sin(ph+k*.7+i)*1.2;y+=2;}}
+    for(let i=0;i<6;i++)p.ell(cx-34+i*12,cy+30+Math.sin(i)*3,2.4,1.8,'#6b6f70');
+    for(let i=0;i<10;i++){const x=cx-44+R()*80,y=cy-14+R()*50;if(p.get(x|0,y|0))p.ell(x,y,1.2,1.2,'#7ee8d8',{emit:true});}}
   // паща зверху
   const mo=atk?15:7+Math.sin(ph)*1.5,mx=cx-2,my=cy-40;
   p.ell(mx,my+2,26,10+mo*.6,tone(SK,-.08));p.ell(mx,my+1,20,4+mo*.7,'#3a0a10',{emit:true});p.ell(mx,my+2+mo*.3,10,2+mo*.4,'#7a1a20',{emit:true});
@@ -1013,6 +1019,8 @@ function build(q){q=q||2;
   S.scav=H('scav',['pshl','carry'],true);S.scav.psw1=[human(ROLES.scav,0,'psw1')];S.scav.psw2=[human(ROLES.scav,0,'psw2')];
   S.recruit=H('recruit',['hang'],true);S.boss3={walk:[1,2,3,4,5,6].map(l=>boss3Spr(l,false)),stand:boss3Spr(0,false),atk:boss3Spr(0,true)};S.cmdr=[cmdrCorpseSpr()];S.kasper={hang:[0,1,2,3,4,5,6,7,8].map(ghostSpr)};S.idle=H('idle',['hang'],true);
   S.beret=H('beret',['hold','raim','rrec','hang'],true);
+  S.keeper=H('keeper',['hhold','hang'],true);S.keeper.hsw1=[human(ROLES.keeper,0,'hsw1')];S.keeper.hsw2=[human(ROLES.keeper,0,'hsw2')];
+  S.boss5={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false,1)),stand:blobSpr(0,false,1),atk:blobSpr(0,true,1)};
   S.driver={pump:[-8,-5.3,-2.7,0,2.7,5.3,8].map(e=>human(ROLES.driver,0,'pump',5,e)),hang:[human(ROLES.driver,0,'hang')],guitar:[0,1].map(e=>human(ROLES.driver,0,'guitar',5,e))};
   S.rift=[0,1,2].map(riftSpr);S.boss2={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false)),stand:blobSpr(0,false),atk:blobSpr(0,true)};S.skel=[0,1,2].map(skelSpr);S.corpse=[0,1].map(corpseSpr);S.web=[0,1].map(webSpr);S.door=doorSpr(false);S.dog={walk:[1,2,3,4,5,6].map(l=>dogSpr(l,false)),stand:dogSpr(0,false),atk:dogSpr(0,true)};
   for(const k in MUTS){S[k]={walk:[],atk:null};for(let l=1;l<=6;l++)S[k].walk.push(mutant(MUTS[k],l,false));S[k].stand=mutant(MUTS[k],0,false);S[k].atk=mutant(MUTS[k],0,true);}
