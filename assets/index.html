@@ -105,6 +105,23 @@ html,body{font-family:'Russo','Courier New',monospace}
 #menu .row{margin-top:4px}
 #menu .row button{font-size:12px;padding:7px 26px}
 }
+
+#journal{justify-content:flex-start;background:radial-gradient(ellipse at 50% 0,#2a1a0a,#050403 70%)}#journal h1{margin-top:6px}#journal .sub{margin-bottom:6px}
+#jList{width:min(760px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;text-align:left}
+#jList .jh{grid-column:1/-1}
+#jList .jh{font-family:'Pix',monospace;font-size:10px;color:#f59e0b;letter-spacing:2px;margin:8px 0 2px;border-bottom:1px solid #78350f;padding-bottom:5px}
+#jList button{min-width:0;width:100%;margin:0;text-align:left;font-size:12.5px;padding:7px 11px;border-width:1px;display:flex;justify-content:space-between;gap:10px}
+#jList button.lk{opacity:.4;filter:grayscale(1)}
+#jList button small{opacity:.6;font-size:11px;white-space:nowrap}
+#intro{position:fixed;inset:0;z-index:30;background:#000;display:none}
+#intro.on{display:flex;flex-direction:column;align-items:center}
+#introC{flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated}
+#intro .ibox{flex:none;display:flex;align-items:flex-end;gap:12px;margin:6px 0 calc(8px + env(safe-area-inset-bottom));width:min(820px,94vw);background:rgba(8,6,4,.82);border:2px solid #92400e;border-radius:6px;padding:12px 16px 10px;box-shadow:0 0 0 2px #000,0 8px 24px #000}
+#intro .itx{flex:1;font-family:'Russo',sans-serif;font-size:15px;line-height:1.4;color:#f5e6c8;min-height:4.2em;text-shadow:0 2px 2px #000}
+#intro .ibtn{display:flex;flex-direction:column;gap:6px;flex:none}
+#intro button{font-family:'Russo',sans-serif;font-size:13px;padding:6px 14px;border-radius:4px;border:1px solid #b45309;background:#3b2108;color:#fde68a}
+#intro .ipg{position:absolute;top:12px;right:16px;font-family:'Pix',monospace;font-size:9px;color:#a8a29e;letter-spacing:2px}
+@media (max-height:420px){#intro .itx{font-size:13px;min-height:4.2em}#intro .ibox{padding:8px 12px}#intro button{padding:5px 12px;font-size:12px}}
 #menu .ver{position:absolute;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));font-family:'Pix',monospace;font-size:8px;color:#78716c;letter-spacing:1px}
 </style>
 </head>
@@ -145,9 +162,9 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   <button id="bStart">Нова гра</button>
   <button id="bHelp">Як грати</button>
   </div>
-  <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bMusic">♪ Музика: увімк.</button></div>
+  <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v17.5</div>
+  <div class="ver">v17.6</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -159,6 +176,13 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   <div id="noteP" style="max-width:min(540px,80vw);background:#d8cfb0;color:#2a2118;border:3px solid #8a7a5a;padding:18px 22px;font-size:17px;line-height:1.45;text-align:left;transform:rotate(-1deg);box-shadow:0 8px 0 #000"></div>
   <button id="bNoteClose" style="margin-top:18px">Закрити</button>
 </div>
+<div class="ov" id="journal">
+  <h1 style="font-size:28px" id="jH">ЗАПИСИ</h1>
+  <div class="sub" id="jSub"></div>
+  <div id="jList"></div>
+  <button id="bJBack" style="margin-top:10px">Назад</button>
+</div>
+<div id="intro"><canvas id="introC"></canvas><div class="ibox"><div class="itx" id="introT"></div><div class="ibtn"><button id="bIntroN">Далі ▸</button><button id="bIntroS">Пропустити</button></div></div><div class="ipg" id="introP"></div></div>
 <div class="ov" id="levels">
   <h1 style="font-size:28px">ВИБІР СТАНЦІЇ</h1>
   <div id="lvList" style="display:flex;flex-direction:column;align-items:center"></div>
@@ -236,7 +260,7 @@ function applyLang(){const en=LANG==='en';
   set('#cards h1',0,'RESEARCH');set('#cards .sub',0,'Choose one upgrade');
   set('#menu h1',0,'<span class="t1">LAST</span><span class="t2">STATION</span>',1);set('#menuTag',0,'◆ METRO · YEAR ZERO ◆');set('#bResume',0,'Continue');set('#bLoad',0,'Load save');set('#bStart',0,'New game');set('#bHelp',0,'How to play');
   set('#levels h1',0,'CHOOSE STATION');set('#mapH',0,'METRO MAP');set('#bMapBack',0,'Back');set('#bNoteClose',0,'Close');set('#bLvBack',0,'Back');set('#bHelpClose',0,'Got it');
-  set('#bNext',0,'Next station ➜');set('#bKeep',0,'🚂 Stay the night');set('#bEnd',0,'🎬 Ending');set('#bAgain',0,'Again');set('#bMenu',0,'Menu');
+  set('#bJour',0,'📜 Records');set('#jH',0,'RECORDS');set('#bJBack',0,'Back');set('#bIntroN',0,'Next ▸');set('#bIntroS',0,'Skip');set('#bNext',0,'Next station ➜');set('#bKeep',0,'🚂 Stay the night');set('#bEnd',0,'🎬 Ending');set('#bAgain',0,'Again');set('#bMenu',0,'Menu');
   set('#rules',0,`<p><b>◀ ▶</b> walk. <b>Hold 🍄</b>: pay for whatever is nearby. If you run short, let go or step away and your payment comes back. The <b>pistol</b> fires, 6 rounds.</p>
 <p><b>Resources:</b> 🍄 mushrooms pay for people, tools, building and rations, ⚙️ gears for upgrades, 🧪 jars for research.</p>
 <p>Kuzma’s <b>handcar</b> arrives every morning. A recruit costs from 2 🍄 and gets pricier over time. Every morning the station eats <b>rations</b>: 1 🍄 per 3 people. If there are not enough mushrooms, people leave.</p>
@@ -1496,7 +1520,7 @@ const CINE_KASPER=[
  ['kasper',T('Командире… простирадло мене б від нього не сховало, правда? Петро казав, що я дурний.','Commander… the sheet would not have hidden me from him, would it? Petro said I was stupid.')],
  ['cmd',T('Ти не дурний, Каспере. Ти вижив — один, у темряві. Петро хотів би, щоб ти жив далі.','You are not stupid, Kasper. You survived — alone, in the dark. Petro would want you to go on living.')],
  ['kasper',T('…Нуль. Один. Два. Я піду з тобою, командире. Тільки простирадло не віддам.','…Zero. One. Two. I will go with you, commander. But I am keeping the sheet.')]];
-function startCine(x,lines,done){const P=G.player;$('banner').style.opacity=0;G.cine={x,lines,i:-1,lt:0,t:0,done};document.body.classList.add('cine');keys.l=keys.r=keys.a=keys.f=false;P.payLock=true;
+function startCine(x,lines,done){const _cid=lines===CINE_BERET?'cb':lines===CINE_BLUEPRINT?'cs':lines===CINE_PETRO?'cp':lines===CINE_KASPER?'ck':null;if(_cid)jAdd(_cid);const P=G.player;$('banner').style.opacity=0;G.cine={x,lines,i:-1,lt:0,t:0,done};document.body.classList.add('cine');keys.l=keys.r=keys.a=keys.f=false;P.payLock=true;
   $('prompt').style.display='none';lastPrompt='';$('dlgS').style.display='none';}
 function cineSay(){const C=G.cine,[who,t]=C.lines[C.i],[nm,img]=WHO[who]();
   document.querySelector('#dlg .nm').textContent=nm;document.querySelector('#dlg .face').innerHTML=`<img src="${img}">`;
@@ -1523,7 +1547,7 @@ function kStoryReady(){return G.kasp&&G.kasp.told<Math.min(KSTORY.length,G.day);
 function talkKasper(s){const K=G.kasp;
   if(K.afterPetro===1){K.afterPetro=2;startCine(s.x-15,CINE_KASPER,()=>{s.mourn=null;s.follow=true;banner(T('Каспер іде за тобою','Kasper follows you'),'#c4b5fd',1800);if(G.waitKasp){G.waitKasp=false;setTimeout(()=>{if(G&&!G.over&&!G.ending){G.day=LV().days+1;win();}},2200);}});return;}
   K.n++;s.dir=sgn(G.player.x-s.x)||1;
-  if(kStoryReady()){const i=K.told++;$('noteP').innerHTML=`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Каспер бурмоче','Kasper mutters')} · ${T('спогад','memory')} ${i+1}/${KSTORY.length}</div><i>${KSTORY[i]}</i>`;
+  if(kStoryReady()){const i=K.told++;jAdd('k'+i);$('noteP').innerHTML=`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Каспер бурмоче','Kasper mutters')} · ${T('спогад','memory')} ${i+1}/${KSTORY.length}</div><i>${KSTORY[i]}</i>`;
     $('note').classList.add('on');paused=true;keys.a=false;sfx('pick');babble(KSTORY[i],rand(90,220),34);return;}
   const t=KNONS[K.n%KNONS.length];banner(T('Каспер: ','Kasper: ')+t,'#c4b5fd',2600);babble(t,rand(90,230),14);}
 const INNER_LINES={kasper:T('Тссс! Мене не видно. Я під простирадлом — потвори мене не бачать. Ти теж не бачиш, правда? Візьми мене з собою, я покажу, де гриби найсмачніші. Хі-хі.','Shhh! I am invisible. I am under the sheet — the monsters can’t see me. You can’t either, right? Take me along, I will show you where the tastiest mushrooms are. Hee-hee.'),eng:T('Ти справжній? Ми чули поїзд… думали, ввижається. Я інженер — генератор оживлю.','Are you real? We heard a train… thought we were imagining it. I am an engineer — I will revive the generator.'),
@@ -1542,9 +1566,9 @@ function joinInner(q){if(q.role==='beret'){q.joined=true;exitRoom();const s=addS
   const s=addSurv(DOOR_X+rand(-3,3),q.role);s.lvl=q.role==='kasper'?1:2;s.dir=1;if(q.role==='guard'){const l=G.surv.filter(z=>z.role==='guard'&&z.side<0).length,r=G.surv.filter(z=>z.role==='guard'&&z.side>0).length;s.side=l<=r?-1:1;}
   banner(ln,'#fde68a',3600);babble(ln,q.role==='kasper'?rand(90,230):q.role==='scav'?190:q.role==='eng'?120:165,22);sfx('recruit');
   const n=G.inner.surv.filter(z=>z.joined).length;if(n===4)setTimeout(()=>{if(G&&G.inside)banner(T('Усі четверо з тобою. Виходь на платформу.','All four are with you. Go out to the platform.'),'#86efac',2600);},3700);}
-function readNote(n){if(!n.read){n.read=true;}const all=(G.notes||[]).concat(G.inner?[G.inner.note]:[]),k=all.filter(z=>z.read).length;
+function readNote(n){if(!n.read){n.read=true;}jAdd('n'+G.lvl+'_'+n.i);const all=(G.notes||[]).concat(G.inner?[G.inner.note]:[]),k=all.filter(z=>z.read).length;
   $('noteP').innerHTML=`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Записка','Note')} ${k}/5</div>`+notesL()[n.i]+`<div style="margin-top:14px;padding-top:10px;border-top:2px dashed #8a7a5a;font-style:italic;color:#4a3420"><b>${T('Командир','Commander')}:</b> ${repliesL()[n.i]}</div>`;$('note').classList.add('on');paused=true;keys.a=false;sfx('pick');setTimeout(()=>babble(repliesL()[n.i],110,30),400);}
-function closeNote(){$('note').classList.remove('on');if(G&&!G.over&&!$('menu').classList.contains('on'))paused=false;G.player.payLock=true;}
+function closeNote(){if(J_FROM){J_FROM=0;$('note').classList.remove('on');showJournal();return;}$('note').classList.remove('on');if(G&&!G.over&&!$('menu').classList.contains('on'))paused=false;G.player.payLock=true;}
 function drawInside(){const c=ctx,T0=VY0,now=performance.now(),P=G.player;
   c.setTransform(SC,0,0,SC,0,-VY0*SC);c.fillStyle='#0d0b09';c.fillRect(-4,T0-4,W+8,VH+8);
   // стіни: цегла і кахель
@@ -1727,7 +1751,7 @@ function pauseGame(){if(!G||G.over||$('cards').classList.contains('on'))return;p
 $('pause').onclick=pauseGame;
 $('dlgN').onclick=()=>{if(G&&G.cine)cineNext();else if(G&&G.ending)endNext();else nextTut();};
 $('dlgS').onclick=()=>endTut();
-$('bStart').onclick=()=>{audioInit();showMap();};
+$('bStart').onclick=()=>{audioInit();if(!jGet().p){playIntro(showMap);return;}showMap();};
 $('bMapBack').onclick=()=>$('map').classList.remove('on');
 $('bLvBack').onclick=()=>$('levels').classList.remove('on');
 $('bLoad').onclick=()=>{if(loadSave()){$('menu').classList.remove('on');$('bResume').style.display='none';paused=false;banner(T(`${LV().name} · День ${G.day}`,`${LV().name} · Day ${G.day}`),'#fde68a');}};
@@ -1750,6 +1774,116 @@ function showFinales(){const p=prog(),el=$('lvList');el.innerHTML='';$('levels')
     b.onclick=()=>{audioInit();$('levels').classList.remove('on');watchEnd(i);};el.append(b);});
   $('levels').classList.add('on');}
 $('bEnd').onclick=()=>{audioInit();showFinales();};
+/* ===== журнал записів ===== */
+const JKEY='laststation_journal';let J_FROM=0;
+function jGet(){try{return JSON.parse(localStorage.getItem(JKEY))||{};}catch(e){return{};}}
+function jAdd(id){const j=jGet();if(j[id])return;j[id]=1;try{localStorage.setItem(JKEY,JSON.stringify(j));}catch(e){}}
+function cineHTML(lines){return lines.map(([w,t])=>`<p style="margin:0 0 8px"><b>${WHO[w]()[0]}:</b> ${t}</p>`).join('');}
+function jEntries(){const p=prog(),E=[];
+  const note=(lv,i,arr,rep,who)=>({id:'n'+lv+'_'+i,lv,lt:T('Записка','Note')+' '+(i+1),t:T('Записка','Note')+' '+(i+1)+' · '+(x=>x.length>30?x.slice(0,x.lastIndexOf(' ',30))+'…':x)(arr[i].replace(/[«»“”]/g,'')),
+    h:()=>`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${who} · ${T('записка','note')} ${i+1}</div>`+arr[i]+(rep?`<div style="margin-top:14px;padding-top:10px;border-top:2px dashed #8a7a5a;font-style:italic;color:#4a3420"><b>${T('Командир','Commander')}:</b> ${rep[i]}</div>`:'')});
+  E.push({id:'p',lv:0,t:T('▶ Пролог: Рік нульовий','▶ Prologue: Year Zero'),play:1});
+  E.push({id:'e0',lv:0,t:T('Фінал: «Остання» вистояла','Ending: the Last Station held'),h:()=>END_LINES.concat([END_LAST]).map(x=>`<p style="margin:0 0 8px">${x}</p>`).join(''),ok:p.unlocked>0});
+  NOTES2.forEach((_,i)=>E.push(note(1,i,NOTES2,NOTE_REPLY2,T('Безіменна','Nameless'))));
+  E.push({id:'e1',lv:1,t:T('Фінал: гілку відновлено','Ending: the branch restored'),h:()=>END2.map(x=>`<p style="margin:0 0 8px">${x}</p>`).join(''),ok:p.unlocked>1});
+  NOTES3.forEach((_,i)=>E.push(note(2,i,NOTES3,NOTE_REPLY3,T('Зарічна','Zarichna'))));
+  KSTORY.forEach((k,i)=>E.push({id:'k'+i,lv:2,lt:T('Спогад Каспера ','Kasper’s memory ')+(i+1),t:T('Каспер бурмоче · спогад ','Kasper mutters · memory ')+(i+1),h:()=>`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Каспер бурмоче','Kasper mutters')} · ${T('спогад','memory')} ${i+1}/${KSTORY.length}</div><i>${k}</i>`}));
+  E.push({id:'cp',lv:2,t:T('Розмова: кашкет Петра','Talk: Petro’s cap'),h:()=>cineHTML(CINE_PETRO)});
+  E.push({id:'ck',lv:2,t:T('Розмова: Каспер іде з нами','Talk: Kasper comes along'),h:()=>cineHTML(CINE_KASPER)});
+  E.push({id:'e2',lv:2,t:T('Фінал: Зарічну відроджено','Ending: Zarichna reborn'),h:()=>END3.map(x=>`<p style="margin:0 0 8px">${x}</p>`).join(''),ok:p.unlocked>2});
+  NOTES4.forEach((_,i)=>E.push(note(3,i,NOTES4,NOTE_REPLY4,T('Бастіон','Bastion'))));
+  E.push({id:'cb',lv:3,t:T('Розмова: Берет','Talk: Beret'),h:()=>cineHTML(CINE_BERET)});
+  E.push({id:'cs',lv:3,t:T('Розмова: креслення снайперки','Talk: the sniper blueprints'),h:()=>cineHTML(CINE_BLUEPRINT)});
+  E.push({id:'e3',lv:3,t:T('Фінал: Бастіон відчинено','Ending: the Bastion is open'),h:()=>END4.map(x=>`<p style="margin:0 0 8px">${x}</p>`).join(''),ok:p.unlocked>3});
+  const j=jGet();E.forEach(e=>{if(e.ok===undefined)e.ok=e.id==='p'?true:!!j[e.id];});return E;}
+function showJournal(){const E=jEntries(),el=$('jList');el.innerHTML='';const p=prog();
+  const got=E.filter(e=>e.ok).length;$('jSub').textContent=T(`Знайдено: ${got} з ${E.length}`,`Found: ${got} of ${E.length}`);
+  const heads=[T('ПРОЛОГ · 1. ОСТАННЯ','PROLOGUE · 1. LAST STATION'),'2. '+LEVELS[1].name.toUpperCase(),'3. '+LEVELS[2].name.toUpperCase(),'4. '+LEVELS[3].name.toUpperCase()];
+  let lv=-1;for(const e of E){if(e.lv!==lv){lv=e.lv;if(lv>p.unlocked)break;const h=document.createElement('div');h.className='jh';h.textContent=heads[lv];el.append(h);}
+    const b=document.createElement('button');if(!e.ok)b.className='lk';
+    b.innerHTML=e.ok?`<span>${e.t}</span><small>${e.play?T('дивитись','watch'):T('читати','read')}</small>`:`<span>🔒 ${e.lt||(e.id[0]==='e'?T('Фінал','Ending'):T('Розмова','Talk'))}</span><small>${e.id[0]==='e'?T('пройди рівень','beat the level'):T('ще не знайдено','not found yet')}</small>`;
+    b.onclick=()=>{if(!e.ok){sfx('thud');return;}audioInit();$('journal').classList.remove('on');if(e.play){playIntro(showJournal);return;}
+      J_FROM=1;$('noteP').innerHTML=e.h();$('note').classList.add('on');sfx('pick');};el.append(b);}
+  if(p.unlocked<3){const h=document.createElement('div');h.className='jh';h.style.opacity=.5;h.textContent=T('… ДАЛІ ПО ТУНЕЛЮ — ТЕМРЯВА','… FURTHER DOWN THE TUNNEL — DARKNESS');el.append(h);}
+  $('journal').classList.add('on');}
+$('bJour').onclick=()=>{audioInit();showJournal();};
+$('bJBack').onclick=()=>$('journal').classList.remove('on');
+
+/* ===== пролог ===== */
+const INTRO=[
+ T('Рік нульовий. Ніхто вже не пам’ятає, хто натиснув першим. Небо над містом спалахнуло — і згасло на довгі роки.','Year zero. Nobody remembers anymore who pressed first. The sky over the city flared — and went dark for years.'),
+ T('Попіл падав, як сніг, що не тане. Лічильники тріщали так, що їх вимикали — аби не збожеволіти. Нагорі лишилися тільки радіація й тиша.','Ash fell like snow that never melts. The counters crackled so hard people switched them off to stay sane. Up top only radiation and silence remained.'),
+ T('Хто встиг — спустився в метро. Гермодвері зачинилися за останніми. Станції стали містами, а тунелі — кордонами.','Those who made it went down into the metro. The blast doors closed behind the last of them. Stations became towns, and tunnels became borders.'),
+ T('Радіація не вбила все. Вона виростила нове: світні гриби у вогких перегонах… і тих, хто ними живиться. А потім — і нами.','Radiation did not kill everything. It grew something new: glowing mushrooms in the damp tunnels… and those who feed on them. And then — on us.'),
+ T('Зв’язок між станціями обірвався. Рація шипить порожнечею. Одні кажуть — лінія вимерла. Інші — що десь у темряві ще горить світло.','The link between stations broke. The radio hisses emptiness. Some say the line is dead. Others — that somewhere in the dark a light still burns.'),
+ T('Ти — командир «Останньої», кінцевої станції гілки. У тебе старий генератор, жменя людей і Кузьма на дрезині, що возить гриби з далеких перегонів.','You are the commander of the Last Station, the end of the line. You have an old generator, a handful of people, and Kuzma on his handcar, bringing mushrooms from distant tunnels.'),
+ T('Поки гуде генератор — станція жива. Тримай світло. Протримайся.','While the generator hums, the station lives. Keep the light on. Hold out.')];
+let IN=null;
+function playIntro(done){jAdd('p');IN={i:-1,t:0,lt:0,done,ash:[],raf:0};$('intro').classList.add('on');const cv=$('introC');cv.width=240;cv.height=135;introNext();
+  let last=performance.now();const loop=now=>{if(!IN)return;const dt=Math.min(.05,(now-last)/1000);last=now;IN.t+=dt;IN.lt+=dt;
+    introDraw(cv.getContext('2d'),IN.i,IN.lt,IN.t);if(IN.lt>Math.max(7,INTRO[IN.i].length*.075+3.5))introNext();IN.raf=requestAnimationFrame(loop);};IN.raf=requestAnimationFrame(loop);}
+function introNext(){if(!IN)return;IN.i++;if(IN.i>=INTRO.length){introEnd();return;}IN.lt=0;typeText($('introT'),INTRO[IN.i]);babble(INTRO[IN.i],120,30);
+  $('introP').textContent=(IN.i+1)+' / '+INTRO.length;$('bIntroN').textContent=IN.i===INTRO.length-1?T('Почати ▸','Begin ▸'):T('Далі ▸','Next ▸');if(IN.i===0)sfx('horn');}
+function introEnd(){if(!IN)return;cancelAnimationFrame(IN.raf);const d=IN.done;IN=null;clearInterval(twT);$('intro').classList.remove('on');if(d)d();}
+$('bIntroN').onclick=e=>{e.stopPropagation();introNext();};$('bIntroS').onclick=e=>{e.stopPropagation();introEnd();};
+$('introC').onclick=()=>introNext();
+function introDraw(c,sc,lt,t){const W=240,H=135,r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x|0,y|0,Math.ceil(w),Math.ceil(h));};
+  const fade=Math.min(1,lt*1.5);c.globalAlpha=1;r(0,0,W,H,'#000');c.globalAlpha=fade;
+  const city=(col,lit,ruin)=>{let x=0,k=7;while(x<W){const w=12+((k*37)%14),h=30+((k*53)%42)-(ruin?((k*29)%18):0);r(x,H-28-h,w,h+28,col);
+      if(ruin){r(x+w-4,H-28-h-4,3,4,col);}else if(lit)for(let yy=H-24-h;yy<H-32;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=4)if(((xx*7+yy*13+k)%5)===0)r(xx,yy,1.5,2,'#fcd34d');x+=w+1;k++;}};
+  if(sc===0){// місто → спалах
+    const f=lt<1.6?0:lt<2.1?(lt-1.6)*2:Math.max(0,1-(lt-2.1)*.7);
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1026');g.addColorStop(1,'#2a1f3a');c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(let i=0;i<30;i++)r((i*67)%W,(i*23)%50,1,1,'rgba(255,255,255,.5)');
+    if(lt>1.6){const gg=c.createRadialGradient(170,70,0,170,70,30+lt*40);gg.addColorStop(0,`rgba(255,250,220,${Math.min(1,f+.3)})`);gg.addColorStop(.4,`rgba(255,140,40,${f*.8})`);gg.addColorStop(1,'rgba(120,20,0,0)');c.fillStyle=gg;c.fillRect(0,0,W,H);}
+    city(lt>1.9?'#120804':'#0c0f1a',lt<1.9,false);r(0,H-28,W,28,'#07070a');
+    if(f>0){c.fillStyle=`rgba(255,255,240,${f*.85})`;c.fillRect(0,0,W,H);}}
+  else if(sc===1){// попіл, руїни, знак радіації
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1408');g.addColorStop(.6,'#5a2a10');g.addColorStop(1,'#1a0d06');c.fillStyle=g;c.fillRect(0,0,W,H);
+    city('#140a05',false,true);r(0,H-28,W,28,'#0d0805');
+    // знак
+    const sx=46,sy=H-46;r(sx-1,sy,2,18,'#3a2a1a');r(sx-9,sy-17,18,17,'#d4a017');c.fillStyle='#111';c.beginPath();c.arc(sx,sy-8.5,1.6,0,7);c.fill();
+    for(let a=0;a<3;a++){c.beginPath();c.moveTo(sx,sy-8.5);c.arc(sx,sy-8.5,7,a*2.094-1.57-.52,a*2.094-1.57+.52);c.closePath();c.fill();}
+    for(let i=0;i<90;i++){const x=(i*53+t*(6+i%5))%W,y=(i*29+t*(10+i%7)*2)%H;r(x,y,1,1,i%3?'rgba(200,190,180,.7)':'rgba(140,130,120,.6)');}
+    if(Math.random()<.25){r(200+Math.random()*30,10+Math.random()*8,1,3,'#86efac');}// тріск лічильника
+    r(196,8,36,14,'#1c1a14');r(198,10,32,10,'#2c4a2a');const n=((t*9)%28)|0;r(199+n,12,2,6,'#86efac');}
+  else if(sc===2){// вхід у метро, гермодвері
+    r(0,0,W,H,'#0e0c0a');for(let i=0;i<8;i++){r(60+i*6,40+i*9,120-i*12,9,i%2?'#1c1915':'#24201a');}
+    r(56,36,128,4,'#3a3226');const close=Math.min(1,Math.max(0,(lt-2)/3.5));
+    for(let i=0;i<5;i++){const px=100+i*9+Math.sin(t*3+i)*2,py=90+((t*14+i*11)%40);r(px,py,3,6,'#0a0807');r(px+.5,py-3,2,3,'#0a0807');}
+    r(56,40,64*close,95,'#3d4136');r(184-64*close,40,64*close,95,'#3d4136');
+    if(close>0){for(const x0 of[56+64*close-3,184-64*close])r(x0,40,3,95,'#2a2d25');for(let yy=50;yy<130;yy+=14){r(60,yy,64*close-8,1,'#4c5144');r(188-64*close,yy,64*close-8,1,'#4c5144');}}
+    r(84,18,72,12,'#7f1d1d');c.fillStyle='#fde68a';c.font="8px Russo";c.textAlign='center';c.fillText(T('МЕТРО','METRO'),120,27);
+    if(close>=1&&Math.sin(t*6)>0)r(118,32,4,3,'#ef4444');}
+  else if(sc===3){// тунель, гриби, очі
+    r(0,0,W,H,'#060807');for(let i=0;i<6;i++){const k=1+i*.5,w=110/k,h=80/k;c.strokeStyle=`rgba(70,80,70,${.6-i*.08})`;c.lineWidth=2/k+.5;c.strokeRect(120-w,70-h*.6,w*2,h*1.3);}
+    r(0,112,W,23,'#0b0d0b');for(let x=0;x<W;x+=16)r(x,118,10,2,'#1c1f1a');
+    for(let i=0;i<14;i++){const x=(i*41)%W,h=3+i%4,glow=.5+.5*Math.sin(t*2+i);const col=i%4===0?'#c084fc':'#22d3ee';
+      c.fillStyle=`rgba(${i%4===0?'192,132,252':'34,211,238'},${.15*glow})`;c.beginPath();c.arc(x,112-h,8,0,7);c.fill();r(x-.5,112-h,1.5,h,'#d6d3d1');r(x-3,112-h-2,7,2.5,col);}
+    for(let i=0;i<4;i++){const ex=70+i*34+Math.sin(t*.7+i)*4,ey=74+(i%2)*6,bl=Math.sin(t*1.3+i*2)>.93;if(lt>1+i*.6&&!bl){r(ex,ey,2,1.5,'#ef4444');r(ex+5,ey,2,1.5,'#ef4444');}}}
+  else if(sc===4){// рація
+    r(0,0,W,H,'#0d0b09');r(0,96,W,39,'#1a140e');r(40,98,160,4,'#2a2017');
+    r(70,60,100,40,'#3f3a2c');r(74,64,56,22,'#141612');for(let x=0;x<56;x++){const y=75+Math.sin(x*.7+t*14)*(3+Math.random()*5);r(74+x,y,1,1,'#86efac');}
+    for(const[kx,ky]of[[142,70],[158,70]]){c.fillStyle='#1c1a14';c.beginPath();c.arc(kx,ky,5,0,7);c.fill();r(kx-.5,ky-5,1,4,'#d6d3d1');}
+    r(136,84,30,10,'#2a261c');for(let x=138;x<164;x+=3)r(x,86,1,6,'#151310');r(164,40,2,22,'#57534e');r(162,38,6,3,'#78716c');
+    const lamp=.5+.5*Math.sin(t*9);r(150,92,3,3,`rgba(239,68,68,${lamp})`);
+    c.fillStyle='rgba(255,180,90,.08)';c.beginPath();c.arc(120,40,70,0,7);c.fill();r(118,0,4,22,'#2a241c');r(114,22,12,4,'#57534e');r(116,26,8,3,'#fde68a');}
+  else{// станція «Остання»: генератор, дрезина
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0a09');g.addColorStop(1,'#1e1812');c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(let x=10;x<W;x+=58){r(x,10,12,96,'#24201b');r(x+2,10,2,96,'#2f2a23');}
+    r(0,104,W,4,'#3a3226');r(0,108,W,27,'#110e0b');for(let x=0;x<W;x+=12)r(x,122,8,2,'#2a231c');r(0,119,W,1.5,'#6b6255');r(0,127,W,1.5,'#6b6255');
+    const hum=.75+.25*Math.sin(t*20)*Math.sin(t*3.1);const gg=c.createRadialGradient(120,86,0,120,86,90);gg.addColorStop(0,`rgba(255,200,110,${.45*hum})`);gg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gg;c.fillRect(0,0,W,H);
+    r(106,80,28,24,'#4a4a3a');r(109,84,22,6,'#2a2a22');r(110,92,8,8,'#facc15');r(122,92,8,8,'#78350f');r(116,74,8,6,'#3a3a2c');r(119,68,2,6,'#57534e');
+    if(Math.random()<.2)r(118+Math.random()*6,66-Math.random()*6,1,1,'#fde68a');
+    for(let i=0;i<6;i++){const px=[60,72,150,164,178,44][i];r(px,92,4,12,['#57534e','#44403c','#3f3f2e','#57534e','#4b3a2a','#3f3f2e'][i]);r(px,88,4,4,'#d6a77a');}
+    const cx=sc===6?240-((lt*22)%300):30+Math.min(40,lt*14);r(cx-14,110,30,7,'#5b4a35');r(cx-10,104,4,6,'#3a3226');r(cx-12,100,8,4,'#d6a77a');r(cx-13,98,10,2,'#57534e');
+    for(const wx of[-8,10]){c.fillStyle='#1c1a14';c.beginPath();c.arc(cx+wx,118,3,0,7);c.fill();}
+    if(sc===6){c.globalAlpha=Math.min(1,lt*.6);c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,H);c.textAlign='center';c.font='9px Pix';c.fillStyle='#fde68a';c.fillText(T('ОСТАННЯ','LAST'),120,48);
+      c.font='22px Russo';c.fillStyle='#f59e0b';c.fillText(T('СТАНЦІЯ','STATION'),120,72);}}
+  // віньєтка + розгортка
+  c.globalAlpha=1;const v=c.createRadialGradient(120,67,40,120,67,150);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.8)');c.fillStyle=v;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(0,0,0,.15)';for(let y=0;y<H;y+=2)c.fillRect(0,y,W,1);}
+
 $('bLang').onclick=()=>{try{localStorage.setItem('ls_lang',LANG==='en'?'uk':'en');}catch(e){}if(G&&!G.over)save();location.reload();};
 $('bMusic').onclick=()=>{audioInit();setMusic(!MUS);applyLang();};
 $('menu').addEventListener('pointerdown',()=>audioInit());
