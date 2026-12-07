@@ -42,6 +42,9 @@ html,body{margin:0;height:100%;background:#000;color:#e7e5e4;font-family:"Courie
 .ic{width:1.2em;height:1.2em;vertical-align:-.25em;image-rendering:pixelated;margin:0 1px}
 #ba .ic{width:46px;height:46px}
 #bc{right:30px;bottom:calc(112px + env(safe-area-inset-bottom));width:62px;height:62px;background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.6)}
+#bKeep{position:fixed;right:112px;bottom:calc(196px + env(safe-area-inset-bottom));display:none;z-index:4;font-family:inherit;font-weight:bold;font-size:14px;padding:10px 14px;border-radius:12px;border:2px solid #f59e0b;background:rgba(66,32,6,.88);color:#fde68a;box-shadow:0 0 14px rgba(245,158,11,.45)}
+#bKeep:active{background:rgba(180,83,9,.9)}
+body.cine #bKeep{display:none!important}
 #bc .ic{width:36px;height:36px}#bc.act{background:rgba(96,165,250,.45)}
 .card{width:190px;min-height:210px;background:linear-gradient(#2a2118,#16110c);border:2px solid #a16207;border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
 .card:active{transform:scale(.97)}.card>img{width:56px;height:56px;image-rendering:pixelated}.card b{color:#fde68a;font-size:16px}.card span{font-size:13px;color:#d6d3d1;line-height:1.35}
@@ -79,7 +82,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
 <div class="ctl" id="br">▶</div>
 <div class="ctl" id="bf"><svg width="38" height="26" viewBox="0 0 19 13" shape-rendering="crispEdges"><path fill="#e5e7eb" d="M1 1h16v1h1v3H8v1H7v6H3V6H2V5H1z"/><path fill="#9ca3af" d="M8 5h3v2H8z"/><path fill="#111" d="M15 2h2v1h-2z"/></svg><small id="hAmmo">8/8</small></div>
 <div class="ctl" id="ba">🍄</div>
-<div class="ctl" id="bc">📣</div>
+<div class="ctl" id="bc">📣</div><button id="bKeep">🚂 Лишись на ніч</button>
 <div class="ov" id="cards"><h1 style="font-size:26px">ДОСЛІДЖЕННЯ</h1><div class="sub">Обери одне покращення</div><div id="cardList" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"></div></div>
 
 <div class="ov on" id="menu">
@@ -178,7 +181,7 @@ function applyLang(){const en=LANG==='en';
   set('#cards h1',0,'RESEARCH');set('#cards .sub',0,'Choose one upgrade');
   set('#menu h1',0,'LAST STATION');set('#bResume',0,'Continue');set('#bLoad',0,'Load save');set('#bStart',0,'New game');set('#bHelp',0,'How to play');
   set('#levels h1',0,'CHOOSE STATION');set('#mapH',0,'METRO MAP');set('#bMapBack',0,'Back');set('#bNoteClose',0,'Close');set('#bLvBack',0,'Back');set('#bHelpClose',0,'Got it');
-  set('#bNext',0,'Next station ➜');set('#bEnd',0,'🎬 Ending');set('#bAgain',0,'Again');set('#bMenu',0,'Menu');
+  set('#bNext',0,'Next station ➜');set('#bKeep',0,'🚂 Stay the night');set('#bEnd',0,'🎬 Ending');set('#bAgain',0,'Again');set('#bMenu',0,'Menu');
   set('#rules',0,`<p><b>◀ ▶</b> walk. <b>Hold 🍄</b>: pay for whatever is nearby. If you run short, let go or step away and your payment comes back. The <b>pistol</b> fires, 6 rounds.</p>
 <p><b>Resources:</b> 🍄 mushrooms pay for people, tools, building and rations, ⚙️ gears for upgrades, 🧪 jars for research.</p>
 <p>Kuzma’s <b>handcar</b> arrives every morning. A recruit costs from 2 🍄 and gets pricier over time. Every morning the station eats <b>rations</b>: 1 🍄 per 3 people. If there are not enough mushrooms, people leave.</p>
@@ -339,7 +342,7 @@ function targetInfo(o){
     return{label:T('Гермодвері: відчиняються лише ззовні. Інженери шукають спосіб…','Blast door: opens only from outside. Engineers are looking for a way…')};}
   if(o.type==='cart'&&LV().mil&&o.state!=='broken'){if(o.state==='parked'){const sn=(o.pside||1)<0?T('ЛІВИЙ','LEFT'):T('ПРАВИЙ','RIGHT');if(danger())return{label:T(`Кузьма тримає ${sn} бік до ранку`,`Kuzma holds the ${sn} side till morning`)};return{act:()=>{o.pside=-(o.pside||1);o.face=o.pside;sfx('coin');},label:T(`Поїзд: на ніч стає на ${sn} бік, турелі туди (натисни — змінити)`,`Train: tonight holds the ${sn} side, turrets face it (tap to switch)`)};}
     if(o.state==='waiting'){if(o.noKeep===G.day)return{label:T('Кузьма: дві ночі поспіль не можу — сьогодні їду по людей','Kuzma: not two nights in a row — today I go for people')};
-      return{act:()=>{o.kept=G.day;o.state='parked';o.t=0;banner(T('Кузьма лишається на ніч із турелями. Завтра людей не буде.','Kuzma stays the night with turrets. No new people tomorrow.'),'#fde68a',3000);babble('лишаюся на ніч командире',150,14);sfx('horn');},label:T('Кузьма: лишитися на ніч із турелями (тоді не привезе людей)','Kuzma: stay the night with turrets (then no new people)')};}}
+      return{label:T('Кузьма: увечері поїде по людей. Хочеш, щоб лишився — тисни «🚂 Лишись на ніч»','Kuzma: leaves for people tonight. Want him to stay — press “🚂 Stay the night”')};}}
   if(o.type==='door')return{act:enterRoom,label:T('Службові двері: увійти','Service door: go inside')+(G.inner.surv.every(q=>q.joined)?'':' ❗')};
   if(o.type==='note')return{act:()=>readNote(o),label:T('Записка на стіні: прочитати','Note on the wall: read')};
   if(o.type==='cart'&&o.state==='broken'){const need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Поїзд: інженер лагодить двигун','Train: engineer is fixing the engine')+need};
@@ -1123,7 +1126,10 @@ function lighting(shx,shy){
 
 /* ================= HUD / audio ================= */
 let lastPrompt='';
+function canKeep(){const C=G&&G.cart;return !!(C&&LV().mil&&C.state==='waiting'&&C.noKeep!==G.day&&!G.ending&&!G.cine&&!G.inside&&!G.tut&&Math.abs(G.player.x-C.x)<45);}
+function keepKuzma(){if(!canKeep())return;const C=G.cart;C.kept=G.day;C.state='parked';C.t=0;banner(T('Кузьма лишається на ніч із турелями. Завтра людей не буде.','Kuzma stays the night with turrets. No new people tomorrow.'),'#fde68a',3000);babble('лишаюся на ніч командире',150,14);sfx('horn');$('bKeep').style.display='none';}
 function showPrompt(tg){
+  {const k=canKeep()?'block':'none';if($('bKeep').style.display!==k)$('bKeep').style.display=k;}
   const el=$('prompt');let txt='';
   if(tg){txt=tg.label;if(tg.cost)txt+=' — '+RES.filter(r=>tg.cost[r]).map(r=>tg.cost[r]+RICON[r]).join(' ');}
   if(G.tut)txt='';if(txt!==lastPrompt){lastPrompt=txt;el.innerHTML=emo(txt);el.style.display=txt?'block':'none';}
@@ -1594,8 +1600,9 @@ function hold(id,k){const el=$(id);
   el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off));}
 hold('bl','l');hold('br','r');hold('ba','a');hold('bf','f');
 $('bc').addEventListener('pointerdown',e=>{e.preventDefault();cmd();});
+$('bKeep').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();keepKuzma();});
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'a',ArrowDown:'a',KeyS:'a',KeyF:'f',KeyJ:'f',ArrowUp:'f'};
-addEventListener('keydown',e=>{if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault();}if(e.code==='Escape')pauseGame();if(e.code==='KeyE'||e.code==='KeyQ')cmd();if(e.code==='Enter'&&G&&G.tut)nextTut();});
+addEventListener('keydown',e=>{if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault();}if(e.code==='Escape')pauseGame();if(e.code==='KeyE'||e.code==='KeyQ')cmd();if(e.code==='KeyK')keepKuzma();if(e.code==='Enter'&&G&&G.tut)nextTut();});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false;});
 function pauseGame(){if(!G||G.over||$('cards').classList.contains('on'))return;paused=true;save();$('bResume').style.display='';refreshMenu();$('menu').classList.add('on');}
 $('pause').onclick=pauseGame;

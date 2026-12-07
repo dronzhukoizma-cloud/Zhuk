@@ -39,7 +39,7 @@ for(let d=5;d<7;d++){await p.evaluate(()=>{const G=__g.G;G.phase='night';G.t=49.
 for(let i=0;i<40&&await p.evaluate(()=>__g.G.cart.state!=='waiting');i++)await st(30);await st(5);
 console.log('d7',await p.evaluate(()=>JSON.stringify({day:__g.G.day,c:__g.G.cart.state,n:__g.G.surv.length,items:__g.G.items.length})));
 await p.evaluate(()=>{__g.G.player.x=__g.G.cart.x+2});await st(2);console.log('prompt7',await p.evaluate(()=>document.getElementById('prompt').textContent));
-await p.evaluate(()=>{__g.keys.a=true});await st(3);await p.evaluate(()=>{__g.keys.a=false});await st(5);console.log('kept',await p.evaluate(()=>[__g.G.cart.state,__g.G.cart.kept]));
+console.log('btn',await p.evaluate(()=>document.getElementById('bKeep').style.display));await p.screenshot({path:D+'l4_keepbtn.png'});await p.click('#bKeep');await st(5);console.log('kept',await p.evaluate(()=>[__g.G.cart.state,__g.G.cart.kept]));
 await p.evaluate(()=>{const G=__g.G;G.phase='night';G.t=49.9;G.muts=[];G.spawnL=G.spawnR=0;});await st(3);console.log('d8',await p.evaluate(()=>[__g.G.day,__g.G.cart.state,__g.G.cart.noKeep]));
 // sniper rack buy
 await p.evaluate(()=>{const G=__g.G;G.player.x=140;G.player.m=30;G.player.g=30;});await st(5);console.log('rack',await p.evaluate(()=>document.getElementById('prompt').textContent));
