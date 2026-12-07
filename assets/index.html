@@ -264,7 +264,7 @@ function newGame(lvl){
   if(!G.tut)banner(L.name,'#fde68a',2500);
 }
 function setupAbandoned(){
-  const C0=core(),L3=LV().ruin,L4=LV().mil;C0.dead=true;C0.hp=60;G.cart.train=true;G.cart.broken=!L3&&!L4;if(L4){G.cart.stay=true;G.cart.armed=true;G.structs.push({type:'hatch',x:1060,n:1,open:false,slam:true,pending:false,prog:0},{type:'hatch',x:-1060,n:2,open:false,pending:false,prog:0},{type:'snrack',x:140,tool:'snipe',rack:0,hidden:true});}
+  const C0=core(),L3=LV().ruin,L4=LV().mil;C0.dead=true;C0.hp=60;G.cart.train=true;G.cart.broken=!L3&&!L4;if(L4){G.cart.stay=true;G.cart.armed=true;G.cart.pside=1;G.cart.face=1;G.structs.push({type:'hatch',x:1060,n:1,open:false,slam:true,pending:false,prog:0},{type:'hatch',x:-1060,n:2,open:false,pending:false,prog:0},{type:'snrack',x:140,tool:'snipe',rack:0,hidden:true});}
   G.structs.splice(1,0,{type:'door',x:DOOR_X});
   G.notes=(L4?[[-260,0],[300,1],[-600,2],[640,3]]:L3?[[-230,0],[330,1],[-560,2],[520,3]]:[[-250,0],[290,1],[-520,2],[600,3]]).map(([x,i])=>({x,i,read:false}));
   G.inner={surv:(L4?[['beret',.86]]:L3?[['kasper',.7]]:[['eng',.56],['guard',.66],['guard',.76],['scav',.86]]).map(([role,f])=>({role,f,joined:false})),note:{i:4,read:false}};
@@ -286,7 +286,7 @@ const TUT2=[
 const TUT4=[
  {t:T('Рація з Зарічної: генератор тримає, грибницю випалили до самих плит — станцію очищено! Каспер передає: «Двічі, потім раз». Тримайся, під\'їжджаємо до «Бастіону».','Radio from Zarichna: the generator holds, the mycelium is burned down to the tiles — the station is clean! Kasper says: “Twice, then once.” Hold on, we are pulling into the Bastion.'),cond:()=>!G.player.riding,btn:false},
  {t:T('Гермодвері грюкнули за нами… і не відчиняються. Замки тут відкриваються лише ЗЗОВНІ. Ось чому з «Бастіону» ніхто не вийшов — він став пасткою.','The blast doors slammed behind us… and they won’t open. The locks here open only from the OUTSIDE. That is why nobody left the Bastion — it became a trap.')},
- {t:T('Я лишаюся з вами: поїзд з турелями ганятиме від стіни до стіни. Потвори тут сильніші — військові дратували їх роками. Інженери мають розкусити замки дверей. А зі службової кімнати чути рацію… перевір.','I stay with you: the train with turrets will run from wall to wall. The creatures here are stronger — the soldiers riled them for years. Engineers must crack the door locks. And I hear a radio from the service room… check it.')}];
+ {t:T('Я лишаюся з вами: на ніч поїзд стає на один бік і всі турелі дивляться туди. Який бік — обираєш ти, натиснувши на поїзд. Потвори тут сильніші — військові дратували їх роками. Інженери мають розкусити замки дверей. А зі службової кімнати чути рацію… перевір.','I stay with you: for the night the train holds one side and all turrets face it. You choose which — tap the train. The creatures here are stronger — the soldiers riled them for years. Engineers must crack the door locks. And I hear a radio from the service room… check it.')}];
 const TUT3=[
  {t:T('Зарічна… Колись тут жило сорок душ. Подивимось, що лишилося.','Zarichna… Forty souls once lived here. Let’s see what is left.'),cond:()=>!G.player.riding,btn:false},
  {t:T('Тиша, як у склепі. Генератор згорів, усе в павутинні, на стінах — кров. Ніхто не вцілів… Стривай. Чуєш? За тими дверима хтось наспівує.','Quiet as a crypt. The generator burned out, cobwebs everywhere, blood on the walls. Nobody survived… Wait. Hear that? Someone is humming behind that door.')},
@@ -337,7 +337,7 @@ function targetInfo(o){
   if(o.type==='hatch'){if(o.open)return{label:o.n===1?T('Гермодвері №1: відчинено — шлях до інших станцій','Blast door #1: open — the way to other stations'):T('Гермодвері №2: відчинено — шлях на північ вільний','Blast door #2: open — the way north is clear')};
     if(o.pending)return{label:T('Гермодвері: інженери зламують замок','Blast door: engineers are cracking the lock')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};
     return{label:T('Гермодвері: відчиняються лише ззовні. Інженери шукають спосіб…','Blast door: opens only from outside. Engineers are looking for a way…')};}
-  if(o.type==='cart'&&LV().mil&&o.state!=='broken'){if(o.state==='parked')return{label:o.kept?T('Кузьма лишився на ніч: турелі прикривають стіни','Kuzma stays for the night: turrets cover the walls'):T('Кузьма: двері зачинені — я з вами, турелі ганяють між стінами','Kuzma: the doors are shut — I am with you, turrets run between the walls')};
+  if(o.type==='cart'&&LV().mil&&o.state!=='broken'){if(o.state==='parked'){const sn=(o.pside||1)<0?T('ЛІВИЙ','LEFT'):T('ПРАВИЙ','RIGHT');if(danger())return{label:T(`Кузьма тримає ${sn} бік до ранку`,`Kuzma holds the ${sn} side till morning`)};return{act:()=>{o.pside=-(o.pside||1);o.face=o.pside;sfx('coin');},label:T(`Поїзд: на ніч стає на ${sn} бік, турелі туди (натисни — змінити)`,`Train: tonight holds the ${sn} side, turrets face it (tap to switch)`)};}
     if(o.state==='waiting'){if(o.noKeep===G.day)return{label:T('Кузьма: дві ночі поспіль не можу — сьогодні їду по людей','Kuzma: not two nights in a row — today I go for people')};
       return{act:()=>{o.kept=G.day;o.state='parked';o.t=0;banner(T('Кузьма лишається на ніч із турелями. Завтра людей не буде.','Kuzma stays the night with turrets. No new people tomorrow.'),'#fde68a',3000);babble('лишаюся на ніч командире',150,14);sfx('horn');},label:T('Кузьма: лишитися на ніч із турелями (тоді не привезе людей)','Kuzma: stay the night with turrets (then no new people)')};}}
   if(o.type==='door')return{act:enterRoom,label:T('Службові двері: увійти','Service door: go inside')+(G.inner.surv.every(q=>q.joined)?'':' ❗')};
@@ -528,7 +528,11 @@ function updCart(dt){
     if(C.bring&&LV().mil){for(let i=0;i<C.bring;i++){const q=addSurv(C.x-12+i*6,'idle');puff(q.x,GY-8,'#fde68a');}C.bring=0;for(let i=0;i<14;i++)dropItem('m',C.x+rand(-10,10),GY-14,rand(-70,70),rand(-120,-60));for(let i=0;i<10;i++)dropItem('g',C.x+rand(-10,10),GY-14,rand(-70,70),rand(-120,-60));banner(T('Кузьма привіз 5 людей і повний вагон: 🍄 і ⚙️ на всю платформу!','Kuzma brought 5 people and a full wagon: 🍄 and ⚙️ all over the platform!'),'#86efac',4200);babble('привіз людей і запаси',150,16);}
     if(C.bring){for(let i=0;i<C.bring;i++){const q=addSurv(C.x-12+i*6,'idle');puff(q.x,GY-8,'#fde68a');}C.bring=0;G.partsDay=G.day;banner(T('Кузьма привіз 4 людей і деталі для генератора! Тепер його можна покращити до рів. 2.','Kuzma brought 4 people and generator parts! Now it can be upgraded to lv. 2.'),'#86efac',4200);babble('привіз людей командире тримайтеся',150,20);}if(C.stay){if(C.t<.6)return;if(LV().mil&&!C.dropped){C.dropped=1;const H=G.structs.find(o=>o.type==='hatch'&&o.n===1);if(H&&H.slam){H.slam=false;shake=6;sfx('thud');for(let i=0;i<30;i++)G.fx.push({x:H.x+rand(-22,22),y:GY-rand(0,60),vx:rand(-30,30),vy:rand(-20,10),t:0,life:1.6,c:'#6b625a',sm:1,sz:2,g:-1});banner(T('ГРЮК! Шлюз зачинився за поїздом.','CLANG! The lock slammed behind the train.'),'#f87171',2600);}for(let i=0;i<2;i++){const q=addSurv(C.x-14+i*7,'idle');puff(q.x,GY-8,'#fde68a');}}C.state='parked';return;}if(!G.tut&&(G.phase==='night'||G.t>DAY_LEN-22)){C.state='leaving';C.intro=false;C.t=0;}}
   else if(C.state==='parked'){C.mv=0;
-    if(C.armed&&danger()){const ws=walls().filter(w=>w.level>0&&w.hp>0),L=Math.max(-150,Math.min(-60,...ws.filter(w=>w.x<0).map(w=>w.x+20))),Rr=Math.min(150,Math.max(60,...ws.filter(w=>w.x>0).map(w=>w.x-20)));
+    if(C.armed&&C.train&&danger()){const ws=walls().filter(w=>w.level>0&&w.hp>0),sd=C.pside||1,L=Math.max(-150,Math.min(-60,...ws.filter(w=>w.x<0).map(w=>w.x+20))),Rr=Math.min(150,Math.max(60,...ws.filter(w=>w.x>0).map(w=>w.x-20)));
+      const tx=sd<0?-140:95,d=tx-C.x;if(Math.abs(d)>1){const sp=Math.min(24,Math.abs(d)*1.5);C.x+=sgn(d)*sp*dt;C.wheel+=sgn(d)*sp*dt;C.mv=1;}C.face=sd;
+      C.cd=(C.cd||0)-dt;if(C.cd<=0){let tgt=null,bd=150;for(const m of G.muts){if(m.flee||m.dead||m.emerge>0)continue;const dd=(m.x-C.x)*sd;if(dd>-30&&Math.abs(m.x-C.x)<bd){bd=Math.abs(m.x-C.x);tgt=m;}}
+        if(tgt){C.cd=.45;C.shot=(C.shot||0)^1;C.aim=sd;const gx=C.x+(C.shot?49:-1)+sd*7,gy=GY-(C.shot?13:21);G.trac.push({x1:gx,x2:tgt.x,y:gy,t:0,c:'#fef08a'});G.flash.push({x:gx,t:0,y:gy});sfx('shot');hurtMut(tgt,1,sd);}}}
+    else if(C.armed&&danger()){const ws=walls().filter(w=>w.level>0&&w.hp>0),L=Math.max(-150,Math.min(-60,...ws.filter(w=>w.x<0).map(w=>w.x+20))),Rr=Math.min(150,Math.max(60,...ws.filter(w=>w.x>0).map(w=>w.x-20)));
       C.pd=C.pd||1;if(C.x>Rr)C.pd=-1;if(C.x<L)C.pd=1;const sp=20;C.x+=C.pd*sp*dt;C.wheel+=C.pd*sp*dt;C.mv=1;
       C.cd=(C.cd||0)-dt;if(C.cd<=0){let tgt=null,bd=95;for(const m of G.muts){if(m.flee||m.dead)continue;const d=Math.abs(m.x-C.x);if(d<bd){bd=d;tgt=m;}}
         if(tgt){C.cd=.55;C.shot=(C.shot||0)^1;C.aim=sgn(tgt.x-C.x);const gx=C.x+(C.shot?-6:3)+C.aim*3;G.trac.push({x1:gx,x2:tgt.x,y:GY-6,t:0,c:'#fef08a'});G.flash.push({x:gx,t:0,y:GY-6});sfx('shot');hurtMut(tgt,1,C.aim);}}}
@@ -1262,8 +1266,8 @@ function drawTrain(X,st0){const st=st0!=null?st0:G.ending.stage;
   if(st>=2){const WX=X+50;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(WX,GY+16.2,22,1.2,0,0,7);ctx.fill();
     for(const wx of[-15,15]){ctx.save();ctx.translate(WX+wx,GY+12.6);ctx.rotate(-G.cart.wheel/3.75);ctx.drawImage(S.wheel.r,-3.75,-3.75,7.5,7.5);ctx.restore();}
     ds(S.wagon,WX,true,-9.6);R(WX-28,GY+7,4,1,'#2a2d31');
-    if(st>=4)ds(S.turret2[0],WX-1,true,1.1);}
-  if(st>=1){ds(S.loco,X,true,-7);if(st>=3)ds(S.turret2[0],X-1,true,9.1);
+    if(st>=4)ds(S.turret2[0],WX-1,(G.cart.face||-1)<0,1.1);}
+  if(st>=1){ds(S.loco,X,true,-7);if(st>=3)ds(S.turret2[0],X-1,(G.cart.face||-1)<0,9.1);
     if(st>=5&&Math.sin(performance.now()/300)>0)R(X+13,GY-17,1,1,'#ff4a3a');}}
 /* ================= службова кімната та записки ================= */
 const NOTES2=[

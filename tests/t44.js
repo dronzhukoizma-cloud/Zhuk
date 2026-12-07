@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(1200);
+const D='/tmp/claude-0/s/385024587255/scratchpad/';
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+await p.evaluate(()=>{__g.start(3);});for(let i=0;i<12;i++)await st(15);await p.evaluate(()=>__g.endTut());await st(30);
+await p.evaluate(()=>{const G=__g.G;G.player.x=G.cart.x+3;});await st(3);console.log('p1',await p.evaluate(()=>document.getElementById('prompt').textContent));
+await p.evaluate(()=>{__g.keys.a=true});await st(2);await p.evaluate(()=>{__g.keys.a=false});await st(3);console.log('p2',await p.evaluate(()=>[document.getElementById('prompt').textContent,__g.G.cart.pside]));
+await p.evaluate(()=>{const G=__g.G;G.structs[0].dead=false;G.phase='night';G.t=5;G.day=2;G.spawnL=4;G.spawnR=4;G.spawnT=0;G.player.x=-120;});
+for(let i=0;i<40;i++)await st(15);
+console.log('night',await p.evaluate(()=>JSON.stringify({x:__g.G.cart.x|0,face:__g.G.cart.face,m:__g.G.muts.map(m=>[m.x|0,m.hp])})));
+await p.evaluate(()=>{const G=__g.G;G.player.x=G.cart.x+20});await st(30);await p.screenshot({path:D+'l4_side.png'});
+console.log('p3',await p.evaluate(()=>document.getElementById('prompt').textContent));
+console.log(errs);await b.close();})();
