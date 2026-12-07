@@ -147,7 +147,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v17.4</div>
+  <div class="ver">v17.5</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -1291,6 +1291,8 @@ function startEnding(){
   clearSave();
 }
 function endSay(t){const d=$('dlg');typeText($('dlgT'),t);babble(t,150,46);$('dlgS').style.display='none';$('dlgN').style.display='';$('dlgN').textContent=T('Далі','Next');d.classList.add('on');G.ending.lt=0;}
+function goSay(t){const d=$('dlg');document.querySelector('#dlg .nm').textContent=T('Кузьма, машиніст','Kuzma, the driver');document.querySelector('#dlg .face').innerHTML=`<img src="${IC.face}">`;
+  typeText($('dlgT'),t);babble(t,110,40);$('dlgS').style.display='none';$('dlgN').style.display='none';d.classList.add('on');}
 function endNext(){const E=G.ending;if(!E)return;
   const EL=E.lines||END_LINES;if(E.ph==='talk'){E.line++;if(E.line<EL.length)endSay(EL[E.line]);else{$('dlg').classList.remove('on');E.ph=E.simple?'go':'build';E.st=0;E.lt=0;if(E.simple)sfx('horn');}}
   else if(E.ph==='talk2'){$('dlg').classList.remove('on');E.ph='go';E.lt=0;sfx('horn');}}
@@ -1300,9 +1302,13 @@ function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=ke
       for(let i=0;i<14;i++)spark(pos+rand(-10,10),GY-rand(0,16));puff(pos,GY-6,'#9ca3af');shake=Math.max(shake,2.2);sfx('build');G.flash.push({x:pos,t:0,y:GY-8});
       if(E.stage>=5){E.ph='talk2';endSay(END_LAST);}}}
   else if(E.ph==='talk2'){if(E.lt>8)endNext();}
-  else if(E.ph==='go'){E.v=Math.min(75,E.v+dt*(E.lt<1.2?4:16));E.tx-=E.v*dt;const C=G.cart;C.x=E.tx;C.wheel-=E.v*dt;
-    if(Math.random()<dt*8)G.fx.push({x:E.tx-10.5,y:GY-18,vx:rand(2,8)+E.v*.3,vy:rand(-14,-8),t:0,life:2.2,c:'#4a4a4a',sm:1,sz:1.6,g:-3});
-    if(E.lt>5)E.fade=Math.min(1,E.fade+dt*.55);
+  else if(E.ph==='go'){
+    // рушає повільно, потім розганяється; Кузьма коментує у своїй рамці
+    E.v=Math.min(80,E.v+dt*(E.lt<3.6?1.5:E.lt<6.2?5:E.lt<9?14:24));E.tx-=E.v*dt;const C=G.cart;C.x=E.tx;C.wheel-=E.v*dt;
+    if(!E.gs1&&E.lt>.4){E.gs1=1;goSay(T('Ну, поїхали… Тримайтеся міцніше — рушаємо потихеньку, стара ще розігрівається.','Here we go… Hold on tight — we start slow, the old girl is still warming up.'));}
+    if(!E.gs2&&E.lt>5.6){E.gs2=1;goSay(T('Пішла, рідна, пішла! Набираємо хід — наступна станція чекає!','There she goes! Picking up speed — the next station is waiting!'));sfx('horn');}
+    E.ch=(E.ch||0)+dt*(1.2+E.v*.09);if(E.ch>1){E.ch=0;G.fx.push({x:E.tx-10.5,y:GY-18,vx:rand(2,8)+E.v*.3,vy:rand(-16,-9),t:0,life:2.4,c:E.v<10?'#d6d3d1':'#4a4a4a',sm:1,sz:E.v<10?2.2:1.6,g:-3});if(E.v<25){puff(E.tx+rand(-14,14),GY+12,'#a8a29e');}}
+    if(E.lt>10.8){E.fade=Math.min(1,E.fade+dt*.6);if(E.fade>.3&&$('dlg').classList.contains('on')){$('dlg').classList.remove('on');$('dlgN').style.display='';}}
     if(E.fade>=1&&!E.done){E.done=1;G.over=true;
       if(!E.trip){E.trip=1;mapTrip(G.lvl,G.lvl+1,showEnd2);return;}
       showEnd2();}}}
@@ -1325,7 +1331,7 @@ if(E.simple){$('endT').textContent=T('ГІЛКУ ВІДНОВЛЕНО','THE BRAN
       const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 2: Безіменна ➜','Level 2: Nameless ➜');bn.disabled=false;bn.style.opacity=1;
       $('end').classList.add('on');paused=true;}}
 function drawBeretRoof(WX){const c=ctx,now=performance.now(),sp=S.beret.hold[0],w=sp.w/U,h=sp.h/U,E=G.ending,wind=E&&E.ph==='go'?Math.min(1,E.v/60):0;
-  const top=GY-S.wagon.ay/U+15.2,bx=WX+17,cut=.7,by=top-h*cut+.4;
+  const top=GY-S.wagon.ay/U+18.6,bx=WX+17,cut=.7,by=top-h*cut+.4;
   // ноги звисають з краю вагона й гойдаються
   for(const[k,ph]of[[0,0],[1,1.7]]){const sw=Math.sin(now/420+ph)*.35,kx=bx-1.4+k*1.4;c.save();c.translate(kx,top-.3);c.rotate(.1+sw*.25);R(-3.6,-.9,3.8,1.9,k?'#2f3426':'#363b2a');c.translate(-3.4,0);c.rotate(1.25+sw);R(-.9,-.2,1.9,4.2,k?'#2f3426':'#363b2a');R(-1.2,3.8,2.6,1.3,'#1e1a17');c.restore();}
   // тулуб і голова (верх спрайта), дивиться ліворуч — на північ
