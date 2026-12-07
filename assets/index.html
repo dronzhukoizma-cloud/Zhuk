@@ -125,6 +125,17 @@ html,body{font-family:'Russo','Courier New',monospace}
 body.lv6 #dlg{border-color:#9aa4b2;box-shadow:0 0 18px rgba(200,215,235,.2)}body.lv6 #dlg .nm{color:#e5e7eb}
 body.lv5 #dlg{border-color:#2f8fa0;box-shadow:0 0 18px rgba(80,200,220,.25)}body.lv5 #dlg .nm{color:#7dd3fc}body.lv5 #banner{text-shadow:0 0 10px rgba(80,200,220,.6),0 3px 0 #000}
 #menu .ver{position:absolute;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));font-family:'Pix',monospace;font-size:8px;color:#78716c;letter-spacing:1px}
+#choice button small{display:block;font-size:12px;font-weight:400;opacity:.85;max-width:250px;margin:6px auto 0;line-height:1.3;white-space:normal;text-transform:none;letter-spacing:0}
+#credits{position:fixed;inset:0;z-index:31;background:#000;display:none;overflow:hidden}#credits.on{display:block}
+#crC{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:50% 100%;image-rendering:pixelated}
+#crRoll{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 80%,transparent)}
+#crIn{position:absolute;left:0;right:0;top:0;text-align:center;color:#e7e5e4;font-family:'Russo',sans-serif;text-shadow:0 2px 6px #000,0 0 3px #000;will-change:transform}
+#crIn h1{font-size:clamp(26px,6vw,44px);color:#fde68a;margin:0 0 6px;letter-spacing:2px}#crIn .e{color:#fca5a5;font-size:15px;margin:0 0 40px}
+#crIn h3{font-size:13px;color:#fbbf24;opacity:.85;margin:26px 0 6px;letter-spacing:3px;text-transform:uppercase}#crIn p{font-size:16px;margin:0;line-height:1.55}
+#crIn .prod{margin-top:70px;font-family:'Pix','Russo',monospace;font-size:clamp(30px,7vw,56px);color:#fde68a;letter-spacing:4px;text-shadow:0 0 18px rgba(253,230,138,.55),0 3px 0 #7c2d12}
+#crIn .prod small{display:block;font-family:'Russo',sans-serif;font-size:13px;letter-spacing:6px;color:#e7e5e4;opacity:.8;margin-bottom:4px}
+#crSkip{position:absolute;right:12px;bottom:12px;font-family:inherit;font-weight:bold;font-size:13px;padding:7px 14px;border-radius:6px;border:1px solid #a16207;background:rgba(66,32,6,.8);color:#fde68a}
+#choice{background:rgba(5,5,8,.93)}
 </style>
 </head>
 <body>
@@ -166,7 +177,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v17.9</div>
+  <div class="ver">v18.0</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -185,6 +196,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   <div id="jList"></div>
   <button id="bJBack" style="margin-top:10px">Назад</button>
 </div>
+<div id="credits"><canvas id="crC"></canvas><div id="crRoll"><div id="crIn"></div></div><button id="crSkip">Пропустити ▸</button></div>
 <div id="intro"><canvas id="introC"></canvas><div class="ibox"><div class="itx" id="introT"></div><div class="ibtn"><button id="bIntroN">Далі ▸</button><button id="bIntroS">Пропустити</button></div></div><div class="ipg" id="introP"></div></div>
 <div class="ov" id="levels">
   <h1 style="font-size:28px">ВИБІР СТАНЦІЇ</h1>
@@ -241,7 +253,7 @@ const DEPST=[T('КАРАНТИН','QUARANTINE'),T('ДЕПО','DEPOT')],CRANE_COS
 const WMARKS=[T('ДЕНЬ 40 · ПО КОЛІНО','DAY 40 · KNEE DEEP'),T('ДЕНЬ 63 · ПО ПОЯС','DAY 63 · WAIST DEEP'),T('НАСОС №2 КЛИНИТЬ','PUMP 2 JAMS'),T('ВОДА НЕ ТЕРПИТЬ','WATER DOES NOT WAIT'),T('ДЕНЬ 90 · ВОНО ПІД ВОДОЮ','DAY 90 · IT IS UNDERWATER'),T('СЛУХАЙ НАСОСИ','LISTEN TO THE PUMPS')];
 const SAVE_KEY='laststation_save_v8',PROG_KEY='laststation_progress';
 let W=240;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cv=document.getElementById('cv'),ctx0=cv.getContext('2d');let ctx=ctx0;
 const lc=document.createElement('canvas'),lx=lc.getContext('2d');
 const $=id=>document.getElementById(id);
 function resize(){
@@ -676,7 +688,7 @@ function startNight(){
   G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!LV().boss.includes(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
   if(kas)setTimeout(()=>{if(!G||G.over||G.phase!=='night')return;const t=G.bossPending?(G.bossSide<0?T('Каспер: гриби шепочуть… ВОНО йде ЗЛІВА! Зліва!','Kasper: the mushrooms whisper… IT comes from the LEFT! Left!'):T('Каспер: гриби шепочуть… ВОНО йде СПРАВА! Справа!','Kasper: the mushrooms whisper… IT comes from the RIGHT! Right!')):G.spore?T('Каспер: гриби сьогодні дихають! Тримайтеся подалі від фіолетового туману!','Kasper: the mushrooms breathe tonight! Keep away from the purple fog!'):G.spawnL>G.spawnR*1.4?T('Каспер: зліва! Їх більше зліва, я чую, як вони шкребуть!','Kasper: left! More of them on the left, I hear them scratching!'):G.spawnR>G.spawnL*1.4?T('Каспер: справа! Справа шкребуть!','Kasper: right! Scratching on the right!'):T('Каспер: звідусіль… вони звідусіль…','Kasper: from everywhere… they come from everywhere…');banner(t,'#c4b5fd',3200);babble(t,rand(90,230),18);},2600);
   G.rift=null;if(G.day===5||G.day===7||G.wave||(G.day>=13&&G.day%2===1)){G.rift={t:0,st:0,dogs:2+Math.floor(G.day/3)+(G.wave?2:0),big:G.day>=7?1:0,dt:0};}
-  if(LV().boss.includes(G.day)){G.bossPending=true;G.bossSide=G.lvl>=2&&Math.random()<.5?-1:1;G.bossHp=Math.round(90*LV().diff*(1+LV().boss.indexOf(G.day)*.5)*(LV().depot?.75:1));}
+  if(LV().boss.includes(G.day)){G.bossPending=true;G.bossSide=G.lvl>=2&&Math.random()<.5?-1:1;G.bossHp=Math.round(90*LV().diff*(1+LV().boss.indexOf(G.day)*.5)*(LV().depot?1.15:1));}
   banner(G.horde?T(`Остання ніч: ОРДА! Тримайтеся до світанку!`,`Last night: THE HORDE! Hold until dawn!`):G.wave?T(`Ніч ${G.day}: ВЕЛИКА ХВИЛЯ`,`Night ${G.day}: BIG WAVE`):G.bossPending?T(`Ніч ${G.day}: земля тремтить…`,`Night ${G.day}: the ground trembles…`):T(`Ніч ${G.day}: вони йдуть`,`Night ${G.day}: they are coming`),G.wave||G.bossPending?'#f87171':'#93c5fd');sfx('night');
 }
 function startDay(){
@@ -890,7 +902,7 @@ function openCards(){
 function hurtMut(m,dmg,dir,src){
   if(m.dead)return;
   if(m.sub>0||(m.emerge>0&&(m.root||m.matka)))return;
-  if(m.root||m.matka)dmg*=src&&src.fl?3:.35;
+  if(m.root||m.matka)dmg*=src&&src.fl?3:.35;if(m.matka&&m.shield)dmg*=.4;
   if(m.boss&&m.flee&&RETREAT()&&G.day<LV().days)return;
   m.hp-=dmg;m.hit=.09;if(m.boss&&RETREAT()&&G.day<LV().days&&!m.flee&&m.hp<=m.max*.5){m.hp=Math.ceil(m.max*.5);m.flee=true;banner(LV().depot?T('МАТКА ховається під плиту… Коріння в’яне. Вона повернеться.','THE MOTHER hides under the slab… The roots wither. She will return.'):LV().water?T('УТОПЛЕНИК іде під воду… Він повернеться.','THE DROWNED sinks under the water… He will return.'):T('ГРИБНИК відступає в тунель… Воно повернеться.','THE FUNGAL ONE retreats into the tunnel… It will return.'),LV().water?'#7dd3fc':'#c4b5fd',3200);sfx('roar');return;}if(!m.boss&&!m.root){m.x+=dir*1.5;m.atk=Math.max(m.atk,.12);}blood(m.x,GY-(m.boss?16:m.big?10:7),5);
   if(m.hp<=0){killMut(m);if(src&&src.xp!==undefined){src.xp+=m.boss?5:1;lvlCheck(src);}}
@@ -960,9 +972,29 @@ function updMut(m,dt){
   }
 }
 function updRoot(m,dt){
-  if(m.matka&&m.flee)for(const q of G.muts)if(q.root)q.flee=true;
+  if(m.matka&&m.flee){m.pods=[];m.wave=null;for(const q of G.muts)if(q.root)q.flee=true;}
   if(m.flee){m.sink=(m.sink||0)+dt*.7;if(Math.random()<dt*8)G.fx.push({x:m.x+rand(-6,6),y:GY-1,vx:rand(-10,10),vy:rand(-20,-6),t:0,life:.6,c:'#5b3a6a',sz:.5});if(m.sink>=1)m.dead=true;return;}
-  if(m.matka){m.sp=(m.sp==null?2:m.sp)-dt;if(Math.random()<dt*2)G.fx.push({x:m.x+rand(-16,16),y:GY-rand(10,30),vx:rand(-4,4),vy:rand(-8,-3),t:0,life:2,c:'#a46be8',sm:1,sz:1.4,g:-2});
+  if(m.matka){const fin=G.day>=LV().days,fr=m.hp/m.max,ph=fr>.66?1:(fr>.33||!fin)?2:3;m.pods=m.pods||[];
+    if(ph!==(m.ph||1)){m.ph=ph;shake=8;sfx('roar');m.tele=0;m.sporeT=1.5;m.waveT=2;for(let i=0;i<30;i++)G.fx.push({x:m.x+rand(-20,20),y:GY-rand(5,45),vx:rand(-50,50),vy:rand(-70,-10),t:0,life:1.4,c:i%2?'#c084fc':'#f97316',sz:rand(.5,1.2)});
+      banner(ph===2?T('МАТКА РОЗКРИЛА ОКО! Спори летять у станцію — тримайся подалі від місць падіння!','THE MOTHER OPENS HER EYE! Spores fly into the station — stay clear of where they land!'):T('МАТКА В ЛЮТІ! Шипи йдуть хвилею по підлозі до генератора!','THE MOTHER IS ENRAGED! Spikes surge along the floor toward the generator!'),'#f0abfc',3600);}
+    const alive=G.muts.filter(q=>q.root&&!q.dead&&!q.flee);m.shield=alive.length>=5;
+    if(m.ph>=2){m.sporeT=(m.sporeT==null?3:m.sporeT)-dt;if(m.sporeT<=0&&!(m.tele>0)){m.tele=1.3;}
+      if(m.tele>0){m.tele-=dt;if(Math.random()<dt*20)G.fx.push({x:m.x+rand(-26,26),y:GY-rand(0,10),vx:-(rand(-26,26))*1.2,vy:rand(-30,-10),t:0,life:.5,c:'#f0abfc',sz:.6});
+        if(m.tele<=0){m.sporeT=m.ph>=3?5.5:7.5;const n=m.ph>=3?3:2,tg=G.surv.filter(q=>!q.dead&&!q.gone&&!q.inside&&q.role!=='away'&&q.role!=='recruit'&&Math.abs(q.x)<360);
+          for(let i=0;i<n;i++){const t=i===0&&!G.inside?G.player.x:tg.length?tg[ri(0,tg.length-1)].x:rand(-120,120);m.pods.push({x0:m.x,x1:Math.max(-360,Math.min(360,t+rand(-8,8))),t:0,dur:1.5+i*.25});}sfx('roar');shake=Math.max(shake,3);}}}
+    for(const pd of m.pods){pd.t+=dt;if(pd.t>=pd.dur&&!pd.done){pd.done=1;const x=pd.x1;shake=Math.max(shake,2.5);sfx('hit');
+        for(let i=0;i<22;i++)G.fx.push({x:x+rand(-6,6),y:GY-rand(0,8),vx:rand(-40,40),vy:rand(-50,-5),t:0,life:1.6,c:i%3?'#a46be8':'#e9d5ff',sm:i%2,sz:rand(.6,1.6),g:-1});
+        const P=G.player;if(Math.abs(P.x-x)<12&&!P.riding&&!G.inside&&P.hitCd<=0){P.hitCd=1.3;P.hp--;sfx('hurt');blood(P.x,GY-10,5);if(P.hp<=0){P.hp=0;lose();}}
+        for(const q of G.surv)if(!q.dead&&!q.gone&&!q.inside&&!q.beret&&!q.keeper&&q.role!=='away'&&Math.abs(q.x-x)<7&&Math.random()<.35){q.dead=true;if(q.item)q.item.claim=null;blood(q.x,GY-8,10);}
+        if(G.muts.filter(q=>q.root&&!q.dead).length<9)G.muts.push({root:true,x,emerge:.6,side:sgn(x)||1,hp:Math.round((4+G.day*.3)*LV().diff),speed:0,atk:1,walk:0,flee:false,lunge:0});}}
+    m.pods=m.pods.filter(pd=>!pd.done);
+    if(m.ph>=3){if(!m.wave){m.waveT=(m.waveT==null?2:m.waveT)-dt;if(m.waveT<=0){m.wave={x:m.x-sgn(m.x)*20,d:-sgn(m.x),tel:1,hit:[],ph:0};sfx('roar');}}
+      else{const W2=m.wave;if(W2.tel>0){W2.tel-=dt;shake=Math.max(shake,1.2);}else{W2.x+=W2.d*85*dt;shake=Math.max(shake,2);if(Math.random()<dt*30)dust(W2.x,GY-rand(0,6));
+        for(const w of walls())if(w.level>0&&w.hp>0&&!W2.hit.includes(w)&&Math.abs(w.x-W2.x)<6){W2.hit.push(w);w.hp-=30;dust(w.x,GY-10);sfx('hit');if(w.hp<=0){w.hp=0;w.level=0;w.pending=false;banner(T('Шипи розірвали барикаду!','The spikes tore the barricade apart!'),'#f87171',1400);}}
+        const P=G.player;if(!W2.pp&&Math.abs(P.x-W2.x)<6&&!P.riding&&!G.inside){W2.pp=1;if(P.hitCd<=0){P.hitCd=1.3;P.hp--;sfx('hurt');blood(P.x,GY-10,5);if(P.hp<=0){P.hp=0;lose();}}}
+        for(const q of G.surv)if(!q.dead&&!q.gone&&!q.inside&&Math.abs(q.x-W2.x)<4){q.x-=W2.d*6;}
+        if(W2.d*(W2.x)>=0){const C=core();if(!C.dead){let d=10;if(C.armor>0){const a=Math.min(C.armor,d);C.armor-=a;d-=a;}C.hp-=d;for(let i=0;i<6;i++)spark(C.x,GY-rand(6,20));if(C.hp<=0){C.hp=0;lose('gen');}}m.wave=null;m.waveT=8.5;}}}}
+    m.sp=(m.sp==null?2:m.sp)-dt*(m.ph>=3?1.5:1);if(Math.random()<dt*2)G.fx.push({x:m.x+rand(-16,16),y:GY-rand(10,30),vx:rand(-4,4),vy:rand(-8,-3),t:0,life:2,c:'#a46be8',sm:1,sz:1.4,g:-2});
     if(m.sp<=0&&G.muts.filter(q=>q.root&&!q.dead).length<(G.day>=LV().days?7:5)){m.sp=rand(3.2,5)/(G.day>=LV().days?1.4:1);
       const ws=walls().filter(w=>w.level>0&&w.hp>0),r=Math.random();let x;
       if(r<.35&&ws.length){const w=ws[ri(0,ws.length-1)];x=w.x-sgn(w.x)*rand(8,16);}else if(r<.55)x=(Math.random()<.5?-1:1)*rand(14,24);else x=(Math.random()<.5?-1:1)*rand(40,340);
@@ -983,7 +1015,7 @@ function updDrop(dt){const D=G.drop;if(!D)return;D.t+=dt;if(D.t>.9&&!D.hit){D.hi
     for(const m of G.muts)if(!m.dead&&!(m.sub>0)&&Math.abs(m.x-D.x)<18)hurtMut(m,m.root||m.matka?12/.35/ (1):(m.boss?14:12),sgn(m.x-D.x)||1);
     for(let i=0;i<24;i++)G.fx.push({x:D.x+rand(-8,8),y:GY-3,vx:rand(-70,70),vy:rand(-110,-30),t:0,life:.8,c:i%2?'#78716c':'#a8a29e'});decals.push({x:D.x,w:8,t:0,life:30,c:'#2a2622'});}
   if(D.t>2.2)G.drop=null;}
-function openChoice(text,a,b,fa,fb){$('chT').innerHTML=text;$('chA').textContent=a;$('chB').textContent=b;$('choice').classList.add('on');paused=true;keys.a=false;
+function openChoice(text,a,b,fa,fb){$('chT').innerHTML=text;$('chA').innerHTML=a;$('chB').innerHTML=b;$('choice').classList.add('on');paused=true;keys.a=false;
   $('chA').onclick=()=>{$('choice').classList.remove('on');paused=false;fa();};$('chB').disabled=!fb;$('chB').style.opacity=fb?'':'.45';$('chB').onclick=()=>{if(!fb)return;$('choice').classList.remove('on');paused=false;fb();};}
 function ovrDeal(){const t=OVR_OFFER[G.day%OVR_OFFER.length],tr=G.trust||0,room=Math.max(0,Math.min(2,popCap()-popNow()));
   openChoice(`<div style="font-size:12px;opacity:.6;margin-bottom:6px">${T('Довіра Депо','Depot trust')}: ${tr>0?'+'+tr:tr}</div>`+t,T('🤝 Припаси: +6⚙️ +5🍄','🤝 Supplies: +6⚙️ +5🍄'),room?T(`🚪 Впустити людей: +${room} 👥 (${popNow()}/${popCap()})`,`🚪 Let people out: +${room} 👥 (${popNow()}/${popCap()})`):T(`🚪 Немає місця (${popNow()}/${popCap()}) — збудуй барак 🏠`,`🚪 No room (${popNow()}/${popCap()}) — build barracks 🏠`),
@@ -1200,14 +1232,51 @@ function drawCraneDrop(c,now){const D=G.drop;if(!D)return;const X=sx(D.x),f=Math
   if(!D.hit){R(X-.2,100,.4,y-100,'#222');R(X-5,y,10,8,'#5a4630');R(X-5,y,10,.8,'#7a6040');R(X-5,y+3.6,10,.6,'#3a2a1c');c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(X,GY+.5,6*f,1,0,0,7);c.fill();}
   else if(D.t<2.2){c.globalAlpha=Math.max(0,1-(D.t-.9)/1.3);R(X-6,GY-6,12,6,'#5a4630');R(X-6,GY-6,12,.7,'#7a6040');c.globalAlpha=1;}}
 function drawRoot(c,m,MX,now){const rise=m.emerge>0?1-m.emerge:1,sink=m.sink||0,k=rise*(1-sink);
-  if(m.matka){const h=34*k,w=24,pul=1+.05*Math.sin(now/300),by=GY+1;if(h<=.5)return;
-    c.save();c.beginPath();c.rect(MX-40,VY0,80,GY-VY0+.5);c.clip();
-    for(let i=0;i<6;i++){const a=-.9+i*.36;c.strokeStyle='#3a2244';c.lineWidth=2.2;c.beginPath();c.moveTo(MX,by-h*.3);c.quadraticCurveTo(MX+Math.cos(a)*22,by-h*.5+Math.sin(now/600+i)*3,MX+Math.cos(a)*30,by);c.stroke();}
-    c.fillStyle='#4a2a5a';c.beginPath();c.ellipse(MX,by-h*.48,w*pul,h*.55*pul,0,0,7);c.fill();c.fillStyle='#5f3570';c.beginPath();c.ellipse(MX-4,by-h*.6,w*.7*pul,h*.36*pul,0,0,7);c.fill();
-    for(let i=0;i<14;i++){const a=hash(i*3.1)*6.28,d=hash(i*5.3)*.8,gx=MX+Math.cos(a)*w*d*pul,gy=by-h*.48+Math.sin(a)*h*.5*d,gl=.5+.5*Math.sin(now/250+i);c.globalAlpha=.4+.6*gl;c.fillStyle=i%3?'#c084fc':'#3fd0c0';c.beginPath();c.arc(gx,gy,.8+hash(i)*1.2,0,7);c.fill();}
-    c.globalAlpha=1;const cg=c.createRadialGradient(MX,by-h*.5,0,MX,by-h*.5,10);cg.addColorStop(0,'rgba(255,180,90,.9)');cg.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=cg;c.fillRect(MX-10,by-h*.5-10,20,20);
-    if(m.hit>0){c.globalAlpha=.5;c.fillStyle='#fff';c.beginPath();c.ellipse(MX,by-h*.48,w,h*.55,0,0,7);c.fill();c.globalAlpha=1;}
-    c.restore();return;}
+  if(m.matka){const ph=m.ph||1,fast=ph>=3?160:300,tel=m.tele>0?1-m.tele/1.3:0,h=52*k,w=34,pul=1+.05*Math.sin(now/fast)+tel*.1,by=GY+1;if(h<=.5)return;
+    m.eo=(m.eo||0)+((ph>=2?1:0)-(m.eo||0))*.05;
+    c.save();c.beginPath();c.rect(MX-80,VY0-30,160,GY-VY0+30.5);c.clip();
+    // коріння, що розповзається по підлозі
+    for(let i=0;i<10;i++){const a=-1+i*.22,L=40+hash(i*7.7)*22;c.strokeStyle=i%2?'#2e1a36':'#3a2244';c.lineWidth=2.6-hash(i)*1;c.beginPath();c.moveTo(MX,by-h*.25);c.quadraticCurveTo(MX+Math.cos(a)*L*.55,by-h*.42+Math.sin(now/700+i)*3,MX+Math.cos(a)*L,by);c.stroke();}
+    // щупальця, що шмагають угорі
+    for(let i=0;i<5;i++){const bx=MX-w*.6+i*w*.3,sw=Math.sin(now/(ph>=3?260:420)+i*1.7),tipx=bx+sw*16+(i-2)*8,tipy=by-h-14-hash(i*3.3)*14+Math.cos(now/500+i)*4;
+      c.strokeStyle='#3c2148';c.lineWidth=3.4;c.lineCap='round';c.beginPath();c.moveTo(bx,by-h*.7);c.quadraticCurveTo(bx+sw*10,by-h*1.05,tipx,tipy);c.stroke();
+      c.strokeStyle='#6b3d7a';c.lineWidth=1.2;c.beginPath();c.moveTo(bx-.6,by-h*.7);c.quadraticCurveTo(bx+sw*10-.6,by-h*1.05,tipx-.4,tipy+.4);c.stroke();c.lineCap='butt';
+      c.fillStyle=ph>=3?'#fb7185':'#f0abfc';c.globalAlpha=.6+.4*Math.sin(now/180+i);c.beginPath();c.arc(tipx,tipy,1.3,0,7);c.fill();c.globalAlpha=1;}
+    // тіло
+    c.fillStyle='#2e1a38';c.beginPath();c.ellipse(MX,by-h*.4,w*1.15*pul,h*.45*pul,0,0,7);c.fill();
+    c.fillStyle='#4a2a5a';c.beginPath();c.ellipse(MX,by-h*.5,w*pul,h*.52*pul,0,0,7);c.fill();
+    c.fillStyle='#5f3570';c.beginPath();c.ellipse(MX-5,by-h*.62,w*.68*pul,h*.34*pul,0,0,7);c.fill();
+    c.strokeStyle='rgba(20,8,26,.7)';c.lineWidth=.6;for(let i=0;i<7;i++){const a=hash(i*9.1)*6.28;c.beginPath();c.moveTo(MX+Math.cos(a)*w*.2,by-h*.5+Math.sin(a)*h*.15);c.quadraticCurveTo(MX+Math.cos(a+.4)*w*.6,by-h*.5+Math.sin(a+.4)*h*.35,MX+Math.cos(a)*w*.9,by-h*.5+Math.sin(a)*h*.48);c.stroke();}
+    // корона з грибних шапок
+    for(let i=0;i<5;i++){const cx2=MX-w*.55+i*w*.27,cy2=by-h*.98+Math.abs(i-2)*h*.09+Math.sin(now/600+i)*.6,cr=4.2+(2-Math.abs(i-2))*1.4;
+      c.fillStyle='#d6c6b0';c.fillRect(cx2-.8,cy2,1.6,5);c.fillStyle=i%2?'#7c2d5a':'#8b3a6b';c.beginPath();c.ellipse(cx2,cy2,cr,cr*.55,0,Math.PI,0);c.fill();
+      c.fillStyle=`rgba(63,208,192,${.5+.4*Math.sin(now/240+i)})`;c.fillRect(cx2-cr*.8,cy2-.3,cr*1.6,.6);for(let k2=0;k2<3;k2++){c.fillStyle='#f5d0fe';c.fillRect(cx2-cr*.5+k2*cr*.45,cy2-cr*.35,.8,.8);}}
+    // гнійники
+    for(let i=0;i<18;i++){const a=hash(i*3.1)*6.28,d=hash(i*5.3)*.85,gx=MX+Math.cos(a)*w*d*pul,gy=by-h*.45+Math.sin(a)*h*.45*d,gl=.5+.5*Math.sin(now/(ph>=3?140:250)+i);c.globalAlpha=.4+.6*gl;c.fillStyle=i%3?'#c084fc':'#3fd0c0';c.beginPath();c.arc(gx,gy,.8+hash(i)*1.4,0,7);c.fill();}c.globalAlpha=1;
+    // око
+    {const ex=MX+2,ey=by-h*.55,eo=m.eo,P=G.player,look=Math.max(-1,Math.min(1,(sx(P.x)-ex)/60));
+      if(eo<.08){c.strokeStyle='#1a0a20';c.lineWidth=1;c.beginPath();c.moveTo(ex-9,ey);c.quadraticCurveTo(ex,ey+2,ex+9,ey);c.stroke();}
+      else{c.fillStyle='#1a0a20';c.beginPath();c.ellipse(ex,ey,10.5,7.5*eo+.8,0,0,7);c.fill();c.fillStyle=ph>=3?'#fecaca':'#f5f0e0';c.beginPath();c.ellipse(ex,ey,9,6.5*eo,0,0,7);c.fill();
+        c.save();c.beginPath();c.ellipse(ex,ey,9,6.5*eo,0,0,7);c.clip();const ix=ex+look*4;c.fillStyle=ph>=3?'#dc2626':'#f97316';c.beginPath();c.arc(ix,ey,4.6,0,7);c.fill();c.fillStyle='#fde047';c.beginPath();c.arc(ix,ey,2.6,0,7);c.fill();
+        c.fillStyle='#0a0205';c.fillRect(ix-.7,ey-4,1.4,8);c.fillStyle='rgba(255,255,255,.8)';c.fillRect(ix-2.4,ey-2.4,1,1);c.restore();
+        c.strokeStyle='rgba(180,30,40,.5)';c.lineWidth=.4;for(let i=0;i<4;i++){c.beginPath();c.moveTo(ex-9+i*.5,ey-1+i);c.lineTo(ex-5,ey+i*.6-1);c.stroke();}}}
+    if(tel>0){const cg=c.createRadialGradient(MX,by-h*.5,0,MX,by-h*.5,w*1.4);cg.addColorStop(0,`rgba(245,170,255,${.55*tel})`);cg.addColorStop(1,'rgba(245,170,255,0)');c.fillStyle=cg;c.fillRect(MX-w*1.5,by-h*1.1,w*3,h*1.2);}
+    const cg=c.createRadialGradient(MX,by-h*.5,0,MX,by-h*.5,16);cg.addColorStop(0,ph>=3?'rgba(255,80,60,.5)':'rgba(255,180,90,.35)');cg.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=cg;c.fillRect(MX-16,by-h*.5-16,32,32);
+    if(ph>=3){c.globalAlpha=.12+.08*Math.sin(now/120);c.fillStyle='#ef4444';c.beginPath();c.ellipse(MX,by-h*.5,w,h*.52,0,0,7);c.fill();c.globalAlpha=1;}
+    if(m.hit>0){c.globalAlpha=.5;c.fillStyle='#fff';c.beginPath();c.ellipse(MX,by-h*.5,w,h*.52,0,0,7);c.fill();c.globalAlpha=1;}
+    c.restore();
+    // щит: коріння живить Матку
+    if(m.shield&&k>=1){c.save();c.setLineDash([2,2]);c.lineDashOffset=-now/60;c.strokeStyle=`rgba(216,180,254,${.35+.25*Math.sin(now/200)})`;c.lineWidth=.7;
+      for(const q of G.muts)if(q.root&&!q.dead&&!q.flee&&!(q.emerge>0)){const qx=sx(q.x);if(Math.abs(qx-MX)>400)continue;c.beginPath();c.moveTo(qx,GY-16);c.quadraticCurveTo((qx+MX)/2,GY-60,MX,by-h*.6);c.stroke();}
+      c.setLineDash([]);c.strokeStyle=`rgba(216,180,254,${.4+.2*Math.sin(now/150)})`;c.lineWidth=1;c.beginPath();c.ellipse(MX,by-h*.5,w*1.25,h*.68,0,0,7);c.stroke();c.restore();}
+    // спорові капсули і мітки падіння
+    for(const pd of m.pods||[]){const f=Math.min(1,pd.t/pd.dur),x=sx(pd.x0+(pd.x1-pd.x0)*f),y=by-h*.9-Math.sin(Math.PI*f)*55+f*(h*.9),lx=sx(pd.x1);
+      c.strokeStyle=`rgba(248,113,113,${.4+.4*Math.sin(now/90)})`;c.lineWidth=.8;c.beginPath();c.ellipse(lx,GY+.5,12*(.5+f*.5),1.6,0,0,7);c.stroke();
+      c.fillStyle='rgba(164,107,232,.35)';c.beginPath();c.arc(x,y,4,0,7);c.fill();c.fillStyle='#c084fc';c.beginPath();c.arc(x,y,2.2,0,7);c.fill();c.fillStyle='#f5d0fe';c.fillRect(x-.6,y-.6,1.2,1.2);}
+    // хвиля шипів
+    if(m.wave){const W2=m.wave,wx=sx(W2.x);if(W2.tel>0){c.strokeStyle='#1a0a20';c.lineWidth=.6;for(let i=0;i<6;i++){c.beginPath();c.moveTo(wx,GY);c.lineTo(wx+W2.d*(6+i*5),GY+(i%2?.6:-.4));c.stroke();}}
+      else for(let i=0;i<7;i++){const xx=wx-W2.d*i*4,hh=(14-i*1.8)*(.8+.2*Math.sin(now/60+i));if(hh<=0)continue;c.fillStyle=i%2?'#4a2a52':'#6b3d7a';c.beginPath();c.moveTo(xx-2.2,GY+.5);c.lineTo(xx+.4*W2.d,GY-hh);c.lineTo(xx+2.2,GY+.5);c.fill();c.fillStyle='#e9d5ff';c.fillRect(xx+.4*W2.d-.4,GY-hh,.8,1.2);}}
+    return;}
   const h=18*k,lu=m.lunge>0?(m.face||1)*4*(m.lunge/.2):0,sw=Math.sin(now/400+m.x)*1.5;if(h<=.3)return;
   c.strokeStyle=m.hit>0?'#e9d5ff':'#4a2a52';c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(MX,GY+.5);c.quadraticCurveTo(MX+sw,GY-h*.5,MX+sw*1.4+lu,GY-h);c.stroke();
   c.strokeStyle='#6b3d7a';c.lineWidth=1;c.beginPath();c.moveTo(MX-.6,GY);c.quadraticCurveTo(MX+sw-.6,GY-h*.5,MX+sw*1.4+lu-.4,GY-h+.6);c.stroke();c.lineCap='butt';
@@ -1403,7 +1472,7 @@ function updHud(){
   {const t=`👥${popNow()}/${popCap()} 🔨${cnt('eng')} 🔫${cnt('guard')+cnt('away')+cnt('crew')} ⛏${cnt('scav')} 🧍${cnt('idle')}`;if($('hRoles').dataset.t!==t){$('hRoles').dataset.t=t;$('hRoles').innerHTML=emo(t);}}
   $('hAmmo').textContent=P.reload>0?'↻':`${P.ammo}/${magSize()}`;
   const b=G.muts.find(m=>m.boss&&!m.flee);const be=$('boss');
-  if(b){if(be.firstChild.nodeValue!==bossName())be.firstChild.nodeValue=bossName();be.style.display='block';be.querySelector('i').style.width=Math.max(0,b.hp/b.max*100)+'%';}else be.style.display='none';
+  if(b){const bnm=bossName()+(b.matka&&b.ph>1?T(' · ФАЗА ',' · PHASE ')+b.ph:'')+(b.matka&&b.shield?' 🛡':'');if(be.firstChild.nodeValue!==bnm)be.firstChild.nodeValue=bnm;be.style.display='block';be.querySelector('i').style.width=Math.max(0,b.hp/b.max*100)+'%';}else be.style.display='none';
 }
 let btT=null;
 function banner(t,col,ms){if(G&&G.cine)return;const b=$('banner');b.innerHTML=emo(t);b.style.color=col||'#fff';b.style.opacity=1;clearTimeout(btT);btT=setTimeout(()=>b.style.opacity=0,Math.max((ms||2200)*1.5,String(t).length*75));}
@@ -1504,8 +1573,10 @@ const OVR_OFFER=[
  T('Наглядач: Ти довів, що вмієш тримати ніч. Що сьогодні — залізо чи люди?','Overseer: You proved you can hold the night. What today — steel or people?')];
 const END6=[
  T('Світанок над Депо. Під ангаром тиша — Матка згоріла дотла. Уперше за двадцять років підлога холодна.','Dawn over the Depot. Silence under the hangar — the Mother burned to ash. For the first time in twenty years the floor is cold.'),
- T('Наглядач вийшов до воріт сам, без протигаза. Довго дивився на наш поїзд. Потім простягнув ключ від головного перемикача лінії.','The Overseer came out to the gate himself, without a gas mask. He looked at our train for a long time. Then he held out the key to the line’s main switch.'),
- T('«Рішення за тобою, командире. Відкриєш лінію — поїзди знову підуть. Зачиниш — Депо лишиться карантином, а твої станції — самі по собі».','“The choice is yours, commander. Open the line — trains will run again. Seal it — the Depot stays a quarantine, and your stations stay on their own.”')];
+ T('Наглядач вийшов до воріт сам, без протигаза. І розповів усе. Двадцять років тому під Депо проросла Матка. Щоб зараза не розійшлася тунелями, Депо перерізало лінію.','The Overseer came out to the gate himself, without a gas mask. And told us everything. Twenty years ago the Mother took root under the Depot. So the rot would not spread through the tunnels, the Depot cut the line.'),
+ T('Це його наказ зачинив «Бастіон». Це його люди відкрили шлюзи й затопили Водосховище — щоб ніхто не дійшов сюди. Тому кожна наша станція жила сама, у темряві.','It was his order that sealed the Bastion. His people opened the sluices and flooded the Reservoir — so nobody would reach this place. That is why each of our stations lived alone, in the dark.'),
+ T('Тепер Матки нема. Але в тунелях ще лишилися спори — менше, ніж було, та лишилися.','Now the Mother is gone. But spores still linger in the tunnels — fewer than before, but they linger.'),
+ T('Наглядач простягає ключ від головного перемикача: «Тепер вирішуєш ти, командире. Я своє вже вирішив двадцять років тому».','The Overseer holds out the key to the main switch: “Now it is your call, commander. I made mine twenty years ago.”')];
 const END6_OPEN=[
  T('Ключ повертається. Над тунелями одна за одною спалахують сигнальні лампи — уперше за двадцять років уся лінія світиться.','The key turns. Signal lamps flare one after another over the tunnels — for the first time in twenty years the whole line is lit.'),
  T('Люди Депо виходять з воріт. Хтось шукає рідних на Зарічній, хтось — на «Бастіоні». Кеша мовчки віддає Наглядачеві свій берет. Потім забирає назад.','The Depot people walk out of the gates. Some look for family at Zarichna, some at the Bastion. Kesha silently hands her beret to the Overseer. Then takes it back.'),
@@ -1537,7 +1608,7 @@ function goSay(t){const d=$('dlg');document.querySelector('#dlg .nm').textConten
   typeText($('dlgT'),t);babble(t,110,40);$('dlgS').style.display='none';$('dlgN').style.display='none';d.classList.add('on');}
 function endNext(){const E=G.ending;if(!E)return;
   const EL=E.lines||END_LINES;if(E.ph==='talk'){E.line++;if(E.line<EL.length)endSay(EL[E.line]);else{$('dlg').classList.remove('on');
-      if(LV().depot&&!E.chosen){E.ph='choose';const pick=(k,L)=>{E.chosen=k;jAdd(k==='open'?'e5o':'e5s');E.lines=L;E.line=-1;E.t=9;E.ph='talk';endNext();};openChoice(T('Ключ від головного перемикача лінії у твоїй руці. Від цього залежить, якою буде вся лінія.','The key to the line’s main switch is in your hand. The whole line depends on it.'),T('🔓 Відкрити лінію','🔓 Open the line'),T('🔒 Зберегти карантин','🔒 Keep the quarantine'),()=>pick('open',END6_OPEN),()=>pick('seal',END6_SEAL));return;}E.ph=E.simple?'go':'build';E.st=0;E.lt=0;if(E.simple)sfx('horn');}}
+      if(LV().depot&&!E.chosen){E.ph='choose';const pick=(k,L)=>{E.chosen=k;jAdd(k==='open'?'e5o':'e5s');E.lines=L;E.line=-1;E.t=9;E.ph='talk';endNext();};openChoice(T('<b style="font-size:15px;color:#fde68a">ГОЛОВНИЙ ПЕРЕМИКАЧ ЛІНІЇ</b><br><span style="opacity:.8">Це останнє рішення гри. Обидва фінали — справжні.</span>','<b style="font-size:15px;color:#fde68a">THE LINE’S MAIN SWITCH</b><br><span style="opacity:.8">This is the game’s final choice. Both endings are real.</span>'),T('🔓 Відкрити лінію<small>Поїзди знову ходять між усіма станціями, люди Депо їдуть додому. Але тунелі знову з’єднані — разом зі спорами.</small>','🔓 Open the line<small>Trains run between all stations again, the Depot people go home. But the tunnels are joined again — spores and all.</small>'),T('🔒 Зберегти карантин<small>Ворота Депо зачиняються назавжди. Спори під замком, станції в безпеці — але кожна сама по собі, і поїзд більше не ходить.</small>','🔒 Keep the quarantine<small>The Depot gates close for good. The spores are locked away, the stations are safe — but each stays alone, and no train runs.</small>'),()=>pick('open',END6_OPEN),()=>pick('seal',END6_SEAL));return;}E.ph=E.simple?'go':'build';E.st=0;E.lt=0;if(E.simple)sfx('horn');}}
   else if(E.ph==='talk2'){$('dlg').classList.remove('on');E.ph='go';E.lt=0;sfx('horn');}}
 function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=keys.f=false;if(LV().water)G.water=Math.max(0,(G.water||0)-dt*1.2);
   const EL=E.lines||END_LINES;if(E.ph==='talk'){if(E.line<0?E.t>2.4:E.lt>Math.max(7,EL[E.line].length*.08+3))endNext();}
@@ -1552,7 +1623,7 @@ function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=ke
     if(!E.gs2&&E.lt>5.6){E.gs2=1;goSay(T('Пішла, рідна, пішла! Набираємо хід — наступна станція чекає!','There she goes! Picking up speed — the next station is waiting!'));sfx('horn');}
     E.ch=(E.ch||0)+dt*(1.2+E.v*.09);if(E.ch>1){E.ch=0;G.fx.push({x:E.tx-10.5,y:GY-18,vx:rand(2,8)+E.v*.3,vy:rand(-16,-9),t:0,life:2.4,c:E.v<10?'#d6d3d1':'#4a4a4a',sm:1,sz:E.v<10?2.2:1.6,g:-3});if(E.v<25){puff(E.tx+rand(-14,14),GY+12,'#a8a29e');}}
     if(E.lt>10.8){E.fade=Math.min(1,E.fade+dt*.6);if(E.fade>.3&&$('dlg').classList.contains('on')){$('dlg').classList.remove('on');$('dlgN').style.display='';}}
-    if(E.fade>=1&&!E.done){E.done=1;G.over=true;
+    if(E.fade>=1&&!E.done){E.done=1;G.over=true;if(LV().depot){playCredits(E.chosen!=='seal',showEnd2);return;}
       if(!E.trip&&G.lvl+1<MAP_PTS.length){E.trip=1;mapTrip(G.lvl,G.lvl+1,showEnd2);return;}
       showEnd2();}}}
 function showEnd2(){const E=G.ending;{
@@ -1562,7 +1633,7 @@ function showEnd2(){const E=G.ending;{
         const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 4: «Бастіон» ➜','Level 4: Bastion ➜');bn.disabled=false;bn.style.opacity=1;$('end').classList.add('on');paused=true;return;}
       if(E.simple&&LV().depot){const op=E.chosen!=='seal',n=G.surv.filter(s=>s.role!=='recruit').length;$('endT').textContent=op?T('ЛІНІЮ ВІДКРИТО','THE LINE IS OPEN'):T('КАРАНТИН ЗБЕРЕЖЕНО','THE QUARANTINE HOLDS');
         $('endS').innerHTML=(op?T('Ворота Депо відчинені. Бронепоїзд Кузьми ходить рейсом Остання — Безіменна — Зарічна — Бастіон — Водосховище — Депо. Люди повертаються до своїх станцій. Метро знову одне ціле.','The Depot gates are open. Kuzma’s armored train runs the route Last Station — Nameless — Zarichna — Bastion — Reservoir — Depot. People return to their stations. The metro is whole again.'):T('Ворота Депо зачинені. Наші станції живі, але кожна сама по собі. Рація мовчить — тепер уже з нашої волі.','The Depot gates are shut. Our stations are alive, but each on its own. The radio is silent — now by our own will.'))+T(`<br><br>Днів: ${LV().days} · Вижило: ${n}<br><br><b>Кінець гри. Дякуємо, що пройшли лінію до кінця ★</b>`,`<br><br>Days: ${LV().days} · Survivors: ${n}<br><br><b>The end. Thank you for riding the line to the end ★</b>`);
-        const bn=$('bNext');bn.style.display='';bn.textContent=op?T('🔓 Фінал «Відкрита лінія»','🔓 Ending “Open line”'):T('🔒 Фінал «Карантин»','🔒 Ending “Quarantine”');bn.disabled=true;bn.style.opacity=.7;$('end').classList.add('on');paused=true;return;}
+        const bn=$('bNext');bn.style.display='';bn.textContent=T('🎬 Титри ще раз','🎬 Watch the credits again');bn.disabled=false;bn.style.opacity=1;$('end').classList.add('on');paused=true;return;}
       if(E.simple&&LV().water){$('endT').textContent=T('ВОДОСХОВИЩЕ ОСУШЕНО','THE RESERVOIR IS DRAINED');
         $('endS').innerHTML=T(`Насоси гудуть, рейки знову сухі. На стіні — стрілка «ДЕПО →» і тавро зі шестернею та зіркою.<br>Хтось відкрив шлюзи навмисно. Відповіді — на останній станції.<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
           `The pumps hum, the rails are dry again. On the wall — an arrow “DEPOT →” and a brand with a gear and a star.<br>Someone opened the sluices on purpose. The answers are at the last station.<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
@@ -2015,7 +2086,7 @@ $('bStart').onclick=()=>{audioInit();if(!jGet().p){playIntro(showMap);return;}sh
 $('bMapBack').onclick=()=>$('map').classList.remove('on');
 $('bLvBack').onclick=()=>$('levels').classList.remove('on');
 $('bLoad').onclick=()=>{if(loadSave()){$('menu').classList.remove('on');$('bResume').style.display='none';paused=false;banner(T(`${LV().name} · День ${G.day}`,`${LV().name} · Day ${G.day}`),'#fde68a');}};
-$('bNext').onclick=()=>{$('end').classList.remove('on');startLevel(Math.min(LEVELS.length-1,G.lvl+1));};
+$('bNext').onclick=()=>{$('end').classList.remove('on');if(LV().depot&&G.ending){playCredits(G.ending.chosen!=='seal',()=>$('end').classList.add('on'));return;}startLevel(Math.min(LEVELS.length-1,G.lvl+1));};
 $('bMenu').onclick=()=>{document.body.classList.remove('cine');$('end').classList.remove('on');$('bResume').style.display='none';refreshMenu();$('menu').classList.add('on');};
 $('bResume').onclick=()=>{$('menu').classList.remove('on');paused=false;};
 $('bHelp').onclick=()=>$('help').classList.add('on');
@@ -2088,6 +2159,56 @@ const INTRO=[
  T('Ти — командир «Останньої», кінцевої станції гілки. У тебе старий генератор, жменя людей і Кузьма на дрезині, що возить гриби з далеких перегонів.','You are the commander of the Last Station, the end of the line. You have an old generator, a handful of people, and Kuzma on his handcar, bringing mushrooms from distant tunnels.'),
  T('Поки гуде генератор — станція жива. Тримай світло. Протримайся.','While the generator hums, the station lives. Keep the light on. Hold out.')];
 let IN=null;
+
+/* ================= титри ================= */
+let CR=null;const CRK=window.CRK={x:10,y:14,cx:-3,cy:-1.8,hy:-7};
+function playCredits(open,done){const el=$('credits'),cv=$('crC'),inn=$('crIn');cv.height=216;cv.width=Math.max(300,Math.round(216*innerWidth/Math.max(1,innerHeight)));document.body.classList.add('cine');
+  const who=[[T('Командир','The Commander'),T('той, хто не здався','the one who did not give up')],[T('Кеша','Kesha'),T('снайперка з «Бастіону»','the sniper from the Bastion')],[T('Кузьма','Kuzma'),T('машиніст і гітарист','driver and guitarist')],[T('Каспер','Kasper'),T('хлопчик під простирадлом','the boy under the sheet')],[T('Доглядач','The Keeper'),T('глухий, але чує насоси','deaf, but hears the pumps')],[T('Наглядач Депо','The Depot Overseer'),T('двадцять років біля воріт','twenty years at the gate')]];
+  inn.innerHTML=`<h1>${T('ОСТАННЯ СТАНЦІЯ','THE LAST STATION')}</h1><div class="e">${open?T('Фінал «Відкрита лінія»','Ending “The Open Line”'):T('Фінал «Карантин»','Ending “The Quarantine”')}</div>`+
+    `<h3>${T('Ідея, сюжет і продюсер','Idea, story and producer')}</h3><p>Zhuk</p>`+
+    `<h3>${T('У ролях','Starring')}</h3><p>${who.map(([a,b])=>`<b style="color:#fde68a">${a}</b> — ${b}`).join('<br>')}</p>`+
+    `<h3>${T('Лінія','The line')}</h3><p>${MAP_ST.map(x=>x.replace(' ★','')).join(' · ')}</p>`+
+    `<h3>${T('А також','And also')}</h3><p>${T('усі, хто лишився на станціях<br>і всі, хто чекав по рації','everyone who stayed at the stations<br>and everyone who waited on the radio')}</p>`+
+    `<h3>${T('Дякуємо, що проїхали лінію до кінця','Thank you for riding the line to the end')}</h3>`+
+    `<div class="prod" id="crProd"><small>${T('ПРОДЮСЕР','PRODUCED BY')}</small>prod. ZHUK</div>`;
+  el.classList.add('on');paused=true;sfx('horn');
+  CR={t:0,open,done,y:0,raf:0,end:0,puffs:[]};const box=$('crRoll');
+  let last=performance.now();const loop=now=>{if(!CR)return;const dt=Math.min(.05,(now-last)/1000);last=now;CR.t+=dt;
+    const H=box.clientHeight,prod=$('crProd'),stop=H*.5-(prod.offsetTop+prod.offsetHeight/2);CR.y=Math.max(stop,H-CR.t*26);inn.style.transform=`translateY(${CR.y}px)`;
+    if(CR.y<=stop){CR.end+=dt;if(CR.end>5){creditsEnd();return;}}
+    creditsDraw(cv.getContext('2d'),CR.t,dt);CR.raf=requestAnimationFrame(loop);};CR.raf=requestAnimationFrame(loop);}
+function creditsEnd(){if(!CR)return;cancelAnimationFrame(CR.raf);const d=CR.done;CR=null;$('credits').classList.remove('on');document.body.classList.remove('cine');if(d)d();}
+$('crSkip').onclick=e=>{e.stopPropagation();creditsEnd();};
+function creditsDraw(c,t,dt){const W=c.canvas.width,H=216,op=CR.open,sc=1.9,gy=200,v=55,sh=t*v;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05060a');g.addColorStop(.6,op?'#141a24':'#0d0f14');g.addColorStop(1,'#08090c');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // ребра тунелю і кабелі
+  for(let k=-1;k<12;k++){const x=((k*44+sh*.9)%(W+44)+W+44)%(W+44)-44;c.fillStyle='#161a22';c.fillRect(x,0,10,gy+8);c.fillStyle='#1f2430';c.fillRect(x,0,2,gy+8);c.fillStyle='#0c0e13';c.fillRect(x+8,0,2,gy+8);}
+  for(const[y0,col]of[[64,'#0f1116'],[72,'#13161c']]){c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let x=-10;x<=W+10;x+=4){const ph=((x-sh*.9)%44+44)%44/44;c.lineTo(x,y0+Math.sin(ph*Math.PI)*5);}c.stroke();}
+  // сигнальні лампи / світильники
+  for(let k=-1;k<5;k++){const x=((k*120+sh*.9)%(W+120)+W+120)%(W+120)-60;
+    if(op){const lg=c.createRadialGradient(x,40,0,x,40,46);lg.addColorStop(0,'rgba(253,230,138,.28)');lg.addColorStop(1,'rgba(253,230,138,0)');c.fillStyle=lg;c.fillRect(x-46,0,92,100);c.fillStyle='#fde68a';c.fillRect(x-4,36,8,3);}
+    c.fillStyle='#0a0b0e';c.fillRect(x+20,92,6,12);const on=op||Math.sin(t*3+k)>.6;c.fillStyle=op?'#4ade80':on?'#7f1d1d':'#2a0a0a';c.fillRect(x+21.5,94,3,3);if(op){c.fillStyle='rgba(74,222,128,.25)';c.beginPath();c.arc(x+23,95.5,6,0,7);c.fill();}}
+  // рейки
+  c.fillStyle='#0a0a0c';c.fillRect(0,gy+4,W,H);for(let k=-1;k<40;k++){const x=((k*12+sh*2.7)%(W+12)+W+12)%(W+12)-12;c.fillStyle='#1c1a18';c.fillRect(x,gy+10,7,3);}c.fillStyle='#3b3f46';c.fillRect(0,gy+8,W,1.5);
+  // поїзд — малюємо ігровими функціями у світових координатах
+  const bob=Math.sin(t*9)*.25,X=0,ox=W/2-27*sc,oy=gy-(GY+12)*sc;const sv=ctx;ctx=c;try{c.setTransform(sc,0,0,sc,ox,oy+bob);
+    const C0=G.cart,fw=C0.face;C0.face=-1;C0.wheel=(C0.wheel||0)-v*dt;ds(S.cart,X,true,-9);drawTrain(X,2);C0.face=fw;
+    // Кузьма на даху локомотива з гітарою
+    const kz=S.driver.guitar[(t*3|0)%2];ds(kz,X+CRK.x,true,CRK.y);
+    drawCreditsLap(X+50,t);
+  }finally{ctx=sv;}
+  c.setTransform(1,0,0,1,0,0);
+  // дим
+  CR.puffs=CR.puffs.filter(p=>(p.t+=dt)<p.life);if(Math.random()<dt*5)CR.puffs.push({x:W/2-27*sc-8*sc,y:gy-30*sc,t:0,life:3,r:3});
+  for(const p of CR.puffs){const f=p.t/p.life;c.fillStyle=`rgba(90,90,95,${.35*(1-f)})`;c.beginPath();c.arc(p.x+p.t*v*1.6,p.y-p.t*10,p.r+f*14,0,7);c.fill();}
+  const vg=c.createRadialGradient(W/2,H*.7,H*.3,W/2,H*.7,H);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=vg;c.fillRect(0,0,W,H);}
+// Кеша сидить на краю вагона, Командир лежить головою в неї на колінах
+function drawCreditsLap(WX,t){const c=ctx,sp=S.beret.hang[0],w=sp.w/U,h=sp.h/U;
+  const top=GY-S.wagon.ay/U+18.6,bx=WX+17,cut=.7,by=top-h*cut+.4;
+  for(const[k,ph]of[[0,0],[1,1.7]]){const sw=Math.sin(t*2.4+ph)*.35,kx=bx-1.4+k*1.4;c.save();c.translate(kx,top-.3);c.rotate(.1+sw*.25);R(-3.6,-.9,3.8,1.9,k?'#2f3426':'#363b2a');c.translate(-3.4,0);c.rotate(1.25+sw);R(-.9,-.2,1.9,4.2,k?'#2f3426':'#363b2a');R(-1.2,3.8,2.6,1.3,'#1e1a17');c.restore();}
+  // Командир лежить на даху вагона: голова праворуч, на колінах у Кеші
+  const L=S.leader.low[0],lw=L.w/U,lh=L.h/U,br=Math.sin(t*1.6)*.15;c.save();c.translate(bx+CRK.cx,top+CRK.cy+br);c.rotate(Math.PI/2);c.scale(-1,1);c.drawImage(L.r,-L.ax/U,CRK.hy,lw,lh);c.restore();
+  c.save();c.translate(bx,by+Math.sin(t*.9)*.15);c.scale(-1,1);c.drawImage(sp.r,0,0,sp.r.width,sp.r.height*cut,-sp.ax/U,0,w,h*cut);c.restore();}
 function playIntro(done){jAdd('p');IN={i:-1,t:0,lt:0,done,ash:[],raf:0};$('intro').classList.add('on');const cv=$('introC');cv.width=240;cv.height=135;introNext();
   let last=performance.now();const loop=now=>{if(!IN)return;const dt=Math.min(.05,(now-last)/1000);last=now;IN.t+=dt;IN.lt+=dt;
     introDraw(cv.getContext('2d'),IN.i,IN.lt,IN.t);if(IN.lt>Math.max(7,INTRO[IN.i].length*.075+3.5))introNext();IN.raf=requestAnimationFrame(loop);};IN.raf=requestAnimationFrame(loop);}
@@ -2184,7 +2305,7 @@ function frame(ts){
 newGame(0);G.tut=null;$('dlg').classList.remove('on');paused=true;refreshMenu();
 {const bt=$('boot');if(bt&&bt.textContent.indexOf('Помилка')<0)bt.remove();}
 requestAnimationFrame(frame);
-window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine};
+window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits};
 })();
 </script>
 </body>

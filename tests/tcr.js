@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:900,height:420},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file:///home/user/laststation/assets/index.html');await p.evaluate(()=>{localStorage.setItem('laststation_progress',JSON.stringify({unlocked:5}));localStorage.setItem('laststation_journal','{"p":1}');});await p.reload();await p.waitForTimeout(800);
+const D='/tmp/claude-0/s/385024587255/scratchpad/';
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+const prompt=()=>p.evaluate(()=>document.getElementById('prompt').textContent);
+const info=()=>p.evaluate(()=>{const G=__g.G;return JSON.stringify({day:G.day,ph:G.phase,trust:G.trust,core:Math.round(__g.core().hp),cart:G.cart.state,surv:G.surv.length,fl:G.surv.filter(s=>s.fl).length,roots:G.muts.filter(m=>m.root).length,matka:G.muts.filter(m=>m.matka).map(m=>[Math.round(m.x),Math.round(m.hp),m.flee]),muts:G.muts.length,P:[G.player.m,G.player.g]})});
+await p.evaluate(()=>__g.start(5));await st(30);
+await p.evaluate(()=>__g.start(5));await st(30);
+for(let i=0;i<40&&await p.evaluate(()=>__g.G.player.riding);i++)await st(15);
+await p.evaluate(()=>__g.endTut());await st(10);
+await p.evaluate(()=>__g.playCredits(true,()=>{window.__crDone=1;}));
+await p.waitForTimeout(2500);await p.screenshot({path:D+'cr1.png'});
+await p.waitForTimeout(9000);await p.screenshot({path:D+'cr2.png'});
+for(let i=0;i<60&&!(await p.evaluate(()=>window.__crDone));i++)await p.waitForTimeout(1000);
+console.log('done',await p.evaluate(()=>window.__crDone));
+await p.evaluate(()=>__g.playCredits(false,()=>{}));let tt=0;while(tt<70){await p.waitForTimeout(1000);tt++;const r=await p.evaluate(()=>{const b=document.getElementById('crRoll').getBoundingClientRect(),q=document.getElementById('crProd').getBoundingClientRect();return q.top+q.height/2-(b.top+b.height/2);});if(Math.abs(r)<2)break;}await p.waitForTimeout(1500);console.log('t',tt);
+await p.screenshot({path:D+'cr3.png'});console.log(errs);await b.close();})();

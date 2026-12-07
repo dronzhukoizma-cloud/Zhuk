@@ -36,11 +36,11 @@ await p.evaluate(()=>{const G=__g.G;const m=G.muts.find(m=>m.matka);for(const s 
 console.log('pre',await p.evaluate(()=>[__g.G.over,!!__g.G.ending,__g.core().dead]));await p.evaluate(()=>{__g.core().hp=__g.coreMax();});
 // final
 await p.evaluate(()=>{const G=__g.G;G.muts=[];G.day=14;G.phase='night';G.t=49.9;G.spawnL=G.spawnR=0;G.bossPending=false;});await st(3);console.log('fin',await p.evaluate(()=>[__g.G.day,__g.G.phase,__g.G.t,__g.G.over,!!__g.G.ending]));
-for(let i=0;i<20&&await p.evaluate(()=>__g.G.ending&&__g.G.ending.ph==='talk');i++){await p.evaluate(()=>document.getElementById('dlgN').click());await st(5);}
-console.log('endchoice',await p.evaluate(()=>[__g.G.ending.ph,document.getElementById('choice').classList.contains('on')]));await p.screenshot({path:D+'l6_endchoice.png'});
+for(let i=0;i<20&&await p.evaluate(()=>__g.G.ending&&__g.G.ending.ph==='talk');i++){await p.evaluate(()=>document.getElementById('dlgN').click());await st(5);console.log('L',i,await p.evaluate(()=>__g.G.ending&&[__g.G.ending.ph,__g.G.ending.line]),errs);}
+await p.waitForTimeout(300);console.log('chk',await p.evaluate(()=>[!!__g.G,__g.G&&!!__g.G.ending,__g.G&&__g.G.lvl,document.getElementById('menu')&&document.getElementById('menu').className]),errs);await p.screenshot({path:D+'l6_choice2.png'});console.log('endchoice',await p.evaluate(()=>[__g.G.ending.ph,document.getElementById('choice').classList.contains('on')]));await p.screenshot({path:D+'l6_endchoice.png'});
 await p.click('#chA');await st(5);
 for(let i=0;i<20&&await p.evaluate(()=>__g.G.ending&&__g.G.ending.ph==='talk');i++){await p.evaluate(()=>document.getElementById('dlgN').click());await st(5);}
-let t=0;while(!(await p.evaluate(()=>document.getElementById('end').classList.contains('on')))&&t<300){await st(10);t++;}
+let t=0;while(!(await p.evaluate(()=>document.getElementById('end').classList.contains('on')))&&t<300){await st(10);if(await p.evaluate(()=>document.getElementById('credits').classList.contains('on'))){if(!globalThis.shotC){globalThis.shotC=1;await p.waitForTimeout(3000);await p.screenshot({path:D+'l6_credits.png'});}await p.waitForTimeout(300);}t++;}
 await p.waitForTimeout(500);await p.screenshot({path:D+'l6_final.png'});
 console.log('end',await p.evaluate(()=>[document.getElementById('endT').textContent,document.getElementById('bNext').textContent,localStorage.getItem('laststation_journal')]));
 console.log(errs);await b.close();})();
