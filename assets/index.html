@@ -763,7 +763,7 @@ function updMut(m,dt){
   if(m.atk>0)return;
   const hr=m.boss?(LV().boss2?17:12):6;
   for(const s of G.surv){if(s.role==='recruit'||s.role==='kasper'||s.role==='away'||s.climb>0||s.gone||s.inside||s.dead)continue;if(Math.abs(s.x-m.x)<hr){s.dead=true;if(s.item)s.item.claim=null;m.atk=1.2;m.lunge=.15;blood(s.x,GY-8,10);sfx('hit');return;}}
-  if(Math.abs(P.x-m.x)<hr+2&&P.hitCd<=0&&!P.riding&&!G.inside){
+  if(Math.abs(P.x-m.x)<hr+2&&P.hitCd<=0&&!P.riding&&!G.inside&&!G.cine){
     m.atk=1.2;m.lunge=.15;P.hitCd=1.3;sfx('hurt');blood(P.x,GY-10,5);
     P.hp-=m.boss?2:1;P.x+=dir*12;shake=Math.max(shake,2);
     if(P.hp<=0){P.hp=0;lose();}
@@ -866,8 +866,8 @@ function render(){
   for(const o of G.structs){if(o.recoil>0)o.recoil-=1/60;drawStruct(o);}
   drawCart();
   for(const t of G.items)item(t.kind,sx(t.x),t.y);
-  for(const k of corpses){const X=sx(k.x);if(X<-60||X>W+60)continue;const set=S[k.kind],sp=set.stand,a=Math.min(1,k.t/.35)*1.45*(k.dir>0?-1:1);
-    {const fa=k.kind==='boss3'?.8:2.4;c.globalAlpha=k.t>fa?Math.max(0,1-(k.t-fa)/1.2):1;if(k.kind==='boss3'&&k.t>.8&&Math.random()<.5)G.fx.push({x:k.x+rand(-20,20),y:GY-rand(4,40),vx:rand(-6,6),vy:rand(-12,-4),t:0,life:2,c:'#7a45c8',sm:1,sz:1.6,g:-2});}c.save();c.translate(X,GY+Math.min(1,k.t/.35)*.5-Math.abs(Math.sin(a))*sp.w/U*.32);c.rotate(a);
+  for(const k of corpses){const X=sx(k.x);if(X<-60||X>W+60)continue;const set=S[k.kind],sp=set.stand,b3=k.kind==='boss3',a=b3?Math.min(1,k.t/.6)*.16*(k.dir>0?-1:1):Math.min(1,k.t/.35)*1.45*(k.dir>0?-1:1);
+    {const fa=b3?1.7:2.4;c.globalAlpha=k.t>fa?Math.max(0,1-(k.t-fa)/1.2):1;if(b3&&k.t>.5&&Math.random()<.5)G.fx.push({x:k.x+rand(-20,20),y:GY-rand(4,40),vx:rand(-6,6),vy:rand(-12,-4),t:0,life:2,c:'#7a45c8',sm:1,sz:1.6,g:-2});}c.save();if(b3){const q=Math.min(1,k.t/.9),e=1-(1-q)*(1-q);c.translate(X,GY+e*1.5);c.rotate(a);c.scale(1+e*.12,1-e*.42);if(k.t<.9&&Math.random()<.4)G.fx.push({x:k.x+rand(-14,14),y:GY-1,vx:rand(-20,20),vy:rand(-10,-2),t:0,life:.8,c:'#57534e',sm:1,sz:1.4,g:-1});}else{c.translate(X,GY+Math.min(1,k.t/.35)*.5-Math.abs(Math.sin(a))*sp.w/U*.32);c.rotate(a);}
     const ax=(k.dir<0?sp.w-sp.ax:sp.ax)/U;if(k.dir<0){c.translate(-ax+sp.w/U,0);c.scale(-1,1);c.drawImage(sp.r,0,-sp.ay/U,sp.w/U,sp.h/U);}else c.drawImage(sp.r,-ax,-sp.ay/U,sp.w/U,sp.h/U);c.restore();c.globalAlpha=1;}
   if(G.cmdrFall)drawCmdrFall();
   for(const s of G.surv){if(s.gone)continue;const X=sx(s.x);if(X<-20||X>W+20)continue;
@@ -892,7 +892,7 @@ function render(){
   // мох і трава на краю платформи (перед ногами)
   {const mw=32;for(let x=Math.floor((camX-mw)/mw)*mw;x<camX+W+mw;x+=mw){const v=(hash(x*.13)*3)|0;c.drawImage(hash(x*.29)<.5?S.moss[v].r:S.moss[v].l,sn(x-camX),GY-4.4,mw,22/U);}}
   // у фіналі поїзд — на передньому плані, поверх трави
-  if(G.ending){G._fg=1;drawCart();G._fg=0;}
+  if(G.ending||G.cart.train){G._fg=1;drawCart();G._fg=0;}
   for(const t of G.trac){const a=1-t.t/.1;c.strokeStyle=t.c;c.globalAlpha=a*.35;c.lineWidth=1.2;c.beginPath();c.moveTo(sx(t.x1),t.y);c.lineTo(sx(t.x2),t.y-.5);c.stroke();
     c.globalAlpha=a;c.lineWidth=.35;c.stroke();c.globalAlpha=1;}
   for(const p of G.fx){const X=sx(p.x),Y=sn(p.y),k=p.t/p.life;
@@ -943,7 +943,7 @@ function drawPatch(p){const X=sx(p.x);if(X<-20||X>W+20)return;
 function drawStash(){const St=G.stash,X=sx(St.x);if(X<-20||X>W+20)return;shadow(X,1.3);ds(S.stash,X,false);
   const tot=St.m+St.g;if(tot>0){item(St.m?'m':'g',X-1.5,GY-12);if(tot>1)item(St.g?'g':'m',X+2,GY-11.5);if(tot>2)item('m',X+.5,GY-14.5);}}
 function drawCart(){
-  const C=G.cart;if(C.state==='away')return;if(G.ending&&!G._fg)return;const X=sx(C.x);if(X<-80||X>W+80)return;
+  const C=G.cart;if(C.state==='away')return;if((G.ending||C.train)&&!G._fg)return;const X=sx(C.x);if(X<-80||X>W+80)return;
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(X,GY+16.2,22,1.2,0,0,7);ctx.fill();
   for(const wx of[-13,13]){const cx=X+wx,cy=GY+12.6;ctx.save();ctx.translate(cx,cy);ctx.rotate(-C.wheel/3.75);ctx.drawImage(S.wheel.r,-3.75,-3.75,7.5,7.5);ctx.restore();}
   R(X-13,GY+12.3,26,.6,'#3a3d42');
@@ -1194,7 +1194,9 @@ function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=ke
         $('endS').innerHTML=T(`Генератор знову гуде над руїнами, а Каспер вперше за довгий час спить спокійно.<br>Тепер ми знаємо, куди пішли інші: на «Бастіон», до військових. Двічі, потім раз.<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
           `The generator hums over the ruins again, and Kasper sleeps peacefully for the first time in ages.<br>Now we know where the others went: to the Bastion, to the soldiers. Twice, then once.<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
         const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 4: «Бастіон» — скоро','Level 4: Bastion — coming soon');bn.disabled=true;bn.style.opacity=.55;$('end').classList.add('on');paused=true;return;}
-      if(E.simple){$('endT').textContent=T('ГІЛКУ ВІДНОВЛЕНО','THE BRANCH IS RESTORED');
+      if(E.simple&&!E.trip){E.trip=1;mapTrip(1,2,showEnd2);return;}
+      showEnd2();}}}
+function showEnd2(){const E=G.ending;{if(E.simple){$('endT').textContent=T('ГІЛКУ ВІДНОВЛЕНО','THE BRANCH IS RESTORED');
         $('endS').innerHTML=T(`Безіменна знову світиться. Записки Остапа їдуть із Кузьмою, а між станціями знову ходить поїзд.<br>Далі по тунелю хтось кличе на допомогу…<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
           `The Nameless station shines again. Ostap’s notes ride with Kuzma, and a train runs between the stations again.<br>Further down the tunnel someone is calling for help…<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
         const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 3: Зарічна ➜','Level 3: Zarichna ➜');bn.disabled=false;bn.style.opacity=1;$('end').classList.add('on');paused=true;return;}
@@ -1202,7 +1204,7 @@ function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=ke
       $('endS').innerHTML=T(`Генератор гуде, на станції лишається залога, і світло в тунелях не згасне.<br>Але рація мовчить. Бронепоїзд Кузьми вирушає далі — перевірити, чи вціліли інші станції на лінії.<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
         `The generator hums, a garrison stays behind, and the light in the tunnels will not go out.<br>But the radio is silent. Kuzma’s armored train heads on — to see whether other stations on the line survived.<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
       const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 2: Безіменна ➜','Level 2: Nameless ➜');bn.disabled=false;bn.style.opacity=1;
-      $('end').classList.add('on');paused=true;}}}
+      $('end').classList.add('on');paused=true;}}
 function drawTrain(X,st0){const st=st0!=null?st0:G.ending.stage;
   if(st>=2){const WX=X+50;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(WX,GY+16.2,22,1.2,0,0,7);ctx.fill();
     for(const wx of[-15,15]){ctx.save();ctx.translate(WX+wx,GY+12.6);ctx.rotate(-G.cart.wheel/3.75);ctx.drawImage(S.wheel.r,-3.75,-3.75,7.5,7.5);ctx.restore();}
@@ -1376,19 +1378,20 @@ function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 function prog(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{unlocked:0};}catch(e){return{unlocked:0};}}
 function refreshMenu(){
   let _sv=null;try{_sv=localStorage.getItem(SAVE_KEY);}catch(e){}
-  $('bEnd').style.display=prog().unlocked>0?'':'none';
+  $('bEnd').style.display=prog().unlocked>0?'':'none';$('bEnd').textContent=T('🎬 Фінали','🎬 Endings');
   $('bLoad').style.display=_sv&&!(G&&!G.over&&$('bResume').style.display==='')?'':'none';
   $('menuSub').innerHTML=T(`Метро. Темрява. Потвори з тунелів.<br>Протримайся ${LEVELS[0].days} днів.`,`Metro. Darkness. Creatures from the tunnels.<br>Hold out for ${LEVELS[0].days} days.`);
 }
 function showLevels(){
-  const p=prog(),el=$('lvList');el.innerHTML='';
+  const p=prog(),el=$('lvList');$('levels').querySelector('h1').textContent=T('ВИБІР СТАНЦІЇ','CHOOSE STATION');el.innerHTML='';
   LEVELS.forEach((L,i)=>{const b=document.createElement('button');const open=i<=p.unlocked;
     b.innerHTML=emo((open?'':'🔒 ')+T(`${i+1}. ${L.name} · ${L.days} днів`,`${i+1}. ${L.name} · ${L.days} days`));b.disabled=!open;b.style.opacity=open?1:.45;
     b.onclick=()=>{$('levels').classList.remove('on');$('menu').classList.remove('on');startLevel(i);};el.append(b);});
   $('levels').classList.add('on');
 }
-function showMap(){
-  const p=prog(),pts=[[70,150],[200,72],[330,140],[460,64],[590,138],[710,78]];
+const MAP_PTS=[[70,150],[200,72],[330,140],[460,64],[590,138],[710,78]];
+function mapSVG(){
+  const p=prog(),pts=MAP_PTS;
   const open=i=>i<LEVELS.length&&i<=p.unlocked,done=i=>i<p.unlocked;
   let path='M'+pts.map(q=>q.join(' ')).join(' L');
   let h=`<svg viewBox="0 0 780 220" width="100%" shape-rendering="crispEdges" style="max-width:780px;display:block">
@@ -1402,12 +1405,25 @@ function showMap(){
       <rect x="${x-(fin?14:11)}" y="${y-(fin?14:11)}" width="${fin?28:22}" height="${fin?28:22}" fill="${d?'#facc15':o?'#fef3c7':'#292524'}" stroke="${o?'#a16207':'#57534e'}" stroke-width="4"/>
       ${d?`<path d="M${x-6} ${y} l4 5 l8 -10" stroke="#422006" stroke-width="3" fill="none"/>`:o?`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#c2410c"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></rect>`:`<rect x="${x-4}" y="${y-2}" width="8" height="7" fill="#78716c"/><rect x="${x-3}" y="${y-7}" width="6" height="6" fill="none" stroke="#78716c" stroke-width="2"/>`}
       <text x="${x}" y="${y+(y<110?-24:34)}" text-anchor="middle" fill="${o?'#fde68a':'#78716c'}" font-family="Courier New,monospace" font-weight="bold" font-size="17">${i+1}. ${i===3&&p.unlocked>=3?T('Бастіон','Bastion'):MAP_ST[i]}</text></g>`;});
-  h+='</svg>';$('mapBox').innerHTML=h;
+  h+='<g id="mTrain"></g></svg>';return h;}
+function showMap(){const p=prog(),open=i=>i<LEVELS.length&&i<=p.unlocked;$('bMapBack').style.display='';$('mapBox').innerHTML=mapSVG();
   $('mapSub').textContent=T('Обери станцію на гілці','Choose a station on the line');
   $('mapBox').querySelectorAll('.st').forEach(g=>g.addEventListener('click',()=>{const i=+g.dataset.i;
     if(open(i)){$('map').classList.remove('on');$('menu').classList.remove('on');startLevel(i);}
     else $('mapSub').textContent=i<LEVELS.length?T('Спершу пройди попередню станцію','Clear the previous station first'):T(`Станція ${i+1}: скоро. Тунель ще завалений…`,`Station ${i+1}: coming soon. The tunnel is still blocked…`);}));
   $('map').classList.add('on');}
+function mapTrip(a,b,done){const p0=MAP_PTS[a],p1=MAP_PTS[b];$('bMapBack').style.display='none';$('mapBox').innerHTML=mapSVG();
+  $('mapSub').textContent=T(`Поїзд Кузьми рушає далі: ${MAP_ST[a]} → ${MAP_ST[b]}…`,`Kuzma's train rolls on: ${MAP_ST[a]} → ${MAP_ST[b]}…`);
+  $('map').classList.add('on');sfx('horn');const g=document.getElementById('mTrain'),t0=performance.now(),DUR=4200,puffs=[];let lastP=0;
+  const fr=now=>{const k=Math.min(1,Math.max(0,(now-t0-600)/DUR)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,x=p0[0]+(p1[0]-p0[0])*e,y=p0[1]+(p1[1]-p0[1])*e,dir=p1[0]>=p0[0]?1:-1;
+    if(k>0&&k<1&&now-lastP>220){lastP=now;puffs.push({x:x-dir*10,y:y-14,t:now});}
+    let h='';for(const q of puffs){const a=(now-q.t)/1400;if(a>1)continue;h+=`<rect x="${(q.x-3-a*6).toFixed(0)}" y="${(q.y-a*14).toFixed(0)}" width="${(6+a*8).toFixed(0)}" height="${(6+a*8).toFixed(0)}" fill="#a8a29e" opacity="${(.6*(1-a)).toFixed(2)}"/>`;}
+    const bob=Math.floor(now/120)%2;
+    h+=`<g transform="translate(${x.toFixed(0)} ${(y-bob).toFixed(0)}) scale(${dir} 1)"><rect x="-16" y="-10" width="22" height="12" fill="#57534e" stroke="#1c1917" stroke-width="2"/><rect x="6" y="-8" width="12" height="10" fill="#78716c" stroke="#1c1917" stroke-width="2"/><rect x="9" y="-6" width="5" height="4" fill="#fde68a"/><rect x="-10" y="-16" width="5" height="7" fill="#292524"/><rect x="18" y="-3" width="4" height="3" fill="#fef08a"/><rect x="-14" y="2" width="5" height="5" fill="#1c1917"/><rect x="0" y="2" width="5" height="5" fill="#1c1917"/><rect x="12" y="2" width="5" height="5" fill="#1c1917"/></g>`;
+    g.innerHTML=h;
+    if(now-t0<DUR+1900)requestAnimationFrame(fr);
+    else{$('map').classList.remove('on');$('bMapBack').style.display='';done&&done();}};
+  requestAnimationFrame(fr);}
 function startLevel(i){document.body.classList.remove('cine');newGame(i);$('bResume').style.display='none';paused=false;sfx('cart');}
 
 /* ================= input ================= */
@@ -1434,7 +1450,18 @@ $('bResume').onclick=()=>{$('menu').classList.remove('on');paused=false;};
 $('bHelp').onclick=()=>$('help').classList.add('on');
 function watchEnding(){$('menu').classList.remove('on');startLevel(0);endTut();const G0=G;G0.day=LV().days;G0.structs[0].level=4;
   for(let i=0;i<3;i++)addSurv(-40+i*12,'eng');for(let i=0;i<2;i++)addSurv(60+i*10,'guard').side=1;addSurv(-80,'scav');startEnding();}
-$('bEnd').onclick=()=>{audioInit();watchEnding();};
+function watchEnd(i){if(i===0)return watchEnding();$('menu').classList.remove('on');$('levels').classList.remove('on');startLevel(i);endTut();
+  const G0=G;G0.day=LV().days;G0.inside=false;const C0=core();C0.dead=false;C0.level=i===1?3:4;C0.hp=coreMax(C0.level);G0.cart.broken=false;
+  if(G0.inner)for(const q of G0.inner.surv)q.joined=true;
+  if(i===1){for(let k=0;k<2;k++)addSurv(-40+k*12,'eng');addSurv(60,'guard').side=1;addSurv(-80,'scav');}
+  else{G0.cmdrDown=true;addSurv(-30,'kasper');addSurv(-50,'eng');addSurv(70,'guard').side=1;}
+  win();}
+function showFinales(){const p=prog(),el=$('lvList');el.innerHTML='';$('levels').querySelector('h1').textContent=T('ФІНАЛИ','ENDINGS');
+  LEVELS.forEach((L,i)=>{const b=document.createElement('button');const ok=i<p.unlocked;
+    b.innerHTML=emo((ok?'🎬 ':'🔒 ')+T(`${i+1}. ${L.name}`,`${i+1}. ${L.name}`));b.disabled=!ok;b.style.opacity=ok?1:.45;
+    b.onclick=()=>{audioInit();$('levels').classList.remove('on');watchEnd(i);};el.append(b);});
+  $('levels').classList.add('on');}
+$('bEnd').onclick=()=>{audioInit();showFinales();};
 $('bLang').onclick=()=>{try{localStorage.setItem('ls_lang',LANG==='en'?'uk':'en');}catch(e){}if(G&&!G.over)save();location.reload();};
 $('bMusic').onclick=()=>{audioInit();setMusic(!MUS);applyLang();};
 $('menu').addEventListener('pointerdown',()=>audioInit());
