@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(1200);
+const D='/tmp/claude-0/s/385024587255/scratchpad/';
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+await p.evaluate(()=>{__g.start(3);});for(let i=0;i<12;i++)await st(15);await p.evaluate(()=>__g.endTut());
+await p.evaluate(()=>{__g.G.player.x=-250});await st(60);await p.screenshot({path:D+'l4_dark.png'});
+await p.evaluate(()=>{const G=__g.G;G.structs[0].dead=false;G.phase='night';G.t=5;G.day=3;G.spawnL=3;G.spawnR=3;G.spawnT=0;G.player.x=-560;});
+for(let i=0;i<6;i++)await st(10);await p.screenshot({path:D+'l4_emerge.png'});
+console.log(await p.evaluate(()=>JSON.stringify(__g.G.muts.map(m=>[m.x|0,+(m.emerge||0).toFixed(2)]))));
+await p.evaluate(()=>{const G=__g.G;G.phase='day';G.t=30;G.muts=[];G.player.x=-250});await st(60);await p.screenshot({path:D+'l4_lit.png'});
+await p.evaluate(()=>{__g.G.player.x=1000});await st(60);await p.screenshot({path:D+'l4_hatch.png'});
+console.log(errs);await b.close();})();
