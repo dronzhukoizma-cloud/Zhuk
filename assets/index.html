@@ -177,7 +177,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v18.0</div>
+  <div class="ver">v18.1</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -2170,7 +2170,7 @@ function playCredits(open,done){const el=$('credits'),cv=$('crC'),inn=$('crIn');
     `<h3>${T('Лінія','The line')}</h3><p>${MAP_ST.map(x=>x.replace(' ★','')).join(' · ')}</p>`+
     `<h3>${T('А також','And also')}</h3><p>${T('усі, хто лишився на станціях<br>і всі, хто чекав по рації','everyone who stayed at the stations<br>and everyone who waited on the radio')}</p>`+
     `<h3>${T('Дякуємо, що проїхали лінію до кінця','Thank you for riding the line to the end')}</h3>`+
-    `<div class="prod" id="crProd"><small>${T('ПРОДЮСЕР','PRODUCED BY')}</small>prod. ZHUK</div>`;
+    `<div class="prod" id="crProd"><small>${T('ПРОДЮСЕР','PRODUCED BY')}</small>ZHUK</div>`;
   el.classList.add('on');paused=true;sfx('horn');
   CR={t:0,open,done,y:0,raf:0,end:0,puffs:[]};const box=$('crRoll');
   let last=performance.now();const loop=now=>{if(!CR)return;const dt=Math.min(.05,(now-last)/1000);last=now;CR.t+=dt;
