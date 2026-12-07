@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-await p.goto('file:///home/user/laststation/assets/index.html');await p.evaluate(()=>localStorage.setItem('laststation_progress',JSON.stringify({unlocked:3})));await p.reload();await p.waitForTimeout(1200);
+await p.goto('file:///home/user/laststation/assets/index.html');await p.evaluate(()=>(localStorage.setItem('laststation_progress',JSON.stringify({unlocked:3})),localStorage.setItem('laststation_journal','{"p":1}')));await p.reload();await p.waitForTimeout(1200);
 const D='/tmp/claude-0/s/385024587255/scratchpad/';
 const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
 await p.click('#bStart');await p.waitForTimeout(300);await p.screenshot({path:D+'l4_map.png'});
