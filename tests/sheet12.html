@@ -1,0 +1,10 @@
+<html><head><meta charset=utf-8></head><body style="margin:0;background:#1e1b22;font-family:Courier New;color:#e7e5e4"><canvas id=c width=1900 height=560></canvas>
+<script src="file:///home/user/laststation/assets/sprites.js"></script><script>
+const S=ART.build(3);const c=document.getElementById('c'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+g.fillStyle='#2a2630';g.fillRect(0,470,1900,90);
+let x=20;function put(s,k){g.drawImage(s.r,x,470-s.h*HSK(s,k)/1,s.r.width*k,s.r.height*k);x+=s.r.width*k+16;}
+function HSK(s,k){return s.r.height*k/s.h}
+function put2(s,k){const h=s.r.height*k;g.drawImage(s.r,x,472-h,s.r.width*k,h);const w=s.r.width*k;x+=w+12;return w;}
+const names=['A: звір на чотирьох','B: згорблений велетень (колишня людина)','C: панцир-гриб на коренях'];
+for(let v=0;v<3;v++){const x0=x;put2(ART.shroomBossSpr(v,false),1.75);put2(S.leader.low[0],1.75);g.font='bold 20px Courier New';g.fillStyle='#fde68a';g.fillText(names[v],x0,520);x+=20;}
+</script></body></html>

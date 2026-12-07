@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:915,height:412},deviceScaleFactor:1,isMobile:true,hasTouch:true});const p=await ctx.newPage();
+const e=[];p.on('pageerror',x=>e.push(x.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(300);
+await p.click('#bLang');await p.waitForTimeout(1500);await p.screenshot({path:'v12_menu_en.png'});
+await p.click('#bStart');await p.waitForTimeout(800);
+for(let i=0;i<2;i++){await p.evaluate(()=>__g.nextTut());}await p.waitForTimeout(1500);await p.screenshot({path:'v12_tut_en.png'});
+await p.evaluate(()=>{__g.endTut();const G=__g.G;G.player.x=22;G.day=5;__g.update(.02);});await p.waitForTimeout(400);await p.screenshot({path:'v12_game_en.png'});
+await p.evaluate(()=>{localStorage.setItem('ls_lang','uk')});
+console.log(e,await p.evaluate(()=>document.getElementById('prompt').textContent));await b.close();})();

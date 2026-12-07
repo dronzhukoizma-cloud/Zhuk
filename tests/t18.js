@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:915,height:412},deviceScaleFactor:2,isMobile:true,hasTouch:true})).newPage();
+const e=[];p.on('pageerror',x=>e.push(x.message+x.stack));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(200);
+const r=await p.evaluate(()=>{const g=__g;g.start(0);g.endTut();const G=g.G;G.day=13;G.phase='day';G.t=0;G.structs[0].level=3;G.cart.state='away';G.cartDay=12;
+ const mk=(role,x)=>{const s={x,role,tx:x,dir:1,walk:0,timer:5,paid:{m:0,g:0,j:0},side:1,claim:null,dig:0,ph:0,xp:0,lvl:1};G.surv.push(s);return s;};
+ mk('scav',100);mk('scav',110);mk('eng',0);mk('guard',150);
+ for(const w of G.structs)if(w.type==='wall'&&w.ring===1){w.level=2;w.hp=999;}
+ G.day=14;for(let i=0;i<2500;i++)g.update(.02);
+ const out={state:G.cart.state,stay:G.cart.stay,x:G.cart.x|0};
+ G.player.x=G.cart.x;G.player.m=30;G.player.g=20;g.keys.a=true;for(let i=0;i<200;i++)g.update(.02);g.keys.a=false;
+ out.armed=G.cart.armed;out.crew=G.surv.filter(s=>s.role==='crew').length;
+ G.phase='night';G.t=5;G.muts.push({x:120,side:1,hp:30,speed:0,atk:0,walk:0,flee:false,lunge:0});
+ const xs=[];for(let i=0;i<300;i++){g.update(.02);if(i%50==0)xs.push(G.cart.x|0);}out.xs=xs;out.mhp=G.muts[0]&&G.muts[0].hp;G.player.x=G.cart.x;return out;});
+console.log(JSON.stringify(r));await p.waitForTimeout(80);await p.screenshot({path:'v13_cart.png'});
+const r2=await p.evaluate(()=>{const g=__g,G=g.G;G.muts=[];G.phase='day';G.t=79.9;G.day=7;g.update(.02);const out={rift:!!G.rift};G.player.x=440;
+ for(let i=0;i<350;i++)g.update(.02);out.dogs=G.muts.filter(m=>m.dog).length;out.st=G.rift&&G.rift.st;return out;});
+console.log(JSON.stringify(r2));await p.waitForTimeout(80);await p.screenshot({path:'v13_rift.png'});
+await p.evaluate(()=>{const g=__g,G=g.G;G.muts=[];G.phase='day';G.t=5;G.rift=null;const post=G.structs.find(o=>o.type==='post');G.player.x=post.x;
+ const gs=G.surv.filter(s=>s.role==='guard').slice(0,1);gs.forEach(s=>{s.role='away';s.x=post.x+9;s.gone=false;s.climb=.4;});G.sortie={members:gs,day:G.day};g.update(.02);});
+await p.waitForTimeout(80);await p.screenshot({path:'v13_climb.png'});
+console.log(e);await b.close();})();

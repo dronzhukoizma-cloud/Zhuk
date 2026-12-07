@@ -1,0 +1,37 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(1200);
+const D='/tmp/claude-0/s/385024587255/scratchpad/';
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+const press=async()=>{await p.evaluate(()=>{__g.keys.a=true});await st(2);await p.evaluate(()=>{__g.keys.a=false});await st(2);};
+await p.evaluate(()=>__g.start(2));
+for(let k=0;k<30&&await p.evaluate(()=>__g.G.player.riding);k++)await st(30);await st(10);
+console.log('arr',await p.evaluate(()=>[__g.G.cart.state,__g.G.tut&&__g.G.tut.step,__g.G.surv.map(s=>s.role).join()]));
+await p.screenshot({path:D+'l3_arrive.png'});
+await p.evaluate(()=>{__g.nextTut();__g.nextTut();});
+await p.evaluate(()=>{__g.G.player.x=-70});await st(3);await press();await st(20);
+const W=await p.evaluate(()=>{const G=__g.G;G.player.ix=9999;__g.update(1/30);return G.player.ix+12;});
+await p.evaluate(x=>{__g.G.player.ix=x},W*.7);await st(1);await press();await st(5);
+await p.screenshot({path:D+'l3_room.png'});
+await p.evaluate(x=>{__g.G.player.ix=x},W*.36);await st(1);await press();await p.waitForTimeout(300);await p.screenshot({path:D+'l3_note.png'});await p.click('#bNoteClose');
+await p.evaluate(()=>{__g.G.player.ix=16});await st(1);await press();await st(30);
+console.log('out',await p.evaluate(()=>[__g.G.inside,__g.G.surv.map(s=>s.role).join()]));
+// talk kasper
+await p.evaluate(()=>{const G=__g.G;const k=G.surv.find(s=>s.role==='kasper');G.player.x=k.x;});await st(2);
+console.log(await p.evaluate(()=>document.getElementById('prompt').textContent));
+await press();await p.waitForTimeout(300);await p.screenshot({path:D+'l3_kasper.png'});
+console.log('note on',await p.evaluate(()=>document.getElementById('note').classList.contains('on')));await p.click('#bNoteClose');await st(5);
+await press();console.log('banner',await p.evaluate(()=>document.getElementById('banner').textContent));
+// night 2 spores
+await p.evaluate(()=>{const G=__g.G;G.day=2;G.phase='day';G.t=79.9;});await st(5);
+console.log('spore',await p.evaluate(()=>JSON.stringify(__g.G.spore)));
+await p.evaluate(()=>{const G=__g.G;if(G.spore){G.player.x=G.spore.x;for(const s of G.surv)s.x=G.spore.x+5;}});await st(120);await p.waitForTimeout(2800);await st(3);
+console.log('daze',await p.evaluate(()=>__g.G.surv.map(s=>s.role+':'+(s.daze||0).toFixed(1)).join()),await p.evaluate(()=>document.getElementById('banner').textContent));
+await p.screenshot({path:D+'l3_spore.png'});
+await p.evaluate(()=>{const G=__g.G;G.t=49.9;G.muts=[];});await st(5);
+console.log('dawn',await p.evaluate(()=>[__g.G.day,__g.G.player.m,document.getElementById('banner').textContent]));
+await p.evaluate(()=>{const G=__g.G;G.day=14;G.phase='night';G.t=49.9;G.muts=[];});await st(5);
+for(let i=0;i<25;i++)await st(60);
+console.log('end',await p.evaluate(()=>[document.getElementById('endT').textContent,document.getElementById('bNext').textContent,localStorage.getItem('laststation_progress')]));
+await p.screenshot({path:D+'l3_end.png'});
+console.log(errs);await b.close();})();

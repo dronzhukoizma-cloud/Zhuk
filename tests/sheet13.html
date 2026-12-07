@@ -1,0 +1,6 @@
+<html><head><meta charset=utf-8></head><body style="margin:0;background:#1e1b22"><canvas id=c width=1900 height=560></canvas>
+<script src="file:///home/user/laststation/assets/sprites.js"></script><script>
+const S=ART.build(3);const c=document.getElementById('c'),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#2a2630';g.fillRect(0,500,1900,60);
+let x=10;function put(s,k){const h=s.r.height*k;g.drawImage(s.r,x,502-h,s.r.width*k,h);x+=s.r.width*k+10;}
+put(S.boss3.stand,1.5);put(S.boss3.walk[2],1.5);put(S.boss3.atk,1.5);put(S.leader.low[0],1.5);put(S.cmdr[0],4);put(S.kasper.hang[0],1.5);
+</script></body></html>

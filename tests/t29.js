@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(1200);
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+const D='/tmp/claude-0/s/385024587255/scratchpad/';
+await p.evaluate(()=>{__g.start(2);__g.endTut();const G=__g.G;G.structs[0].dead=false;G.inner.surv[0].joined=true;G.surv.push({x:-10,role:'kasper',tx:-10,dir:1,walk:0,timer:9,paid:{m:0,g:0,j:0},side:0,claim:null,dig:0,ph:0,xp:0,lvl:1});G.kasp={told:0,n:0};
+ G.day=3;G.phase='night';G.t=49.9;});await st(3);
+await p.waitForTimeout(4600);console.log('d4',await p.evaluate(()=>[__g.G.day,document.getElementById('banner').textContent]));
+await p.evaluate(()=>{const G=__g.G;G.day=5;G.phase='day';G.t=79.9;});await st(3);
+for(let i=0;i<12;i++)await st(30);
+console.log('boss',await p.evaluate(()=>JSON.stringify(__g.G.muts.filter(m=>m.boss).map(m=>({hp:m.hp,x:m.x|0})))));
+await p.evaluate(()=>{const G=__g.G;const m=G.muts.find(m=>m.boss);m.x=G.player.x+50;G.player.dir=1;});await st(20);await p.screenshot({path:D+'l3_boss.png'});
+await p.evaluate(()=>{const G=__g.G;const m=G.muts.find(m=>m.boss);for(let i=0;i<80;i++)__g.G&&window.__g&&0;m.hp=m.max*.5+.2;});
+await p.evaluate(()=>{__g.keys.f=true});await st(40);await p.evaluate(()=>{__g.keys.f=false});
+console.log('retreat',await p.evaluate(()=>JSON.stringify(__g.G.muts.filter(m=>m.boss).map(m=>({hp:m.hp,flee:m.flee})))),await p.evaluate(()=>document.getElementById('banner').textContent));
+// day 14 kill
+await p.evaluate(()=>{const G=__g.G;G.muts=[];G.day=13;G.phase='night';G.t=49.9;});await st(3);await p.evaluate(()=>{const G=__g.G;G.day=14;G.phase='day';G.t=79.9;});await st(3);for(let i=0;i<12;i++)await st(30);
+await p.evaluate(()=>{const G=__g.G;const m=G.muts.find(m=>m.boss);m.x=G.player.x+40;m.hp=.2;G.player.dir=1;__g.keys.f=true});await st(20);await p.evaluate(()=>{__g.keys.f=false});
+console.log('killed',await p.evaluate(()=>__g.G.muts.filter(m=>m.boss).length));
+await p.waitForTimeout(2200);await st(60);console.log(errs);console.log(await p.evaluate(()=>[__g.G.cmdrDown,document.getElementById('banner').textContent]));
+await p.evaluate(()=>{const G=__g.G;const c=G.decor.find(d=>d.k==='cmdr');G.player.x=c.x-15;});for(let i=0;i<10;i++)await st(30);
+await p.screenshot({path:D+'l3_cmdr.png'});
+await p.waitForTimeout(9000);console.log(await p.evaluate(()=>document.getElementById('banner').textContent));
+console.log(errs);await b.close();})();

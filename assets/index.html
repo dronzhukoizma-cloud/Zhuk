@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Остання станція</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#000;color:#e7e5e4;font-family:"Courier New",monospace;overflow:hidden;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:8px 12px;font-size:15px;font-weight:bold;text-shadow:0 2px 0 #000;pointer-events:none}
+#hud .sp{flex:1}
+#phase{display:inline-block;width:60px;height:8px;background:#292524;border:1px solid #57534e;vertical-align:middle;margin-left:6px}
+#phase i{display:block;height:100%;background:#facc15}
+#pause{pointer-events:auto;background:rgba(0,0,0,.5);border:2px solid #57534e;color:#fff;font-size:18px;padding:2px 10px;border-radius:6px}
+#goal{color:#fca5a5}
+#prompt{position:fixed;top:42px;left:50%;transform:translateX(-50%);background:rgba(12,10,9,.78);border:1px solid #57534e;padding:6px 12px;border-radius:6px;font-size:14px;white-space:nowrap;display:none;pointer-events:none}
+#banner{position:fixed;top:36%;left:0;right:0;text-align:center;font-size:30px;font-weight:bold;letter-spacing:2px;text-shadow:0 3px 0 #000;opacity:0;transition:opacity .6s;pointer-events:none}
+#boss{position:fixed;top:78px;left:50%;transform:translateX(-50%);width:300px;display:none;text-align:center;font-weight:bold;color:#f87171;text-shadow:0 2px 0 #000;pointer-events:none}
+#boss div{height:9px;background:#1c1917;border:1px solid #7f1d1d;margin-top:3px}
+#boss i{display:block;height:100%;background:linear-gradient(#ef4444,#991b1b)}
+.ctl{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.28);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.ctl.on{background:rgba(255,255,255,.3)}
+#bl{left:16px}#br{left:104px}
+#ba{right:20px;width:84px;height:84px;background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.6);font-size:32px}
+#bf{right:118px;bottom:calc(36px + env(safe-area-inset-bottom));background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.6);flex-direction:column;line-height:1}
+#bf small{font-size:12px;margin-top:2px;font-weight:bold}
+#dlg{position:fixed;left:50%;top:44px;transform:translateX(-50%);width:min(560px,56vw);background:rgba(20,16,12,.94);border:2px solid #a16207;border-radius:10px;padding:10px 12px;display:none;gap:10px;align-items:flex-start;z-index:5}
+#dlg.on{display:flex}
+#dlg .face{font-size:34px;line-height:1}
+#dlg .nm{color:#fbbf24;font-weight:bold;font-size:13px}
+#dlg .tx{font-size:14px;line-height:1.35;margin:2px 0 6px}
+#dlg button{font-family:inherit;font-weight:bold;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid #a16207;background:#422006;color:#fde68a;margin-right:6px}
+.ov{position:fixed;inset:0;background:rgba(5,5,8,.93);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:10;overflow:auto;text-align:center}
+.ov.on{display:flex}
+.ov h1{font-size:38px;margin:0 0 6px;color:#facc15;letter-spacing:3px;text-shadow:0 4px 0 #78350f}
+.ov .sub{color:#a8a29e;margin-bottom:22px;font-size:15px}
+.ov button{font-family:inherit;font-weight:bold;font-size:18px;min-width:240px;margin:6px;padding:12px 18px;border-radius:8px;border:2px solid #a16207;background:#422006;color:#fde68a}
+.ov button:active{background:#713f12}
+.rules{max-width:660px;text-align:left;font-size:14px;line-height:1.5;color:#d6d3d1}
+.rules b{color:#fde68a}
+.ic{width:1.2em;height:1.2em;vertical-align:-.25em;image-rendering:pixelated;margin:0 1px}
+#ba .ic{width:46px;height:46px}
+#bc{right:30px;bottom:calc(112px + env(safe-area-inset-bottom));width:62px;height:62px;background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.6)}
+#bc .ic{width:36px;height:36px}#bc.act{background:rgba(96,165,250,.45)}
+.card{width:190px;min-height:210px;background:linear-gradient(#2a2118,#16110c);border:2px solid #a16207;border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.card:active{transform:scale(.97)}.card>img{width:56px;height:56px;image-rendering:pixelated}.card b{color:#fde68a;font-size:16px}.card span{font-size:13px;color:#d6d3d1;line-height:1.35}
+#hHp .ic{width:1.05em;height:1.05em}
+body.cine .ctl,body.cine #hud,body.cine #prompt{opacity:0;pointer-events:none;transition:opacity .6s}
+#dlg .face img{width:52px;height:52px;image-rendering:pixelated;border:2px solid #a16207;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07060a;color:#e7d9b0;font:18px monospace;z-index:99">Завантаження станції…</div>
+<script>try{if(localStorage.getItem('ls_lang')==='en')document.getElementById('boot').textContent='Loading station…';}catch(e){}
+window.addEventListener('error',function(e){var d=document.getElementById('boot')||document.body.appendChild(document.createElement('div'));d.id='boot';d.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07060a;color:#fca5a5;font:14px monospace;z-index:99;padding:20px;text-align:center;white-space:pre-wrap';d.textContent='Помилка: '+(e.message||e)+'\n'+(e.filename||'').split('/').pop()+':'+(e.lineno||'');});</script>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <button id="pause">❚❚</button>
+  <span id="hHp"></span><span>🍄<span id="hM">0</span></span><span>⚙️<span id="hG">0</span></span><span>🧪<span id="hJ">0</span></span>
+  <span id="hDay">День 1</span><span id="phase"><i></i></span>
+  <span id="goal">🎯 1/20</span><span id="hWave" style="color:#fca5a5;font-size:13px"></span>
+  <span class="sp"></span>
+  <span id="hRoles" style="font-size:13px"></span>
+</div>
+<div id="prompt"></div>
+<div id="banner"></div>
+<div id="boss">ГРОМИЛО<div><i></i></div></div>
+<div id="dlg"><div class="face">🧔</div><div><div class="nm">Кузьма, машиніст дрезини</div><div class="tx" id="dlgT"></div><div><button id="dlgN">Далі</button><button id="dlgS">Пропустити навчання</button></div></div></div>
+<div class="ctl" id="bl">◀</div>
+<div class="ctl" id="br">▶</div>
+<div class="ctl" id="bf"><svg width="38" height="26" viewBox="0 0 19 13" shape-rendering="crispEdges"><path fill="#e5e7eb" d="M1 1h16v1h1v3H8v1H7v6H3V6H2V5H1z"/><path fill="#9ca3af" d="M8 5h3v2H8z"/><path fill="#111" d="M15 2h2v1h-2z"/></svg><small id="hAmmo">8/8</small></div>
+<div class="ctl" id="ba">🍄</div>
+<div class="ctl" id="bc">📣</div>
+<div class="ov" id="cards"><h1 style="font-size:26px">ДОСЛІДЖЕННЯ</h1><div class="sub">Обери одне покращення</div><div id="cardList" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"></div></div>
+
+<div class="ov on" id="menu">
+  <h1>ОСТАННЯ СТАНЦІЯ</h1>
+  <div class="sub" id="menuSub">Метро. Темрява. Потвори з тунелів.</div>
+  <button id="bResume" style="display:none">Продовжити</button>
+  <button id="bLoad" style="display:none">Завантажити збереження</button>
+  <button id="bStart">Нова гра</button>
+  <button id="bHelp">Як грати</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button id="bLang" style="min-width:200px;font-size:15px">🌐 Українська</button><button id="bEnd" style="min-width:200px;font-size:15px;display:none">🎬 Фінал</button><button id="bMusic" style="min-width:200px;font-size:15px">♪ Музика: увімк.</button></div>
+</div>
+<div class="ov" id="map" style="background:#050508">
+  <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
+  <div class="sub" id="mapSub"></div>
+  <div id="mapBox" style="width:min(780px,92vw);border:3px solid #57534e;margin-bottom:10px"></div>
+  <button id="bMapBack">Назад</button>
+</div>
+<div class="ov" id="note" style="background:rgba(5,5,8,.8)">
+  <div id="noteP" style="max-width:min(540px,80vw);background:#d8cfb0;color:#2a2118;border:3px solid #8a7a5a;padding:18px 22px;font-size:17px;line-height:1.45;text-align:left;transform:rotate(-1deg);box-shadow:0 8px 0 #000"></div>
+  <button id="bNoteClose" style="margin-top:18px">Закрити</button>
+</div>
+<div class="ov" id="levels">
+  <h1 style="font-size:28px">ВИБІР СТАНЦІЇ</h1>
+  <div id="lvList" style="display:flex;flex-direction:column;align-items:center"></div>
+  <button id="bLvBack">Назад</button>
+</div>
+<div class="ov" id="help">
+  <div class="rules" id="rules">
+    <p><b>◀ ▶</b> іти. <b>🍄 тримати</b>: заплатити за те, що поруч. Якщо ресурсів не вистачило, відпусти кнопку або відійди, і вкладене повернеться. <b>Пістолет</b> стріляє, 6 набоїв.</p>
+    <p><b>Ресурси:</b> 🍄 гриби йдуть на людей, інструменти, будівництво й пайок, ⚙️ шестерні на покращення, 🧪 банки на дослідження.</p>
+    <p><b>Дрезина</b> Кузьми приїжджає щоранку. Новобранець коштує від 2 🍄 і з часом дорожчає. Щоранку станція з’їдає <b>пайок</b>: 1 🍄 на кожних 3 людей. Якщо грибів не вистачить, люди підуть.</p>
+    <p>📣 <b>Покликати</b>: люди поруч ідуть за тобою. Натисни ще раз біля стіни, грибниці, завалу або лабораторії, і вони займуть це місце.</p>
+    <p>⚡ <b>Генератор</b> — серце станції. Потвори йдуть саме до нього: якщо він згасне, станції кінець. Покращити його можна, лише коли Кузьма привезе деталі (3-й, 7-й і 12-й день). Пошкодження видно по диму, іскрах і вогню. Інженери лагодять генератор <b>тільки вдень</b>.</p>
+    <p>🛡 <b>Броня генератора</b> (стійка з листами біля генератора) — окреме покращення на 3 рівні. Вона першою приймає удари, а вдень інженери її відновлюють.</p>
+    <p>❤ У командира <b>одне життя</b>: якщо він загине, гра закінчиться. Здоров’я не відновлюється.</p>
+    <p>🔨 <b>Інженер</b> будує й лагодить, а вночі стає навідником турелі. 🔫 <b>Вартовий</b> стріляє з барикад. ⛏ <b>Здобувач</b> збирає грибниці, розбирає завали й підбирає все з землі.</p>
+    <p>🗼 <b>Турель</b> (з 6-го дня, генератор рів. 2) стріляє, лише коли поруч стоїть інженер-навідник. На рів. 2 це спарений кулемет. 💥 <b>Пастка</b> вибухає під потворами.</p>
+    <p>🏠 <b>Барак</b> (3 рівні) дає місця, їжу й досвідчених новачків. 🍄 <b>Ферма</b> щоранку дає гриби. 🧪 <b>Лабораторія</b> (генератор рів. 2): інженер варить банки, за них обираєш покращення.</p>
+    <p><b>Генератор рів. 3</b> відкриває вилазки: загін удень вилазить нагору драбиною і повертається на світанку. Кожного 6-го дня йде велика хвиля, а деякими ночами приходить <b>Громило</b>.</p>
+    <p>🚃 З 14-го дня людей на лінії більше немає, і дрезина Кузьми лишається на станції. Посади на неї 2 здобувачів, і вночі вона патрулюватиме між стінами й стрілятиме. Праворуч у тунелі є <b>розлом</b>: деякими ночами ліани в ньому розходяться, і звідти вибігають собаки-мутанти.</p>
+    <p>Гра зберігається щоранку. Мета: протриматися 20 днів.</p>
+  </div>
+  <button id="bHelpClose">Зрозуміло</button>
+</div>
+<div class="ov" id="end">
+  <h1 id="endT"></h1>
+  <div class="sub" id="endS"></div>
+  <button id="bNext" style="display:none">Наступна станція ➜</button>
+  <button id="bAgain">Знову</button>
+  <button id="bMenu">У меню</button>
+</div>
+
+<script src="sprites.js"></script>
+<script>
+(()=>{
+let LANG='uk';try{LANG=localStorage.getItem('ls_lang')||'uk';}catch(e){}
+const T=(u,e)=>LANG==='en'?e:u;
+/* ================= setup ================= */
+let SC=12;const GY=150,VH=90,VY0=GY-70,WORLD=1120,LS=1,WAVE_EVERY=6;
+const LEVELS=[{name:T('Станція «Остання»','Last Station'),sign:'TERMINUS',days:20,boss:[7,14],diff:1,start:{m:14,g:0},tint:null,tut:true,cartStay:true},
+  {name:T('Безіменна','Nameless'),sign:'???',days:15,boss:[8,14],diff:1.1,start:{m:12,g:6},tint:'rgba(30,60,30,.13)',tut:true,ab:true,boss2:true,id:2,partsKuz:true},
+  {name:T('Зарічна','Zarichna'),sign:'ЗАР Ч А',days:14,boss:[5,14],diff:1.2,start:{m:16,g:4},tint:'rgba(50,30,60,.13)',tut:true,ab:true,ruin:true,spores:true,id:3,genFix:{m:4,g:4}}];
+const MAP_ST=[T('Остання','Last'),T('Безіменна','Nameless'),T('Зарічна','Zarichna'),'???','???',T('Депо ★','Depot ★')];
+const TRAIN_COST={m:6,g:7},GEN_FIX0={m:3,g:3},DOOR_X=-70;
+const coreDay=l=>LV().partsKuz&&l===1?(G.partsDay||99):CORE_DAY[l];
+const bossName=()=>LV().boss2?T('ЗГУСТОК','THE CLOT'):LV().ruin?T('ГРИБНИК','THE FUNGAL ONE'):T('ГРОМИЛО','THE BRUTE');
+const LV=()=>LEVELS[G.lvl];
+const SAVE_KEY='laststation_save_v8',PROG_KEY='laststation_progress';
+let W=240;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const lc=document.createElement('canvas'),lx=lc.getContext('2d');
+const $=id=>document.getElementById(id);
+function resize(){
+  const iw=innerWidth||screen.width||915,ih=innerHeight||screen.height||412,rw=Math.round(VH*iw/ih);
+  W=isFinite(rw)?Math.max(160,Math.min(300,rw)):200;
+  cv.width=W*SC;cv.height=VH*SC;lc.width=W*LS;lc.height=VH*LS;
+  ctx.imageSmoothingEnabled=false;
+}
+const rand=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rand(a,b+1));
+const sgn=v=>v<0?-1:1;
+const hash=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const RES=['m','g','j'],CAP={m:40,g:25,j:20},RICON={m:'🍄',g:'⚙️',j:'🧪'};
+
+/* ================= sprites ================= */
+const U=ART.U,S=(()=>{try{return ART.build(3);}catch(e){console.error(e);}try{SC=8;return ART.build(2);}catch(e){console.error(e);}SC=4;return ART.build(1);})(),stationCache={};
+const IC=S.icons,EMO={'🍄':'m','⚙️':'g','⚙':'g','🎯':'cal','👥':'ppl','🔨':'eng','🔫':'guard','⛏':'scav','🧍':'idle','⭐':'star','💥':'boom','☾':'moon','☀':'sun','🗼':'tur','🔒':'lock','🧪':'jar','❤':'heart','♡':'heart0','📣':'call','🏠':'house','🌊':'wave'};
+const emoRe=new RegExp(Object.keys(EMO).join('|'),'g');
+function emo(t){return String(t).replace(emoRe,m=>`<img class="ic" src="${IC[EMO[m]]}">`);}
+function applyLang(){const en=LANG==='en';
+  const set=(sel,uk,e,html)=>{const el=typeof sel==='string'?document.querySelector(sel):sel;if(!el)return;if(el.dataset.uk==null)el.dataset.uk=html?el.innerHTML:el.textContent;const v=en?e:el.dataset.uk;if(html)el.innerHTML=v;else el.textContent=v;};
+  if(en){document.title='Last Station';document.documentElement.lang='en';}
+  if(en)$('boss').firstChild.nodeValue='THE BRUTE';
+  set('#dlg .nm',0,'Kuzma, handcar driver');set('#dlgN',0,'Next');set('#dlgS',0,'Skip tutorial');
+  set('#cards h1',0,'RESEARCH');set('#cards .sub',0,'Choose one upgrade');
+  set('#menu h1',0,'LAST STATION');set('#bResume',0,'Continue');set('#bLoad',0,'Load save');set('#bStart',0,'New game');set('#bHelp',0,'How to play');
+  set('#levels h1',0,'CHOOSE STATION');set('#mapH',0,'METRO MAP');set('#bMapBack',0,'Back');set('#bNoteClose',0,'Close');set('#bLvBack',0,'Back');set('#bHelpClose',0,'Got it');
+  set('#bNext',0,'Next station ➜');set('#bEnd',0,'🎬 Ending');set('#bAgain',0,'Again');set('#bMenu',0,'Menu');
+  set('#rules',0,`<p><b>◀ ▶</b> walk. <b>Hold 🍄</b>: pay for whatever is nearby. If you run short, let go or step away and your payment comes back. The <b>pistol</b> fires, 6 rounds.</p>
+<p><b>Resources:</b> 🍄 mushrooms pay for people, tools, building and rations, ⚙️ gears for upgrades, 🧪 jars for research.</p>
+<p>Kuzma’s <b>handcar</b> arrives every morning. A recruit costs from 2 🍄 and gets pricier over time. Every morning the station eats <b>rations</b>: 1 🍄 per 3 people. If there are not enough mushrooms, people leave.</p>
+<p>📣 <b>Call</b>: nearby people follow you. Press again next to a wall, patch, rubble or the lab, and they take that spot.</p>
+<p>⚡ The <b>generator</b> is the heart of the station. Creatures go straight for it: if it dies, the station is lost. It can only be upgraded once Kuzma brings parts (days 3, 7 and 12). Damage shows as smoke, sparks and fire. Engineers repair the generator <b>by day only</b>.</p>
+<p>🛡 <b>Generator armor</b> (the plate rack next to the generator) is a separate 3-level upgrade. It takes hits first, and engineers restore it by day.</p>
+<p>❤ The commander has <b>one life</b>: if he dies, the game is over. Health does not regenerate.</p>
+<p>🔨 <b>Engineers</b> build and repair, and at night man the turrets. 🔫 <b>Guards</b> shoot from barricades. ⛏ <b>Scavengers</b> harvest patches, clear rubble and pick up everything on the ground.</p>
+<p>🗼 A <b>turret</b> (from day 6, generator lv. 2) only fires with an engineer gunner beside it. Lv. 2 is a twin machine gun. 💥 A <b>trap</b> explodes under creatures.</p>
+<p>🏠 <b>Barracks</b> (3 levels) give beds, food and experienced recruits. 🍄 The <b>farm</b> yields mushrooms every morning. 🧪 The <b>lab</b> (generator lv. 2): an engineer brews jars, which buy upgrades.</p>
+<p><b>Generator lv. 3</b> unlocks sorties: by day the squad climbs topside by the ladder and returns at dawn. Every 6th day a big wave comes, and some nights the <b>Brute</b> arrives.</p>
+<p>🚃 From day 14 there are no people left on the line, and Kuzma’s handcar stays at the station. Seat 2 scavengers on it, and at night it patrols between the walls and shoots. To the right in the tunnel there is a <b>rift</b>: on some nights its vines part and mutant dogs pour out.</p>
+<p>The game saves every morning. Goal: hold out for 20 days.</p>`,1);
+  $('bLang').textContent=en?'🌐 English':'🌐 Українська';
+  $('bMusic').textContent=en?(MUS?'♪ Music: on':'♪ Music: off'):(MUS?'♪ Музика: увімк.':'♪ Музика: вимк.');
+}
+let MUS=true;try{MUS=localStorage.getItem('ls_music')!=='0';}catch(e){}
+applyLang();
+for(const id of['hud','ba','bc','help','menu'])document.getElementById(id).innerHTML=emo(document.getElementById(id).innerHTML);
+document.querySelector('#dlg .face').innerHTML=`<img src="${IC.face}">`;
+const GUN_P=S.leader.aim[0].muz,GUN_R=S.guard.raim[0].muz;
+function stationImg(){const k=LV().sign;return stationCache[k]||(stationCache[k]=S.station(k));}
+let corpses=[],decals=[],shake=0;
+
+/* ================= state ================= */
+const WALL_COST=[{m:3},{m:5,g:3},{m:8,g:6}],WALL_HP=[0,40,110,220],WALL_H=[0,21,28,36];
+const CORE_COST={1:{m:8,g:5},2:{m:14,g:10},3:{m:20,g:14,j:3}},CORE_DAY={1:3,2:7,3:12},ARMOR_COST={0:{m:4,g:6},1:{m:6,g:10},2:{m:6,g:14,j:3}},ARMOR_DAY={0:4,1:8,2:13},ARMOR_CORE={0:1,1:2,2:3},BARRACKS_COST={0:{m:6,g:3},1:{m:10,g:6},2:{m:14,g:10,j:3}},FARM_COST={0:{m:5,g:3},1:{m:10,g:7,j:2}},LAB_COST={m:10,g:6},TOOLS={hammer:{m:3},pick:{m:3},rifle:{m:4,g:1}};
+const TURRET_COST={m:6,g:8},TURRET_UP={m:6,g:10,j:2},TURRET_DAY=6,TRAP_COST={m:2,g:1},XP_LV=[0,0,4,12];
+const RECRUIT_COST={m:2},SORTIE_COST={m:4};
+const RIFT_X=470,CART_STAY=14,CART_COST={m:8,g:10},DAY_LEN=80,NIGHT_LEN=50,MAG=6,STOP=125;
+let G=null,camX=0,keys={l:false,r:false,a:false,f:false},paused=true,last=0;
+let motes=[],drips=[];
+const PERKS={
+  wall:{n:T('Укріплені стіни','Reinforced walls'),d:T('Міцність барикад +35%','Barricade strength +35%'),ic:'house',max:2},
+  eng:{n:T('Вправні руки','Skilled hands'),d:T('Інженери будують і лагодять на 40% швидше','Engineers build and repair 40% faster'),ic:'eng',max:2},
+  guard:{n:T('Влучність','Marksmanship'),d:T('Вартові стріляють на 20% частіше','Guards shoot 20% more often'),ic:'guard',max:2},
+  tur:{n:T('Налагодження турелей','Turret tuning'),d:T('Турелі стріляють на 30% частіше','Turrets fire 30% more often'),ic:'tur',max:2},
+  scav:{n:T('Великі рюкзаки','Big backpacks'),d:T('Здобувачі носять на 1 ресурс більше','Scavengers carry 1 extra resource'),ic:'scav',max:1},
+  mag:{n:T('Розширений магазин','Extended magazine'),d:T('Пістолет: +3 набої, перезаряджання швидше','Pistol: +3 rounds, faster reload'),ic:'boom',max:2},
+  hp:{n:T('Бронежилет','Body armor'),d:T('Командир: +1 ❤','Commander: +1 ❤'),ic:'heart',max:2},
+  trap:{n:T('Самозвід','Auto-rearm'),d:T('Пастки самі перезаряджаються щоранку','Traps rearm themselves every morning'),ic:'boom',max:1},
+  gen:{n:T('Форсаж генератора','Generator boost'),d:T('Генератор дає більше ресурсів на світанку','The generator gives more resources at dawn'),ic:'sun',max:2},
+  dmg:{n:T('Бронебійні набої','AP rounds'),d:T('Пістолет б’є вдвічі сильніше','Pistol hits twice as hard'),ic:'guard',max:1}};
+const pk=k=>(G.perks&&G.perks[k])||0;
+const wallHp=l=>Math.round(WALL_HP[l]*(1+.35*pk('wall')));
+const magSize=()=>MAG+3*pk('mag');
+const hpMax=()=>3+pk('hp');
+const RES_CAP={1:0,2:4,3:8,4:99};
+const resCost=()=>({j:3+(G.research||0)});
+
+function newGame(lvl){
+  lvl=lvl||0;const L=LEVELS[lvl];
+  G={lvl,t:0,phase:'day',day:1,over:false,wave:false,bossPending:false,bossHp:0,spawnL:0,spawnR:0,spawnT:0,
+    player:{x:WORLD+36,dir:-1,m:L.start.m,g:L.start.g,j:0,hp:3,walk:0,hitCd:0,payCd:0,ammo:MAG,reload:0,gcd:0,recoil:0,riding:true},
+    stash:{x:22,m:0,g:0,cd:0},
+    cart:{type:'cart',x:WORLD+40,state:'arriving',intro:true,wheel:0,t:0,paid:{m:0,g:0,j:0}},cartDay:1,perks:{},research:0,jarProg:0,
+    surv:[],muts:[],items:[],fly:[],fx:[],trac:[],flash:[],payObj:null,refT:0,
+    structs:[
+      {type:'core',x:0,level:1,pending:false,prog:0,hp:80,armor:0,armorLv:0},
+      {type:'bench',x:-46,tool:'hammer',rack:0},
+      {type:'armory',x:46,tool:'rifle',rack:0},
+      {type:'shed',x:-95,tool:'pick',rack:0},
+      {type:'post',x:-152},
+      {type:'lab',x:74,built:false,pending:false,prog:0},
+      {type:'barracks',x:108,level:0,pending:false,prog:0},
+      {type:'farm',x:-124,level:0,pending:false,prog:0},
+      {type:'plate',x:22,pending:false,prog:0}],
+    patches:[-235,235,-640,660].map(x=>({x,rem:4,max:6,t:rand(5,20)})),
+    rooms:[[-300,5,3],[300,5,3],[-540,8,4],[560,8,4],[-860,12,6],[880,12,6]].map(([x,m,g])=>({x,m,g,mm:m,mg:g})),
+    chests:[{x:-720,m:3,g:1},{x:740,m:3,g:2},{x:-1000,m:5,g:3},{x:1010,m:5,g:3}].map(o=>({...o,open:false})),
+    sortie:null,tut:L.tut?{step:0}:null};
+  for(const[x,ring]of[[-175,1],[175,1],[-370,2],[370,2]]){const s=sgn(x);
+    G.structs.push({type:'wall',x,ring,level:0,hp:0,pending:false,prog:0});
+    G.structs.push({type:'turret',x:x-s*13,side:s,ring,built:false,lv:0,pending:false,prog:0,cd:0});
+    G.structs.push({type:'trap',x:x+s*28,side:s,ring,armed:false});}
+  if(L.ab)setupAbandoned();
+  for(const o of G.structs)o.paid={m:0,g:0,j:0};
+  if(!L.ab||L.ruin)cartRecruits(2);
+  camX=G.player.x-W/2;
+  motes=Array.from({length:60},()=>({x:rand(0,1),y:rand(VY0+8,GY),z:rand(.4,1.2),p:rand(0,6.28)}));
+  drips=[];corpses=[];decals=[];shake=0;
+  showTut();
+  if(!G.tut)banner(L.name,'#fde68a',2500);
+}
+function setupAbandoned(){
+  const C0=core(),L3=LV().ruin;C0.dead=true;C0.hp=60;G.cart.train=true;G.cart.broken=!L3;
+  G.structs.splice(1,0,{type:'door',x:DOOR_X});
+  G.notes=(L3?[[-230,0],[330,1],[-560,2],[520,3]]:[[-250,0],[290,1],[-520,2],[600,3]]).map(([x,i])=>({x,i,read:false}));
+  G.inner={surv:(L3?[['kasper',.7]]:[['eng',.56],['guard',.66],['guard',.76],['scav',.86]]).map(([role,f])=>({role,f,joined:false})),note:{i:4,read:false}};
+  if(L3){G.kasp={told:0,n:0};G.decor_extra=1;}
+  G.decor=[[-30,'skel',0],[64,'corpse',0],[-110,'skel',1],[160,'corpse',1],[-205,'skel',2],[250,'corpse',0],[-330,'skel',0],[420,'skel',1],[-470,'corpse',1],[530,'skel',2],[-640,'skel',1],[700,'corpse',0],[-880,'skel',0],[860,'skel',2]].map(([x,k,v])=>({x,k,v,f:hash(x*.3)<.5}));
+  G.chests.push({x:-420,m:2,g:3,open:false},{x:460,m:2,g:3,open:false});
+  G.hint=0;}
+function addSurv(x,role){const s={x,role,tx:x,dir:-1,walk:0,timer:rand(0,2),paid:{m:0,g:0,j:0},side:0,claim:null,dig:0,ph:rand(0,6),xp:0,lvl:1};G.surv.push(s);return s;}
+function cartRecruits(n){for(let i=0;i<n;i++){const s=addSurv(G.cart.x,'recruit');s.off=-14+i*7;}}
+const core=()=>G.structs[0];
+const walls=()=>G.structs.filter(s=>s.type==='wall');
+const cnt=r=>G.surv.filter(s=>s.role===r).length;
+
+/* ================= tutorial ================= */
+const TUT2=[
+ {t:T('Тримайся! Двигун… щось не так із двигуном!','Hold on! The engine… something is wrong with the engine!'),cond:()=>!G.player.riding,btn:false},
+ {t:T('Приїхали. Двигун здох. Цієї станції немає на жодній моїй карті… Глянь: кістки, павутиння, генератор мертвий. Тут хтось воював — і програв.','That’s it. The engine is dead. This station is not on any of my maps… Look: bones, cobwebs, a dead generator. Someone fought here — and lost.')},
+ {t:T('Он службові двері, ліворуч від генератора. Звідти тягне димком — може, хтось живий. Зайди туди, а я гляну двигун. І читай записки на стінах: хочу знати, що тут сталося.','There is a service door left of the generator. I smell smoke from there — maybe someone is alive. Go in, and I will look at the engine. And read the notes on the walls: I want to know what happened here.'),btn:T('Зрозумів','Got it')}];
+const TUT3=[
+ {t:T('Зарічна… Колись тут жило сорок душ. Подивимось, що лишилося.','Zarichna… Forty souls once lived here. Let’s see what is left.'),cond:()=>!G.player.riding,btn:false},
+ {t:T('Тиша, як у склепі. Генератор згорів, усе в павутинні, на стінах — кров. Ніхто не вцілів… Стривай. Чуєш? За тими дверима хтось наспівує.','Quiet as a crypt. The generator burned out, cobwebs everywhere, blood on the walls. Nobody survived… Wait. Hear that? Someone is humming behind that door.')},
+ {t:T('Зайди обережно. Двох людей я привіз — найми їх, без інженера генератор не оживити. А я їздитиму на «Останню» й «Безіменну» щоранку: піднімемо Зарічну з нуля.','Go in carefully. I brought two people — hire them, without an engineer the generator stays dead. And I will run to the Last and the Nameless every morning: we will raise Zarichna from nothing.'),btn:T('Зрозумів','Got it')}];
+const TUTL=()=>G?[TUT,TUT2,TUT3][G.lvl]||TUT:TUT;
+const TUT=[
+ {t:T('Тримайся міцніше, під’їжджаємо до Станції…','Hold on tight, we are pulling into the Station…'),cond:()=>!G.player.riding,btn:false},
+ {t:T('Ось вона, Станція. Останнє живе місце на лінії. Бачиш генератор? Це останнє світло в тунелях: поки він гуде, ми живі. Потвори лізуть саме до нього. Згасне генератор — згаснемо всі. Тепер ти тут головний, командире.','Here it is, the Station. The last living place on the line. See the generator? It is the last light in the tunnels: while it hums, we live. The creatures crawl straight for it. If the generator dies, we all die. You are in charge now, commander.')},
+ {t:T('Я привіз двох. Підійди до них і тримай 🍄. Плату беру грибами: від 2 🍄 за людину.','I brought two. Walk up to them and hold 🍄. I take payment in mushrooms: from 2 🍄 per person.'),cond:()=>G.surv.some(s=>['idle','eng','scav','guard'].includes(s.role))},
+ {t:T('Без діла люди марні. Верстат лівіше від генератора: молоток 🔨 зробить із людини інженера.','Idle people are useless. The workbench left of the generator: a hammer 🔨 turns a person into an engineer.'),cond:()=>cnt('eng')>0||G.structs[1].rack>0},
+ {t:T('Ще лівіше Склад: кайло ⛏. Здобувач збирає гриби й розбирає завали в тунелях, там гриби 🍄 і шестерні ⚙️.','Further left is the Storeroom: a pickaxe ⛏. A scavenger gathers mushrooms and digs through rubble in the tunnels for mushrooms 🍄 and gears ⚙️.'),cond:()=>cnt('scav')>0||G.structs[3].rack>0},
+ {t:T('Те, що випало на землю, ти можеш підняти сам, а грибниці й завали розбирають здобувачі. Якщо на щось не вистачило, відпусти кнопку, і вкладене повернеться.','You can pick up whatever falls on the ground yourself; scavengers harvest patches and clear rubble. If you run short, let go of the button and your payment comes back.')},
+ {t:T('Кнопка 📣 кличе людей поруч за тобою. Підведи їх до стіни, грибниці або завалу й натисни ще раз, і вони займуть це місце. Праворуч від генератора можна збудувати лабораторію 🧪 і барак 🏠, а ліворуч грибну ферму.','The 📣 button calls nearby people to follow you. Lead them to a wall, patch or rubble and press again, and they take that spot. Right of the generator you can build a lab 🧪 and barracks 🏠, to the left a mushroom farm.')},
+ {t:T('Інженер ставить барикади на краях станції. Уночі потвори полізуть із тунелів. Стріляй із пістолета, а вартових озброюй у збройні.','Engineers raise barricades at the station edges. At night creatures crawl out of the tunnels. Shoot with your pistol, and arm guards at the armory.')},
+ {t:T('Біля барикад можна поставити пастки, а з 6-го дня я привезу креслення турелей. Досвідчені люди працюють краще. Кожного 6-го дня йде велика хвиля, а в тунелях блукає Громило. Протримайтеся 20 днів. Я приїжджаю щоранку з новими людьми. Щасти!','Traps go next to the barricades; from day 6 I will bring turret blueprints. Experienced people work better. Every 6th day a big wave comes, and the Brute roams the tunnels. Hold out for 20 days. I come every morning with new people. Good luck!'),btn:T('Почати!','Start!')}];
+function showTut(){
+  const d=$('dlg');if(!G||!G.tut){d.classList.remove('on');return;}
+  const st=TUTL()[G.tut.step];typeText($('dlgT'),st.t);babble(st.t,150,46);
+  const n=$('dlgN');n.style.display=st.btn===false?'none':'';n.textContent=st.btn||(st.cond?T('Пропустити крок','Skip step'):T('Далі','Next'));
+  d.classList.add('on');
+}
+let twT=null;function typeText(el,t){clearInterval(twT);const a=Array.from(t);let i=0;el.innerHTML='';twT=setInterval(()=>{i=Math.min(a.length,i+2);el.innerHTML=emo(a.slice(0,i).join(''));if(i>=a.length)clearInterval(twT);},28);}
+function nextTut(){if(!G.tut)return;G.tut.step++;if(G.tut.step>=TUTL().length){endTut();return;}showTut();sfx('coin');}
+function endTut(){
+  G.tut=null;showTut();
+  const P=G.player;if(P.riding){P.riding=false;G.cart.x=STOP;G.cart.state=G.cart.broken?'broken':'waiting';P.x=STOP-20;}
+  banner(T(`День 1 з ${LV().days}`,`Day 1 of ${LV().days}`),'#fde68a');save();
+}
+function updTut(){if(G.tut){const st=TUTL()[G.tut.step];if(st.cond&&st.cond())nextTut();}}
+
+/* ================= interaction ================= */
+const POP_CAP=[0,6,8,10,12];
+function armorMax(){return 30*(core().armorLv||0);}
+function danger(){return G.phase==='night'||G.muts.some(m=>!m.flee);}
+function recruitCost(){return{m:2+Math.floor(G.day/7)};}
+function opPos(o){return o.x-o.side*6;}
+function opReady(o){const q=o.op;return q&&!q.dead&&q.role==='eng'&&Math.abs(q.x-opPos(o))<2.5;}
+function coreMax(l){return 50+30*(l||core().level);}
+function maxHp(o){return o.type==='core'?coreMax(o.level):wallHp(o.level);}
+function barracks(){return G.structs.find(o=>o.type==='barracks');}
+function farm(){return G.structs.find(o=>o.type==='farm');}
+function popCap(){return POP_CAP[core().level]+4*barracks().level;}
+function popNow(){return G.surv.filter(s=>s.role!=='recruit').length;}
+function wallMax(w){const L=Math.min(3,core().level);return w.ring===2?(L>=2?L:0):L;}
+function targetInfo(o){
+  if(o.role==='kasper')return{act:()=>talkKasper(o),label:G.kasp&&G.kasp.afterPetro===1?T('Каспер сидить біля тіла Петра: підійти ❗','Kasper sits by Petro’s body: go to him ❗'):kStoryReady()?T('Каспер щось бурмоче: послухати ❗','Kasper is muttering: listen ❗'):T('Каспер: поговорити','Kasper: talk')};
+  if(o.type==='door')return{act:enterRoom,label:T('Службові двері: увійти','Service door: go inside')+(G.inner.surv.every(q=>q.joined)?'':' ❗')};
+  if(o.type==='note')return{act:()=>readNote(o),label:T('Записка на стіні: прочитати','Note on the wall: read')};
+  if(o.type==='cart'&&o.state==='broken'){const need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Поїзд: інженер лагодить двигун','Train: engineer is fixing the engine')+need};
+    if(core().dead)return{label:T('Поїзд зламаний. Спершу оживи генератор ⚡','The train is broken. Revive the generator first ⚡')};
+    return{cost:TRAIN_COST,label:T('Поїзд: полагодити двигун (Кузьма поїде по людей)','Train: fix the engine (Kuzma will go for people)')+need};}
+  if(o.type==='core'&&o.dead){const need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Генератор: інженер оживляє','Generator: engineer is reviving it')+need};
+    return{cost:LV().genFix||GEN_FIX0,label:T('Мертвий генератор: оживити','Dead generator: revive')+need};}
+  if(o.role==='recruit'){if(G.cart.state!=='waiting')return null;if(popNow()>=popCap())return{label:T(`Немає місця (${popNow()}/${popCap()}): збудуй барак 🏠 або покращ генератор`,`No room (${popNow()}/${popCap()}): build barracks 🏠 or upgrade the generator`)};return{cost:recruitCost(),label:T(`Новобранець: узяти на станцію (${popNow()}/${popCap()})`,`Recruit: take to the station (${popNow()}/${popCap()})`)};}
+  if(o.type==='cart'){if(cnt('scav')<2)return{label:T('Бойова дрезина: потрібно 2 здобувачі ⛏ (стануть стрільцями)','Battle handcar: needs 2 scavengers ⛏ (they become gunners)')};
+    return{cost:CART_COST,label:T('Бойова дрезина: посадити 2 здобувачів, уночі їздить між стінами й стріляє','Battle handcar: seat 2 scavengers, at night it patrols between walls and shoots')};}
+  if(o.tool){if(o.rack>=3)return null;const n={hammer:T('молоток → інженер','hammer → engineer'),rifle:T('гвинтівка → вартовий','rifle → guard'),pick:T('кайло → здобувач','pickaxe → scavenger')}[o.tool];
+    const t={bench:T('Верстат','Workbench'),armory:T('Збройня','Armory'),shed:T('Склад','Storeroom')}[o.type];return{cost:TOOLS[o.tool],label:`${t}: ${n}`};}
+  if(o.type==='core'&&o.hp<coreMax(o.level)&&!o.pending&&(o.level>=4||danger()||G.day<coreDay(o.level))){const r=o.hp/coreMax(o.level);return{label:T('Генератор: ','Generator: ')+(r<.25?T('критичні пошкодження!','critical damage!'):r<.5?T('сильні пошкодження','heavy damage'):T('легкі пошкодження','light damage'))+T(' (інженери лагодять удень 🔨)',' (engineers repair by day 🔨)')};}
+  if(o.type==='core'){if(o.pending)return{label:T('Генератор: триває покращення','Generator: upgrade in progress')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};if(o.level>=4)return{label:T('Генератор: максимальний рівень','Generator: max level')};
+    if(G.day<coreDay(o.level))return{label:coreDay(o.level)>=99?T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Кузьма привезе, коли повернеться з «Останньої»`,`Generator lv. ${o.level}: Kuzma brings parts for lv. ${o.level+1} when he returns from the Last Station`):T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Кузьма привезе на ${coreDay(o.level)}-й день`,`Generator lv. ${o.level}: Kuzma brings parts for lv. ${o.level+1} on day ${coreDay(o.level)}`)};
+    return{cost:CORE_COST[o.level],label:T(`Генератор: покращити до рів. ${o.level+1}`,`Generator: upgrade to lv. ${o.level+1}`)+['',T(' (турелі, стіни рів. 2)',' (turrets, walls lv. 2)'),T(' (вилазки, стіни рів. 3)',' (sorties, walls lv. 3)'),T(' (турелі ×2, банки швидше)',' (turrets ×2, faster jars)')][o.level]};}
+  if(o.type==='plate'){const C=core(),L=C.armorLv||0,need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Броня генератора: інженер кріпить листи','Generator armor: engineer is fitting plates')+need};
+    if(L>=3)return{label:T('Броня генератора рів. 3: максимум','Generator armor lv. 3: maximum')};
+    if(G.day<ARMOR_DAY[L])return{label:T(`Броня генератора рів. ${L+1}: листи будуть на ${ARMOR_DAY[L]}-й день`,`Generator armor lv. ${L+1}: plates arrive on day ${ARMOR_DAY[L]}`)};
+    if(C.level<ARMOR_CORE[L])return{label:T(`Броня генератора рів. ${L+1}: потрібен генератор рів. ${L+1}`,`Generator armor lv. ${L+1}: needs generator lv. ${L+1}`)};
+    return{cost:ARMOR_COST[L],label:T(`Броня генератора → рів. ${L+1}: першою приймає удари (інженери відновлюють удень)`,`Generator armor → lv. ${L+1}: takes hits first (engineers restore it by day)`)};}
+  if(o.type==='barracks'){const L=o.level,need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:(L?T('Барак покращується','Barracks upgrading'):T('Барак будується','Barracks under construction'))+need};
+    if(L>=3)return{label:T('Казарма: +12 місць, щоранку +3🍄, новачки 2-го рівня','Garrison: +12 beds, +3🍄 each morning, recruits start at lv. 2')};
+    return{cost:BARRACKS_COST[L],label:[T('Будмайданчик: барак 🏠 (+4 місця)','Build site: barracks 🏠 (+4 beds)'),T('Барак → Їдальня: ще +4 місця, щоранку +3🍄','Barracks → Mess hall: +4 more beds, +3🍄 each morning'),T('Їдальня → Казарма: ще +4 місця, новачки одразу 2-го рівня ⭐','Mess hall → Garrison: +4 more beds, recruits start at lv. 2 ⭐')][L]};}
+  if(o.type==='farm'){const L=o.level,need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Ферма будується','Farm under construction')+need};
+    if(L>=2)return{label:T('Грибна ферма рів. 2: щоранку +6🍄','Mushroom farm lv. 2: +6🍄 each morning')};
+    return{cost:FARM_COST[L],label:[T('Будмайданчик: грибна ферма (щоранку +3🍄)','Build site: mushroom farm (+3🍄 each morning)'),T('Ферма → рів. 2: УФ-лампи, щоранку +6🍄','Farm → lv. 2: UV lamps, +6🍄 each morning')][L]};}
+  if(o.type==='lab'){if(o.pending)return{label:T('Лабораторія будується','Lab under construction')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};if(!o.built){if(core().level<2)return{label:T('Лабораторія: потрібен генератор рів. 2','Lab: needs generator lv. 2')};return{cost:LAB_COST,label:T('Будмайданчик: лабораторія 🧪','Build site: lab 🧪')};}
+    if(!Object.keys(PERKS).some(k=>pk(k)<PERKS[k].max))return{label:T('Лабораторія: усе досліджено ✔','Lab: everything researched ✔')};
+    {const n=G.research||0,cap=RES_CAP[core().level];if(n>=cap)return{label:T(`Лабораторія: ${n}/${cap} досліджень. Більше — з генератором рів. ${core().level+1}`,`Lab: ${n}/${cap} researched. More with generator lv. ${core().level+1}`)};
+     if(G.resDay===G.day)return{label:T('Лабораторія: сьогодні вже досліджено, нове завтра','Lab: already researched today, next one tomorrow')};}
+    return{cost:resCost(),label:T(`Лабораторія: дослідження №${(G.research||0)+1}`,`Lab: research #${(G.research||0)+1}`)+(engAtLab()?'':T(' (постав інженера 📣)',' (assign an engineer 📣)'))};}
+  if(o.type==='post'){if(core().level<3)return{label:T('Штаб вилазок: потрібен генератор рів. 3','Sortie HQ: needs generator lv. 3')};if(G.sortie)return{label:T('Загін на вилазці, повернеться на світанку','Squad is on a sortie, back at dawn')};
+    if(G.phase!=='day'||G.t>DAY_LEN-25)return{label:T('Вилазки лише вдень: до ночі загін не встигне вибратися нагору','Sorties by day only: the squad would not get topside before night')};
+    if(cnt('guard')<2)return{label:T('Штаб вилазок: потрібно 2 вартових','Sortie HQ: needs 2 guards')};return{cost:SORTIE_COST,label:T('Відправити 2 вартових на вилазку','Send 2 guards on a sortie')};}
+  if(o.type==='turret'){const need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:(o.built?T('Турель покращується','Turret upgrading'):T('Турель будується','Turret under construction'))+need};
+    if(o.built){const op=opReady(o)?'':(danger()?T(' — немає навідника!',' — no gunner!'):'');if(o.lv>=2)return{label:T('Спарена турель рів. 2','Twin turret lv. 2')+op};
+      if(core().level<3)return{label:T('Турель рів. 1 (уночі стріляє з інженером-навідником)','Turret lv. 1 (at night fires with an engineer gunner)')+op};return{cost:TURRET_UP,label:T('Турель → рів. 2: спарений кулемет','Turret → lv. 2: twin machine gun')};}
+    if(G.day<TURRET_DAY)return{label:T(`Турель: креслення Кузьма привезе на ${TURRET_DAY}-й день`,`Turret: Kuzma brings blueprints on day ${TURRET_DAY}`)};
+    if(core().level<2)return{label:T('Турель: потрібен генератор рів. 2','Turret: needs generator lv. 2')};return{cost:TURRET_COST,label:T('Збудувати турель (уночі потрібен інженер-навідник 🔨)','Build turret (needs an engineer gunner at night 🔨)')};}
+  if(o.type==='trap'){if(o.armed)return{label:T('Пастка заряджена 💥','Trap armed 💥')};if(o.ring===2&&core().level<2)return{label:T('Пастка: потрібен генератор рів. 2','Trap: needs generator lv. 2')};return{cost:TRAP_COST,label:T('Зарядити пастку','Arm trap')};}
+  if(o.type==='wall'){if(o.pending)return{label:T('Барикада будується','Barricade under construction')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};const m=wallMax(o);
+    if(o.level>=m)return o.level===0?{label:T('Потрібен генератор рів. 2','Needs generator lv. 2')}:(o.level<3?{label:T(`Барикада рів. ${o.level} (краще: генератор рів. ${o.level+1})`,`Barricade lv. ${o.level} (better: generator lv. ${o.level+1})`)}:{label:T('Барикада рів. 3','Barricade lv. 3')});
+    return{cost:WALL_COST[o.level],label:o.level?T(`Барикада: укріпити до рів. ${o.level+1}`,`Barricade: reinforce to lv. ${o.level+1}`):T('Збудувати барикаду','Build barricade')};}
+  return null;
+}
+function getTarget(){
+  if(G.inside)return innerTarget();
+  const px=G.player.x;let best=null,bd=18;
+  const cands=G.structs.filter(o=>o.type!=='lab'||!o.built||Math.abs(o.x-px)<10).concat(G.surv.filter(s=>s.role==='recruit'||s.role==='kasper')).concat(G.cart.stay&&!G.cart.armed&&G.cart.state==='parked'?[G.cart]:[]).concat(G.cart.state==='broken'?[G.cart]:[]).concat(G.notes?G.notes.filter(n=>!n.read||Math.abs(n.x-px)<8).map(n=>(n.type='note',n)):[]);
+  for(const o of cands){const d=Math.abs(o.x-px);if(d<bd){const inf=targetInfo(o);if(inf){bd=d;best={o,...inf};}}}
+  if(!best||!best.cost){
+    let lbl=null;const b2=12;
+
+    for(const r of G.rooms)if(Math.abs(r.x-px)<b2+8)lbl=r.m+r.g>0?T(`Завал: 🍄${r.m} ⚙️${r.g}. Розбирають здобувачі ⛏`,`Rubble: 🍄${r.m} ⚙️${r.g}. Cleared by scavengers ⛏`):T('Завал розібрано','Rubble cleared');
+    for(const p of G.patches)if(Math.abs(p.x-px)<b2)lbl=T(`Грибниця: ${p.rem} 🍄. Збирають здобувачі ⛏`,`Mushroom patch: ${p.rem} 🍄. Harvested by scavengers ⛏`);
+    if(lbl&&(!best||Math.abs(best.o.x-px)>8))return{label:lbl};
+  }
+  return best;
+}
+function engAtLab(){return G.surv.some(s=>s.role==='eng'&&s.atLab);}
+function costDone(cost,paid){return RES.every(r=>(paid[r]||0)>=(cost[r]||0));}
+function complete(o){
+  o.paid={m:0,g:0,j:0};G.payObj=null;
+  if(o.type==='lab'&&o.built){G.research=(G.research||0)+1;G.resDay=G.day;G.player.payLock=true;openCards();return;}
+  if(o.role==='recruit'){o.role='idle';o.timer=0;if(barracks().level>=3&&o.lvl<2){o.lvl=2;o.xp=0;}sfx('recruit');puff(o.x,GY-8,'#fde68a');return;}
+  if(o.tool){o.rack++;sfx('buy');return;}
+  if(o.type==='cart'&&o.state==='broken'){o.pending=true;o.prog=0;sfx('buy');return;}
+  if(o.type==='cart'){const cr=G.surv.filter(s=>s.role==='scav').sort((a,b)=>Math.abs(a.x-o.x)-Math.abs(b.x-o.x)).slice(0,2);
+    for(const s of cr){s.role='crew';s.gone=true;s.carry=null;if(s.item){s.item.claim=null;s.item=null;}s.follow=false;}o.armed=true;o.crew=0;sfx('build');puff(o.x,GY+4,'#fde68a');
+    banner(T('Бойова дрезина готова: уночі патрулює між стінами','Battle handcar ready: patrols between walls at night'),'#fde68a',2200);babble('готово командире',150,8);return;}
+  if(o.type==='trap'){o.armed=true;sfx('build');return;}
+  if(o.type==='post'){const gs=G.surv.filter(s=>s.role==='guard').slice(0,2);gs.forEach(s=>{s.role='away';s.gone=false;s.climb=0;s.follow=false;});G.sortie={members:gs,day:G.day};banner(T('Загін вирушив на вилазку','Squad set out on a sortie'),'#fde68a');sfx('buy');return;}
+  o.pending=true;o.prog=0;sfx('buy');
+}
+function refund(o){
+  const P=G.player;let any=0;
+  for(const r of RES){const n=o.paid[r]||0;for(let i=0;i<n;i++){P[r]++;any++;G.fly.push({x0:o.x,y0:GY-40,x1:P.x,y1:GY-16,t:-i*.25,k:r});}o.paid[r]=0;}
+  if(G.payObj===o)G.payObj=null;if(any)sfx('refund');
+}
+
+/* ================= update ================= */
+function update(dt){
+  const P=G.player,C=G.cart;
+  const frozen=(G.tut&&G.tut.step<2)||!!G.cine||!!G.waitKasp;
+  if(G.cine)updCine(dt);if(G.cmdrFall)updCmdrFall(dt);
+  if(G.ending)updEnding(dt);
+  if(!frozen&&!G.ending){
+    G.t+=dt;
+    const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
+    if(G.t>=len){G.t=0;if(G.phase==='day')startNight();else startDay();if(G.over)return;}
+  }
+  updTut();
+  if(!G.ending)updCart(dt);
+  if(P.riding){P.x=C.x-3;P.walk=0;if(C.state==='waiting'){P.riding=false;P.x=C.x-20;P.dir=-1;}}
+  else if(G.cine){}
+  else if(G.inside){let mv=(keys.r?1:0)-(keys.l?1:0);if(mv){P.dir=mv;P.ix+=mv*40*dt;P.walk+=dt;}else P.walk=0;P.ix=Math.max(10,Math.min(W-12,P.ix));}
+  else{let mv=(keys.r?1:0)-(keys.l?1:0);if(mv){P.dir=mv;P.x+=mv*58*dt;P.walk+=dt;}else P.walk=0;}
+  P.x=Math.max(-WORLD+20,Math.min(WORLD+40,P.x));
+  P.hitCd-=dt;G.coreWarn=(G.coreWarn||0)-dt;P.gcd-=dt;P.recoil-=dt;P.aimT=(P.aimT||0)-dt;shake=Math.max(0,shake-dt*12);
+  // gun
+  if(P.reload>0){P.reload-=dt;if(P.reload<=0){P.ammo=magSize();sfx('reload');}}
+  else if(keys.f&&P.gcd<=0&&!P.riding&&!G.inside&&P.ammo>0){
+    P.ammo--;P.gcd=.42;P.recoil=.09;P.aimT=.9;sfx('pshot');
+    const gx=P.x+P.dir*GUN_P[0],gy=GY-GUN_P[1];let tgt=null,bd=150;
+    for(const m of G.muts){const d=(m.x-P.x)*P.dir;if(d>-2&&d<bd){bd=d;tgt=m;}}
+    G.trac.push({x1:gx,x2:tgt?tgt.x:gx+P.dir*150,y:gy,t:0,c:'#fff7c2'});G.flash.push({x:gx,t:0,y:gy});
+    if(tgt)hurtMut(tgt,(pk('dmg')?2:1)*(tgt.boss?.25:1),P.dir);if(tgt&&tgt.boss&&!G.bossTip){G.bossTip=1;banner(T('Пістолет ледве дряпає цю тварюку: потрібні вартові й турелі!','The pistol barely scratches it: you need guards and turrets!'),'#fca5a5',2200);}
+    for(let i=0;i<3;i++)G.fx.push({x:gx,y:gy,vx:P.dir*rand(20,60),vy:rand(-30,0),t:0,life:.25,c:'#fde68a'});
+    G.fx.push({x:P.x+P.dir*2,y:gy,vx:-P.dir*rand(20,40),vy:rand(-60,-30),t:0,life:.8,c:'#d4b04a',sz:.6});G.fx.push({x:gx,y:gy,vx:P.dir*8,vy:-6,t:0,life:.7,c:'#9ca3af',sm:1,sz:.8,g:-10});
+    if(P.ammo===0)P.reload=2.3-.4*pk('mag');
+  }
+  // paying & refunds
+  const tg=G.ending||G.cine?null:getTarget();
+  P.payCd-=dt;
+  if(G.payObj&&(!keys.a||!tg||tg.o!==G.payObj)){G.refT+=dt;if(G.refT>(tg&&tg.o===G.payObj?1.2:.5)){refund(G.payObj);G.refT=0;}}else G.refT=0;
+  if(P.payLock&&!keys.a)P.payLock=false;
+  if(keys.a&&tg&&tg.act&&!P.payLock){P.payLock=true;tg.act();}
+  G.trans=Math.max(0,(G.trans||0)-dt*2.2);
+  if(keys.a&&tg&&tg.cost&&P.payCd<=0&&!P.payLock){
+    const o=tg.o;if(G.payObj&&G.payObj!==o)refund(G.payObj);
+    const r=RES.find(r=>(o.paid[r]||0)<(tg.cost[r]||0));
+    if(r){if(P[r]>0){P[r]--;o.paid[r]=(o.paid[r]||0)+1;G.payObj=o;P.payCd=.2;G.fly.push({x0:P.x,y0:GY-16,x1:o.x,y1:GY-40,t:0,k:r});sfx('coin');
+        if(costDone(tg.cost,o.paid))complete(o);}
+      else{P.payCd=.9;banner(T('Не вистачає ','Not enough ')+RICON[r],'#fca5a5',900);sfx('deny');}}
+  }
+  showPrompt(tg);
+  for(const c of G.chests)if(!c.open&&!P.riding&&Math.abs(c.x-P.x)<10){c.open=true;for(let i=0;i<c.m;i++)dropItem('m',c.x,GY-10,rand(-50,50),rand(-90,-40));for(let i=0;i<c.g;i++)dropItem('g',c.x,GY-10,rand(-50,50),rand(-90,-40));sfx('chest');}
+  for(const t of G.items){
+    if(t.rest&&!P.riding&&!t.dead&&Math.abs(t.x-P.x)<5&&P[t.kind]<CAP[t.kind]){t.dead=true;if(t.claim){t.claim.item=null;}P[t.kind]++;sfx('pick');G.fly.push({x0:t.x,y0:t.y,x1:P.x,y1:GY-18,t:.5,k:t.kind});}
+    if(!t.rest){t.vy+=260*dt;t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.y>=GY-2){t.y=GY-2;if(Math.abs(t.vy)>40){t.vy*=-.4;t.vx*=.6;}else{t.rest=true;t.vy=0;}}}
+    t.age+=dt;
+  }
+  G.items=G.items.filter(t=>!t.dead);
+  for(const f of G.fly)f.t+=dt*4;G.fly=G.fly.filter(f=>f.t<1);
+  {const lab=G.structs.find(o=>o.type==='lab');let w=0;for(const s of G.surv)if(s.atLab&&s.walk<=0)w+=1+.3*(s.lvl-1);
+    if(lab&&lab.built&&w>0&&!frozen){G.jarProg=(G.jarProg||0)+dt*w*(core().level>=4?1.6:1)/15;if(G.jarProg>=1){G.jarProg=0;if(P.j<CAP.j){P.j++;G.fly.push({x0:lab.x,y0:GY-14,x1:lab.x,y1:GY-30,t:0,k:'j'});sfx('pick');}}
+      if(Math.random()<dt*3)G.fx.push({x:lab.x-7+rand(-1,1),y:GY-17,vx:rand(-2,2),vy:-8,t:0,life:1.2,c:'#6ef0b0',g:-3,sz:.4});}}
+  {const cs=S.core[core().level];if(!core().dead&&Math.random()<dt*(1+core().level*.5))G.fx.push({x:cs.exh[0]+rand(-.5,.5),y:GY-cs.exh[1],vx:rand(-2,4),vy:rand(-10,-5),t:0,life:2,c:'#4a4a4a',sm:1,sz:1.2,g:-2});}
+  updOps();
+  for(const s of G.surv)updSurv(s,dt);
+  G.surv=G.surv.filter(s=>!s.dead);
+  if(!frozen&&G.phase==='night'){
+    if(G.spawnL+G.spawnR>0){G.spawnT-=dt;
+      if(G.spawnT<=0){G.spawnT=rand(1.2,3.2)/(1+G.day*.08)/(G.wave?1.6:1);
+        const side=G.spawnL&&(!G.spawnR||Math.random()<.5)?-1:1;if(side<0)G.spawnL--;else G.spawnR--;
+        const big=G.day>=4&&Math.random()<.1+G.day*.012;
+        G.muts.push({x:side*(WORLD+10),side,hp:Math.round(((big?6:2)+Math.floor(G.day/4))*LV().diff),big,speed:big?rand(13,17):Math.min(44,rand(22,30)+G.day*.4),atk:0,walk:0,flee:false,lunge:0});}}
+    if(G.spore){const Sp=G.spore;Sp.t+=dt;Sp.x-=Sp.side*9*dt;if(Sp.t>30||Math.abs(Sp.x)<20&&Sp.t>18)G.spore=null;
+      else for(const q of G.surv)if(!q.gone&&q.role!=='kasper'&&q.role!=='recruit'&&!(q.climb>0)&&Math.abs(q.x-Sp.x)<20){if(!(q.daze>0))puff(q.x,GY-14,'#9b5de5');q.daze=Math.max(q.daze||0,4);}}
+    if(G.rift&&!G.rift.closing){const F=G.rift;F.t+=dt;
+      if(F.t>2.5&&F.st===0){F.st=1;shake=Math.max(shake,3);banner(T('Розлом розкривається!','The rift is tearing open!'),'#f87171',1800);sfx('roar');for(let i=0;i<16;i++)G.fx.push({x:RIFT_X+rand(-8,8),y:GY-rand(4,34),vx:rand(-40,40),vy:rand(-60,-10),t:0,life:.9,c:i%2?'#3d5a2a':'#55482c',sz:.6});}
+      if(F.t>4&&F.st===1){F.st=2;shake=Math.max(shake,2);}
+      if(F.st===2){F.dt-=dt;if(F.dt<=0&&(F.dogs>0||F.big>0)){F.dt=F.dogs>0?rand(.5,1.1):1.5;
+        if(F.dogs>0){F.dogs--;G.muts.push({x:RIFT_X+rand(-3,3),side:1,dog:true,hp:Math.round((1+Math.floor(G.day/6))*LV().diff),speed:rand(46,56),atk:0,walk:0,flee:false,lunge:0});sfx('die');}
+        else{F.big--;G.muts.push({x:RIFT_X,side:1,big:true,hp:Math.round((6+Math.floor(G.day/4))*LV().diff),speed:rand(14,17),atk:0,walk:0,flee:false,lunge:0});}}}}
+    if(G.bossPending&&G.t>6){G.bossPending=false;G.muts.push({x:WORLD+10,side:1,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ!',' IS COMING!'),'#f87171');sfx('roar');}
+  }
+  for(const o of G.structs)if(o.type==='turret'&&o.built)updTurret(o,dt);
+  if(G.phase==='day')for(const pt of G.patches){pt.t=(pt.t||20)-dt;if(pt.t<=0){pt.t=rand(18,26);if(pt.rem>0&&G.items.filter(i=>Math.abs(i.x-pt.x)<12).length<2){pt.rem--;dropItem('m',pt.x+rand(-4,4),GY-6,rand(-25,25),-60);}}}
+  if(!G.cine)for(const m of G.muts)updMut(m,dt);
+  G.muts=G.muts.filter(m=>!m.dead);
+  for(const p of G.fx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g===undefined?150:p.g)*dt;if(p.sm){p.vx*=1-dt*2;}else if(p.y>GY){p.y=GY;p.vy*=-.3;p.vx*=.5;if(p.bl&&!p.dec){p.dec=1;if(Math.random()<.3)decals.push({x:p.x,w:rand(.8,2),t:1,life:20,c:'#3a1010'});}}}
+  for(const k of corpses)k.t+=dt;corpses=corpses.filter(k=>k.t<3.6);for(const d of decals){d.t+=dt;d.life-=dt;}decals=decals.filter(d=>d.life>0);if(decals.length>60)decals.shift();
+  if(!core().dead&&Math.random()<dt*5)G.fx.push({x:rand(-2,2),y:GY-10,vx:rand(-4,4),vy:rand(-22,-10),t:0,life:rand(.8,1.6),c:Math.random()<.5?'#fbbf24':'#f97316',g:-6,sz:.35});
+  G.fx=G.fx.filter(p=>p.t<p.life);
+  for(const t of G.trac)t.t+=dt;G.trac=G.trac.filter(t=>t.t<.1);
+  for(const f of G.flash)f.t+=dt;G.flash=G.flash.filter(f=>f.t<.07);
+  for(const m of motes){m.p+=dt;m.y+=Math.sin(m.p*.7)*dt*2;m.x+=dt*.004*m.z;}
+  {const i0=Math.floor((camX-40)/72),i1=Math.ceil((camX+W+40)/72);for(let i=i0;i<=i1;i++){const lx=leakX(i);if(lx!=null&&Math.random()<dt*2.2)drips.push({x:lx+rand(-.5,.5),y:80,vy:0,gy:GY});}if(Math.random()<dt*.6)drips.push({x:camX+rand(0,W),y:VY0+4,vy:0,gy:GY+rand(6,18)});}
+  for(const d of drips){d.vy+=200*dt;d.y+=d.vy*dt;if(d.y>=(d.gy||GY)){d.dead=true;for(let i=0;i<3;i++)G.fx.push({x:d.x,y:(d.gy||GY)-.5,vx:rand(-15,15),vy:rand(-30,-10),t:0,life:.3,c:'#7dd3fc',sz:.25});}}
+  drips=drips.filter(d=>!d.dead);
+  const want=G.cine?G.cine.x-W/2:G.ending?G.ending.tx-W/2+18:P.x-W/2+P.dir*22;camX+=(want-camX)*Math.min(1,dt*3);if(!isFinite(camX))camX=isFinite(want)?want:0;
+  updHud();
+}
+function updCart(dt){
+  const C=G.cart;
+  if(C.state==='away'){if(C.ret&&G.day<C.ret)return;if(C.ret&&G.phase==='day'&&G.t>=3){C.ret=0;C.bring=4;G.cartDay=G.day;C.state='arriving';C.x=WORLD+40;banner(T('Гудок! Кузьма повертається з «Останньої»!','A horn! Kuzma is back from the Last Station!'),'#86efac',2600);sfx('horn');return;}
+    if(G.phase==='day'&&G.t>=3&&G.cartDay!==G.day){G.cartDay=G.day;C.state='arriving';C.x=WORLD+40;if(LV().cartStay&&G.day>=CART_STAY){C.stay=true;setTimeout(()=>{if(G&&!G.over){banner(T('Кузьма: людей на лінії більше не лишилося. Дрезина залишається з вами!','Kuzma: there are no people left on the line. The handcar stays with you!'),'#fde68a',4200);babble('людей більше не лишилося командире',150,22);}},4500);}else cartRecruits(G.day<7?2:(Math.random()<.3?1:Math.random()<.8?2:3));banner(T('Ранок: дрезина Кузьми прибуває','Morning: Kuzma’s handcar is arriving'),'#fde68a',1600);babble('Доброго ранку командире',150,14);sfx('cart');}}
+  else if(C.state==='arriving'){const d=C.x-STOP,sp=Math.max(14,Math.min(110,d*1.1))*(C.broken?.8+.2*Math.sin(G.t*9):1);C.x-=sp*dt;C.wheel+=sp*dt;
+    if(C.broken){if(Math.random()<dt*14)spark(C.x+rand(-14,14),GY+rand(8,12));if(Math.random()<dt*6)G.fx.push({x:C.x-6,y:GY-16,vx:rand(4,14),vy:rand(-12,-6),t:0,life:2,c:'#2a2a2a',sm:1,sz:1.8,g:-3});}
+    if(C.x<=STOP+.5){C.x=STOP;C.state='waiting';C.t=0;}}
+  else if(C.state==='broken'){if(Math.random()<dt*(C.pending?1.5:3))G.fx.push({x:C.x-4+rand(-2,2),y:GY-14,vx:rand(2,8),vy:rand(-10,-5),t:0,life:2.4,c:C.pending?'#6b6b6b':'#262626',sm:1,sz:1.6,g:-3});if(Math.random()<dt*(C.pending?4:.8))spark(C.x-8+rand(-4,4),GY-rand(2,10));return;}
+  else if(C.state==='waiting'){C.t+=dt;if(C.broken){C.state='broken';shake=Math.max(shake,4);sfx('thud');for(let i=0;i<24;i++)spark(C.x+rand(-14,14),GY-rand(0,14));for(let i=0;i<10;i++)G.fx.push({x:C.x-4+rand(-6,6),y:GY-12,vx:rand(-10,14),vy:rand(-20,-6),t:0,life:2.6,c:'#333',sm:1,sz:2,g:-3});return;}
+    if(C.bring){for(let i=0;i<C.bring;i++){const q=addSurv(C.x-12+i*6,'idle');puff(q.x,GY-8,'#fde68a');}C.bring=0;G.partsDay=G.day;banner(T('Кузьма привіз 4 людей і деталі для генератора! Тепер його можна покращити до рів. 2.','Kuzma brought 4 people and generator parts! Now it can be upgraded to lv. 2.'),'#86efac',4200);babble('привіз людей командире тримайтеся',150,20);}if(C.stay){C.state='parked';return;}if(!G.tut&&(G.phase==='night'||G.t>DAY_LEN-22)){C.state='leaving';C.intro=false;C.t=0;}}
+  else if(C.state==='parked'){C.mv=0;
+    if(C.armed&&danger()){const ws=walls().filter(w=>w.level>0&&w.hp>0),L=Math.max(-150,Math.min(-60,...ws.filter(w=>w.x<0).map(w=>w.x+20))),Rr=Math.min(150,Math.max(60,...ws.filter(w=>w.x>0).map(w=>w.x-20)));
+      C.pd=C.pd||1;if(C.x>Rr)C.pd=-1;if(C.x<L)C.pd=1;const sp=20;C.x+=C.pd*sp*dt;C.wheel+=C.pd*sp*dt;C.mv=1;
+      C.cd=(C.cd||0)-dt;if(C.cd<=0){let tgt=null,bd=95;for(const m of G.muts){if(m.flee||m.dead)continue;const d=Math.abs(m.x-C.x);if(d<bd){bd=d;tgt=m;}}
+        if(tgt){C.cd=.55;C.shot=(C.shot||0)^1;C.aim=sgn(tgt.x-C.x);const gx=C.x+(C.shot?-6:3)+C.aim*3;G.trac.push({x1:gx,x2:tgt.x,y:GY-6,t:0,c:'#fef08a'});G.flash.push({x:gx,t:0,y:GY-6});sfx('shot');hurtMut(tgt,1,C.aim);}}}
+    else{const d=STOP-C.x;if(Math.abs(d)>1){const sp=Math.min(30,Math.abs(d)*1.5);C.x+=sgn(d)*sp*dt;C.wheel+=sgn(d)*sp*dt;C.mv=1;}}}
+  else if(C.state==='leaving'){C.t+=dt;const sp=Math.min(110,15+C.t*30);C.x+=sp*dt;C.wheel+=sp*dt;if(C.x>WORLD+40){C.state='away';for(const s of G.surv)if(s.role==='recruit')s.dead=true;}}
+}
+function startNight(){
+  G.phase='night';G.wave=G.day%WAVE_EVERY===0;
+  const n=Math.round((2+G.day*1.7)*(G.wave?2:1)*LV().diff);
+  const kas=G.surv.find(s=>s.role==='kasper');
+  if(kas){const l=Math.round(n*rand(.2,.8));G.spawnL=l;G.spawnR=n-l;}else{G.spawnL=Math.ceil(n/2);G.spawnR=Math.floor(n/2);}G.spawnT=4;
+  G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!LV().boss.includes(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
+  if(kas)setTimeout(()=>{if(!G||G.over||G.phase!=='night')return;const t=G.spore?T('Каспер: гриби сьогодні дихають! Тримайтеся подалі від фіолетового туману!','Kasper: the mushrooms breathe tonight! Keep away from the purple fog!'):G.spawnL>G.spawnR*1.4?T('Каспер: зліва! Їх більше зліва, я чую, як вони шкребуть!','Kasper: left! More of them on the left, I hear them scratching!'):G.spawnR>G.spawnL*1.4?T('Каспер: справа! Справа шкребуть!','Kasper: right! Scratching on the right!'):T('Каспер: звідусіль… вони звідусіль…','Kasper: from everywhere… they come from everywhere…');banner(t,'#c4b5fd',3200);babble(t,rand(90,230),18);},2600);
+  G.rift=null;if(G.day===5||G.day===7||G.wave||(G.day>=13&&G.day%2===1)){G.rift={t:0,st:0,dogs:2+Math.floor(G.day/3)+(G.wave?2:0),big:G.day>=7?1:0,dt:0};}
+  if(LV().boss.includes(G.day)){G.bossPending=true;G.bossHp=Math.round(90*LV().diff*(1+LV().boss.indexOf(G.day)*.5));}
+  banner(G.wave?T(`Ніч ${G.day}: ВЕЛИКА ХВИЛЯ`,`Night ${G.day}: BIG WAVE`):G.bossPending?T(`Ніч ${G.day}: земля тремтить…`,`Night ${G.day}: the ground trembles…`):T(`Ніч ${G.day}: вони йдуть`,`Night ${G.day}: they are coming`),G.wave||G.bossPending?'#f87171':'#93c5fd');sfx('night');
+}
+function startDay(){
+  let msgX='';
+  G.phase='day';G.day++;G.wave=false;G.spawnL=G.spawnR=0;G.spore=null;
+  for(const m of G.muts)if(!m.boss||LV().ruin)m.flee=true;
+  if(G.rift)G.rift.closing=1;
+  if(G.day>LV().days){if(LV().ruin&&G.kasp&&G.kasp.afterPetro===1&&G.surv.some(s=>s.role==='kasper')){G.day=LV().days;G.waitKasp=true;G.t=10;for(const m of G.muts)m.flee=true;banner(T('Світанок. Каспер досі сидить біля Петра… Підійди до нього.','Dawn. Kasper still sits by Petro… Go to him.'),'#c4b5fd',4200);return;}win();return;}
+  for(const p of G.patches)p.rem=Math.min(p.max,p.rem+3);
+  {const B=barracks(),F=farm(),P=G.player;let fm=(B.level>=2?3:0)+[0,3,6][F.level];
+    for(let i=0;i<fm;i++)if(P.m<CAP.m){P.m++;G.fly.push({x0:(i%2?B.x:F.x),y0:GY-16,x1:G.stash.x,y1:GY-12,t:-.6-i*.1,k:'m'});}
+    if(fm)msgX=T(` · ферма й кухня +${fm}🍄`,` · farm & kitchen +${fm}🍄`);}
+  if(core().dead)msgX+=T(' · генератор мертвий: без припасів',' · generator is dead: no supplies');
+  else {const P=G.player;const n=core().level*3+2+3*pk('gen');for(let i=0;i<n;i++){const k=i%4===3?'g':'m';if(P[k]<CAP[k]){P[k]++;G.fly.push({x0:-20,y0:GY-14,x1:G.stash.x,y1:GY-12,t:-i*.12,k});}}}
+  {const C=core();if(!C.pending&&C.level<4&&coreDay(C.level)===G.day)msgX+=T(` · Кузьма привіз деталі: генератор можна покращити до рів. ${C.level+1}!`,` · Kuzma brought parts: generator can be upgraded to lv. ${C.level+1}!`);}
+  {const P=G.player,pop=popNow(),need=Math.floor(pop/3);if(need>0){const pay=Math.min(P.m,need),short=need-pay;P.m-=pay;msgX+=T(` · пайок −${pay}🍄`,` · rations −${pay}🍄`);
+    if(short>0){const pool=G.surv.filter(s=>s.role!=='recruit'&&s.role!=='away'&&s.role!=='kasper').sort((a,b)=>(a.role==='idle'?-1:0)-(b.role==='idle'?-1:0)||a.lvl-b.lvl);let k=0;
+      for(let i=0;i<short&&i<pool.length;i++){pool[i].dead=true;if(pool[i].item)pool[i].item.claim=null;k++;}if(k)msgX+=T(` · ГОЛОД: ${k} пішли зі станції`,` · HUNGER: ${k} left the station`);}}}
+  if(LV().ruin&&(G.day===4||G.day===13)&&G.surv.some(s=>s.role==='kasper')){const t=G.day===4?T('Каспер: гриби сказали… воно поруч. Воно голодне. Завтра вночі воно прийде.','Kasper: the mushrooms told me… it is near. It is hungry. Tomorrow night it comes.'):T('Каспер: гриби кричать! Воно повертається. Востаннє. Завтра.','Kasper: the mushrooms are screaming! It is coming back. For the last time. Tomorrow.');setTimeout(()=>{if(G&&!G.over){banner(t,'#c4b5fd',4600);babble(t,rand(90,230),24);shake=Math.max(shake,1.5);}},4200);}
+  if(LV().ab&&G.day===3&&G.cart.state==='broken')setTimeout(()=>{if(G&&!G.over){banner(T('Кузьма: третій день, а поїзд досі мертвий… Потрібні 🍄 і ⚙️ та інженер!','Kuzma: day three and the train is still dead… We need 🍄, ⚙️ and an engineer!'),'#fde68a',3600);babble('поїзд досі мертвий',150,14);}},3400);
+  {const kas=G.surv.find(s=>s.role==='kasper'&&!s.dead);if(kas){const P=G.player;for(let i=0;i<2;i++)if(P.m<CAP.m){P.m++;G.fly.push({x0:kas.x,y0:GY-14,x1:G.stash.x,y1:GY-12,t:-i*.15,k:'m'});}
+    if(G.day%3===0&&P.j<CAP.j){P.j++;G.fly.push({x0:kas.x,y0:GY-14,x1:G.stash.x,y1:GY-12,t:-.4,k:'j'});}msgX+=T(' · Каспер приніс гриби з тунелю',' · Kasper brought mushrooms from the tunnel');
+    if(kStoryReady())setTimeout(()=>{if(G&&!G.over)banner(T('Каспер щось бурмоче про минуле… Підійди й послухай (🍄)','Kasper mutters about the past… Go and listen (🍄)'),'#c4b5fd',3200);},3600);}}
+  if(pk('trap'))for(const o of G.structs)if(o.type==='trap'&&(o.ring===1||core().level>=2))o.armed=true;
+  let msg=(G.day===LV().days?T('Останній день! Протримайся!','Last day! Hold on!'):T(`День ${G.day} з ${LV().days}`,`Day ${G.day} of ${LV().days}`))+msgX;
+  if(G.sortie&&G.day>G.sortie.day){
+    const PP=G.player,lg=ri(4,8),lm=ri(8,14);PP.g=Math.min(CAP.g,PP.g+lg);PP.m=Math.min(CAP.m,PP.m+lm);let lost=0;
+    for(const s of G.sortie.members){if(s.dead)continue;if(Math.random()<.1){s.dead=true;lost++;}else{s.role='guard';s.gone=false;s.x=ladderX();s.climb=1;s.down=true;}}
+    G.sortie=null;msg=T(`Вилазка повернулася: +${lm}🍄 +${lg}⚙️`,`Sortie is back: +${lm}🍄 +${lg}⚙️`)+(lost?T(` (загинуло ${lost})`,` (${lost} lost)`):'');
+  }
+  banner(msg,'#fde68a',3000);sfx('day');save();
+}
+function genRevived(){const C=core();C.dead=false;C.hp=coreMax(C.level);shake=Math.max(shake,3);G.flash.push({x:0,t:0,y:GY-14,big:1});for(let i=0;i<20;i++)spark(rand(-14,14),GY-rand(4,30));sfx('day');
+  banner(T('Генератор ожив! Світло повернулося на станцію ⚡','The generator is alive! Light is back at the station ⚡'),'#fde68a',2600);
+  setTimeout(()=>{if(G&&!G.over&&G.cart.state==='broken'){banner(T('Кузьма: тепер поїзд! Збери 🍄 і ⚙️ — інженер полагодить двигун, і я поїду по людей.','Kuzma: now the train! Gather 🍄 and ⚙️ — an engineer fixes the engine and I go for people.'),'#fde68a',4200);babble('тепер поїзд командире',150,14);}},3000);}
+function trainFixed(){const C=G.cart;C.pending=false;C.prog=0;C.broken=false;C.state='leaving';C.t=0;C.ret=G.day+3;sfx('horn');
+  banner(T('Кузьма: двигун живий! Їду на «Останню» по людей. Повернуся за 3 дні — протримайтеся!','Kuzma: the engine lives! I am going to the Last Station for people. Back in 3 days — hold on!'),'#86efac',4600);babble('двигун живий повернуся за три дні',150,22);}
+function moveTo(s,tx,sp,dt){const d=tx-s.x;if(Math.abs(d)>1.5){s.dir=sgn(d);s.x+=s.dir*Math.min(Math.abs(d),sp*dt);s.walk+=dt;return false;}s.walk=0;return true;}
+function outerWall(side){let w=null;for(const x of walls())if(sgn(x.x)===side&&x.level>0&&x.hp>0&&(!w||Math.abs(x.x)>Math.abs(w.x)))w=x;return w;}
+function scavLimit(){const b=walls().filter(w=>w.level>0).map(w=>Math.abs(w.x));return Math.max(160,...b)+150;}
+function followPos(s){const P=G.player,f=G.surv.filter(q=>q.follow),i=f.indexOf(s);return P.x-P.dir*(8+i*5);}
+function ladderX(){return G.structs.find(o=>o.type==='post').x+9;}
+function updOps(){
+  const on=danger();
+  for(const o of G.structs){if(o.type!=='turret')continue;if(!on||!o.built||(o.op&&(o.op.dead||o.op.role!=='eng'||o.op.follow))){if(o.op&&o.op.opT===o)o.op.opT=null;o.op=null;}}
+  if(!on)return;
+  for(const o of G.structs){if(o.type!=='turret'||!o.built||o.op)continue;
+    const c=G.surv.filter(q=>q.role==='eng'&&!q.follow&&!q.opT).sort((a,b)=>(a.labSlot?500:0)+Math.abs(a.x-o.x)-(b.labSlot?500:0)-Math.abs(b.x-o.x))[0];
+    if(c){o.op=c;c.opT=o;c.labSlot=false;}}
+}
+function updSurv(s,dt){
+  const night=G.phase==='night',C=G.cart;
+  s.timer-=dt;s.atLab=false;
+  if(s.role==='recruit'){if(C.state==='waiting')moveTo(s,C.x+s.off,16,dt);else{s.x=C.x+s.off;s.walk=0;s.dir=C.state==='leaving'?1:-1;}return;}
+  const homeWander=()=>{if(s.timer<=0||Math.abs(s.tx)>70){s.tx=rand(-60,60);s.timer=rand(2,5);}moveTo(s,s.tx,24,dt);};
+  if(s.daze>0){s.daze-=dt;s.walk=0;s.work=0;s.dig=0;if(Math.random()<dt*1.5)s.dir*=-1;return;}
+  if(s.down){s.climb-=dt/1.8;s.walk=0;if(s.climb<=0){s.climb=0;s.down=false;}return;}
+  if(s.role==='away'){if(s.gone)return;const lx=ladderX(),i=G.sortie?G.sortie.members.indexOf(s):0;
+    if(i>0&&G.sortie.members[0]&&!G.sortie.members[0].gone&&(G.sortie.members[0].climb||0)<.45){moveTo(s,lx+6,34,dt);return;}
+    if(moveTo(s,lx,34,dt)){s.climb=(s.climb||0)+dt/2.4;if(s.climb>=1)s.gone=true;}return;}
+  const F=s.follow?followPos(s):null;
+  if(s.role==='kasper'){if(F!=null){moveTo(s,F,46,dt);return;}
+    if(s.mourn!=null){if(G.day>s.mournDay&&!G.kasp.afterPetro)s.mourn=null;else{if(moveTo(s,s.mourn,G.cine?30:24,dt))s.dir=-1;return;}}
+    if(G.phase==='night'){moveTo(s,-10,30,dt);return;}
+    if(s.timer<=0){const pts=G.patches.filter(q=>Math.abs(q.x)<280);s.tx=Math.random()<.5&&pts.length?pts[ri(0,pts.length-1)].x+rand(-6,6):rand(-90,90);s.timer=rand(4,9);}
+    moveTo(s,s.tx,18,dt);if(Math.random()<dt*.6)G.fx.push({x:s.x+rand(-3,3),y:GY-12,vx:rand(-2,2),vy:-4,t:0,life:1.6,c:Math.random()<.5?'#9b5de5':'#3fd0c0',g:-2,sz:.35});return;}
+  if(s.role==='idle'){
+    if(!s.claim){const r=G.structs.filter(o=>o.tool&&o.rack>0&&G.surv.filter(q=>q.claim===o).length<o.rack);
+      if(r.length){r.sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x));s.claim=r[0];}}
+    if(s.claim){if(s.claim.rack<=0){s.claim=null;return;}
+      if(moveTo(s,s.claim.x,30,dt)){s.claim.rack--;s.role={hammer:'eng',rifle:'guard',pick:'scav'}[s.claim.tool];s.claim=null;puff(s.x,GY-8,'#fff');
+        if(s.role==='guard'){const l=G.surv.filter(q=>q.role==='guard'&&q.side<0).length,r=G.surv.filter(q=>q.role==='guard'&&q.side>0).length;s.side=l<=r?-1:1;}}
+      return;}
+    homeWander();return;
+  }
+  if(G.ending&&!G.ending.simple&&(G.ending.ph==='build'||G.ending.ph==='talk2'||(G.ending.ph==='talk'&&G.ending.line>=3))&&s.role==='eng'){const es=G.surv.filter(q=>q.role==='eng'),i=es.indexOf(s),SP=[[STOP-33,STOP],[STOP+79,STOP+50],[STOP+24,STOP+24],[STOP-42,STOP],[STOP+88,STOP+50]][i%5],tx=SP[0],bx=SP[1];if(moveTo(s,tx,44,dt)){s.dir=sgn(bx-s.x)||1;s.work=(s.work||0)+dt;if(Math.random()<dt*3)spark(tx+s.dir*3,GY-rand(2,10));}else s.work=0;return;}
+  if(s.role==='eng'){
+    if(F!=null){moveTo(s,F,52,dt);s.work=0;return;}
+    if(s.opT){const o=s.opT;if(o.op!==s||!o.built){s.opT=null;}else{if(moveTo(s,opPos(o),40,dt))s.dir=o.side;s.work=0;return;}}
+    const lab=G.structs.find(o=>o.type==='lab');
+    let job=null,bd=1e9;
+    if(s.assign!=='lab'){
+      for(const o of(G.cart.pending?G.structs.concat([G.cart]):G.structs)){
+        const need=o.pending||(o.type==='wall'&&o.level>0&&o.hp<wallHp(o.level)&&!night)||(o.type==='core'&&!o.dead&&(o.hp<coreMax(o.level)||o.armor<armorMax())&&!danger());
+        if(!need)continue;
+        if(night&&o.type==='wall'&&Math.abs(o.x)>Math.abs((outerWall(sgn(o.x))||{x:0}).x)+1)continue;
+        const d=Math.abs(o.x-s.x)+(o.pending?0:40)-(s.assign===o.x?500:0)-(o.type==='core'&&!o.pending?60:0);if(d<bd){bd=d;job=o;}
+      }}
+    if(job){const px=job.type==='wall'?job.x-sgn(job.x)*8:job.type==='cart'?job.x-10+((G.surv.indexOf(s)%3)-1)*4:job.x+((G.surv.indexOf(s)%3)-1)*5;
+      if(moveTo(s,px,30,dt)){s.dir=sgn(job.x-s.x)||1;s.work=(s.work||0)+dt;
+        const sp=(1+.3*(s.lvl-1))*(1+.4*pk('eng'));s.xp+=dt*.06;lvlCheck(s);
+        if(job.pending){job.prog+=dt*sp*({wall:.28,turret:.2,barracks:.14,lab:.12,farm:.16,plate:.22,cart:.075}[job.type]||.1);
+          if(job.prog>=1){job.pending=false;job.prog=0;
+            s.xp+=1;lvlCheck(s);
+            if(job.type==='wall'){job.level++;job.hp=wallHp(job.level);}
+            else if(job.type==='turret'){if(job.built){job.lv=2;banner(T('Турель рів. 2: спарений кулемет','Turret lv. 2: twin machine gun'),'#fde68a',1800);}else{job.built=true;job.lv=1;}}
+            else if(job.type==='plate'){const C=core();C.armorLv=(C.armorLv||0)+1;C.armor=armorMax();puff(C.x,GY-12,'#9ca3af');banner(T(`Броня генератора рів. ${C.armorLv} 🛡`,`Generator armor lv. ${C.armorLv} 🛡`),'#d1d5db',1800);}
+            else if(job.type==='barracks'){job.level++;banner(['',T('Барак збудовано: +4 місця 🏠','Barracks built: +4 beds 🏠'),T('Їдальня готова: +4 місця, щоранку +3🍄','Mess hall ready: +4 beds, +3🍄 each morning'),T('Казарма готова: новачки одразу 2-го рівня ⭐','Garrison ready: recruits start at lv. 2 ⭐')][job.level],'#fde68a',2400);}
+            else if(job.type==='farm'){job.level++;banner(job.level>1?T('Ферма рів. 2: щоранку +6🍄','Farm lv. 2: +6🍄 each morning'):T('Грибна ферма готова: щоранку +3🍄','Mushroom farm ready: +3🍄 each morning'),'#86efac',2400);}
+            else if(job.type==='lab'){job.built=true;banner(T('Лабораторія готова 🧪 Постав туди інженера','Lab ready 🧪 Assign an engineer there'),'#86efac',2600);}
+            else if(job.type==='cart')trainFixed();
+            else if(job.type==='core'&&job.dead)genRevived();
+            else if(job.type==='core'){job.level++;job.hp=coreMax(job.level);banner(T(`Генератор рів. ${job.level}`,`Generator lv. ${job.level}`)+['','',T(': турелі й стіни рів. 2',': turrets & walls lv. 2'),T(': вилазки й стіни рів. 3',': sorties & walls lv. 3'),T(': турелі ×2, банки швидше',': turrets ×2, faster jars')][job.level],'#fde68a');}
+            sfx('build');}}
+        else if(job.type==='core'&&job.hp>=coreMax(job.level))job.armor=Math.min(armorMax(),job.armor+10*sp*dt);
+        else job.hp=Math.min(maxHp(job),job.hp+12*sp*dt);
+        if(Math.random()<dt*4)spark(job.x-sgn(job.x||1)*3,GY-rand(4,14));
+      }else s.work=0;return;}
+    const atLabN=G.surv.filter(q=>q!==s&&q.role==='eng'&&q.labSlot).length;
+    if(lab&&lab.built&&(s.assign==='lab'||s.labSlot||atLabN<1)){s.labSlot=true;const lx=lab.x-6+(G.surv.indexOf(s)%2)*8;
+      if(moveTo(s,lx,30,dt)){s.dir=-1;s.atLab=true;s.work=(s.work||0)+dt;s.xp+=dt*.03;lvlCheck(s);}else s.work=0;return;}
+    s.labSlot=false;s.work=0;homeWander();return;
+  }
+  if(s.role==='guard'){
+    let post;
+    if(F!=null)post=F;
+    else{const pw=s.postWall!=null?walls().find(w=>w.x===s.postWall&&w.level>0):null;
+      if(pw){const idx=G.surv.filter(q=>q.role==='guard'&&q.postWall===s.postWall).indexOf(s);s.side=sgn(pw.x);post=pw.x-s.side*26-s.side*idx*7;}
+      else if(s.postX!=null){const idx=G.surv.filter(q=>q.role==='guard'&&q.postX===s.postX).indexOf(s);post=s.postX-s.side*idx*6;}
+      else{const w=outerWall(s.side);const idx=G.surv.filter(q=>q.role==='guard'&&q.side===s.side&&q.postWall==null&&q.postX==null).indexOf(s);post=(w?w.x-s.side*26:s.side*110)-s.side*idx*7;}}
+    moveTo(s,post,F!=null?52:34,dt);
+    s.cd=(s.cd||0)-dt;s.recoil=(s.recoil||0)-dt;s.aimT=(s.aimT||0)-dt;
+    let tgt=null,bd=150;
+    for(const m of G.muts){if(m.flee)continue;const d=Math.abs(m.x-s.x);if(d<bd&&(sgn(m.x-s.x)===s.side||d<25||F!=null)){bd=d;tgt=m;}}
+    if(tgt){s.dir=sgn(tgt.x-s.x);s.aimT=.8;if(s.cd<=0){s.cd=rand(1.1,1.5)*(1-.15*(s.lvl-1))*(1-.18*pk('guard'));s.recoil=.1;G.trac.push({x1:s.x+s.dir*GUN_R[0],x2:tgt.x,y:GY-GUN_R[1],t:0,c:'#fef08a'});G.flash.push({x:s.x+s.dir*GUN_R[0],t:0,y:GY-GUN_R[1]});sfx('shot');
+      hurtMut(tgt,s.lvl>=3?2:1,s.dir,s);}}
+    return;
+  }
+  if(s.role==='scav'){
+    const dsp=1+.3*(s.lvl-1);
+    if(s.inside){s.dig+=dt*dsp;if(s.dig>=7){s.inside=false;s.dig=0;const r=G.rooms.find(q=>q.x===s.room);s.room=null;
+      if(r&&r.m>0&&(r.g<=0||Math.random()<.5)){r.m--;s.carry='m';}else if(r&&r.g>0){r.g--;s.carry='g';}else s.carry=null;}return;}
+    if(F!=null){
+      if(!s.carry){const it=G.items.find(t=>t.rest&&!t.dead&&(!t.claim||t.claim===s)&&Math.abs(t.x-s.x)<16);
+        if(it){it.claim=s;if(moveTo(s,it.x,52,dt)){s.carry=it.kind;it.dead=true;}return;}}
+      moveTo(s,F,52,dt);return;}
+    if(s.carry){if(moveTo(s,G.stash.x+(s.x<G.stash.x?-5:5),30,dt)){const P=G.player,n=(s.lvl>=3?2:1)+pk('scav');P[s.carry]=Math.min(CAP[s.carry],P[s.carry]+n);
+      G.fly.push({x0:G.stash.x,y0:GY-10,x1:G.stash.x,y1:GY-24,t:0,k:s.carry});s.carry=null;s.xp+=1;lvlCheck(s);sfx('drop');}return;}
+    if(night){s.job=null;if(s.item){s.item.claim=null;s.item=null;}homeWander();return;}
+    const lim=scavLimit();
+    if(s.item&&s.item.dead)s.item=null;
+    if(!s.item){const it=G.items.filter(t=>t.rest&&!t.claim&&Math.abs(t.x)<lim).sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x))[0];if(it){it.claim=s;s.item=it;}}
+    if(s.item){if(moveTo(s,s.item.x,32,dt)){s.carry=s.item.kind;s.item.dead=true;s.item=null;}return;}
+    if(!s.job||(s.job.rem!==undefined?s.job.rem<=0:s.job.m+s.job.g<=0))s.job=pickJob(s,lim);
+    if(s.job){
+      if(s.job.rem!==undefined){if(moveTo(s,s.job.x+(s.x<s.job.x?-6:6),28,dt)){s.dir=sgn(s.job.x-s.x);s.dig+=dt*dsp;if(Math.random()<dt*3)dust(s.job.x,GY-3);
+        if(s.dig>=4){s.dig=0;s.job.rem--;s.carry='m';s.job=null;}}}
+      else if(moveTo(s,s.job.x+s.off2,28,dt)){s.inside=true;s.dig=0;s.room=s.job.x;s.job=null;s.dir=Math.random()<.5?-1:1;sfx('door');}
+    }else homeWander();
+  }
+}
+function pickJob(s,lim){
+  const P=G.player,needM=P.m<12;
+  s.off2=rand(-14,14);
+  if(s.assign!=null){const o=G.patches.find(p=>p.x===s.assign&&p.rem>0)||G.rooms.find(r=>r.x===s.assign&&r.m+r.g>0);if(o)return o;}
+  const busy=o=>G.surv.filter(q=>q.job===o||q.room===o.x).length;
+  const ps=G.patches.filter(p=>p.rem>0&&Math.abs(p.x)<=lim),rs=G.rooms.filter(r=>r.m+r.g>0&&Math.abs(r.x)<=lim);
+  const by=a=>a.sort((x,y)=>Math.abs(x.x-s.x)+busy(x)*50-Math.abs(y.x-s.x)-busy(y)*50)[0];
+  return needM?(by(ps)||by(rs)||null):(by(rs)||by(ps)||null);
+}
+function cmd(){
+  if(!G||G.over||paused)return;const P=G.player;if(P.riding)return;
+  const fol=G.surv.filter(s=>s.follow);
+  if(fol.length){
+    const near=(a,r)=>a.filter(o=>Math.abs(o.x-P.x)<r).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];
+    const wall=near(walls(),45),res=near([...G.patches.filter(p=>p.rem>0),...G.rooms.filter(r=>r.m+r.g>0)],40),lab=G.structs.find(o=>o.type==='lab'&&o.built&&Math.abs(o.x-P.x)<30);
+    let where=T('Стояти тут','Hold here');
+    for(const s of fol){s.follow=false;
+      if(s.role==='guard'){if(wall){s.side=sgn(wall.x);s.postWall=wall.x;s.postX=null;where=T('На стіну!','To the wall!');}else{s.postWall=null;s.postX=P.x;s.side=P.dir;}}
+      else if(s.role==='eng'){s.assign=lab?'lab':wall?wall.x:null;s.labSlot=!!lab;if(lab)where=T('До лабораторії!','To the lab!');else if(wall)where=T('Лагодити цю стіну!','Repair this wall!');}
+      else if(s.role==='scav'){s.assign=res?res.x:null;s.job=null;if(res)where=T('Збирати тут!','Gather here!');}}
+    banner(where,'#93c5fd',1200);babble(where,230,6);sfx('recruit');$('bc').classList.remove('act');
+  }else{
+    const near=G.surv.filter(s=>['guard','eng','scav'].includes(s.role)&&!s.gone&&!s.inside&&Math.abs(s.x-P.x)<50);
+    for(const s of near){s.follow=true;s.job=null;s.labSlot=false;s.assign=null;s.postWall=null;s.postX=null;if(s.item){s.item.claim=null;s.item=null;}}
+    banner(near.length?T(`За мною! (${near.length})`,`Follow me! (${near.length})`):T('Поруч нікого немає','Nobody nearby'),'#93c5fd',1200);if(near.length){babble('за мною',230,5);$('bc').classList.add('act');}
+  }
+}
+function openCards(){
+  const opts=Object.keys(PERKS).filter(k=>pk(k)<PERKS[k].max).sort(()=>Math.random()-.5).slice(0,3);
+  if(!opts.length){banner(T('Усе досліджено!','Everything researched!'),'#86efac');return;}
+  paused=true;const el=$('cardList');el.innerHTML='';
+  for(const k of opts){const d=document.createElement('div');d.className='card';const p=PERKS[k];
+    d.innerHTML=`<img src="${IC[p.ic]}"><b>${p.n}</b><span>${emo(p.d)}</span>`+(PERKS[k].max>1?T(`<span style="color:#a8a29e">рів. ${pk(k)+1}/${p.max}</span>`,`<span style="color:#a8a29e">lv. ${pk(k)+1}/${p.max}</span>`):'');
+    d.onclick=()=>{G.perks[k]=pk(k)+1;
+      if(k==='wall')for(const w of walls())if(w.level>0)w.hp=Math.round(w.hp*1.35);
+      if(k==='hp')G.player.hp++;if(k==='mag'&&G.player.reload<=0)G.player.ammo=magSize();
+      $('cards').classList.remove('on');paused=false;banner(p.n,'#86efac');sfx('day');};
+    el.append(d);}
+  $('cards').classList.add('on');sfx('chest');
+}
+function hurtMut(m,dmg,dir,src){
+  if(m.dead)return;
+  if(m.boss&&m.flee&&LV().ruin&&G.day<LV().days)return;
+  m.hp-=dmg;m.hit=.09;if(m.boss&&LV().ruin&&G.day<LV().days&&!m.flee&&m.hp<=m.max*.5){m.hp=Math.ceil(m.max*.5);m.flee=true;banner(T('ГРИБНИК відступає в тунель… Воно повернеться.','THE FUNGAL ONE retreats into the tunnel… It will return.'),'#c4b5fd',3200);sfx('roar');return;}if(!m.boss){m.x+=dir*1.5;m.atk=Math.max(m.atk,.12);}blood(m.x,GY-(m.boss?16:m.big?10:7),5);
+  if(m.hp<=0){killMut(m);if(src&&src.xp!==undefined){src.xp+=m.boss?5:1;lvlCheck(src);}}
+}
+function lvlCheck(s){
+  if(s.lvl<3&&s.xp>=XP_LV[s.lvl+1]){s.lvl++;puff(s.x,GY-14,'#facc15');sfx('build');
+    banner({guard:T('Вартовий','Guard'),eng:T('Інженер','Engineer'),scav:T('Здобувач','Scavenger')}[s.role]+T(` досяг ${s.lvl} рівня ⭐`,` reached level ${s.lvl} ⭐`),'#facc15',1500);}
+}
+function updTurret(o,dt){
+  o.cd-=dt;if(o.cd>0||!opReady(o))return;
+  let tgt=null,bd=140;
+  for(const m of G.muts){if(m.flee||m.dead)continue;const d=(m.x-o.x)*o.side;if(d>-4&&d<bd){bd=d;tgt=m;}}
+  if(!tgt)return;
+  const L2=o.lv>=2;o.cd=(L2?.5:.8)*(1-.25*pk('tur'));o.aim=o.side;o.recoil=.1;
+  G.trac.push({x1:o.x+o.side*3,x2:tgt.x,y:GY-9.5,t:0,c:'#fca5a5'});if(L2)G.trac.push({x1:o.x+o.side*3,x2:tgt.x,y:GY-8.4,t:0,c:'#fdba74'});G.flash.push({x:o.x+o.side*3,t:0,y:GY-9});sfx('shot');
+  if(o.op){o.op.xp+=.02;lvlCheck(o.op);}
+  hurtMut(tgt,(L2?3:2)+(core().level>=4?1:0),o.side,o.op);
+}
+function updMut(m,dt){
+  const P=G.player;
+  m.atk-=dt;m.lunge=Math.max(0,m.lunge-dt);m.hit=(m.hit||0)-dt;
+  if(m.flee){m.x+=m.side*m.speed*1.8*dt;m.walk+=dt;m.face=m.side;if(Math.abs(m.x)>WORLD+20)m.dead=true;return;}
+  // головна ціль — генератор: потвори йдуть до нього, ламаючи все на шляху
+  const CO=core();let dir=sgn(CO.x-m.x)||-m.side;
+  m.face=dir;
+  const reach=m.boss?16:9;
+  if(Math.abs(m.x-CO.x)<(m.boss?20:12)){m.walk=0;
+    if(m.atk<=0){m.atk=m.boss?1.6:m.dog?.7:1.1;m.lunge=.15;{let d=m.boss?18:m.big?7:m.dog?2:3;if(CO.armor>0){const a=Math.min(CO.armor,d);CO.armor-=a;d-=a;if(a>0)for(let i=0;i<3;i++)G.fx.push({x:CO.x+sgn(m.x-CO.x)*9,y:GY-rand(2,8),vx:sgn(m.x-CO.x)*rand(10,40),vy:rand(-50,-20),t:0,life:.5,c:'#cbd5e1',sz:.4});}CO.hp-=d;}
+      {const hr2=m.boss?14:6;const v=G.surv.find(s=>!s.dead&&!s.gone&&!s.inside&&s.role!=='recruit'&&s.role!=='kasper'&&s.role!=='away'&&!(s.climb>0)&&Math.abs(s.x-m.x)<hr2);if(v){v.dead=true;blood(v.x,GY-8,10);}}shake=Math.max(shake,m.boss?3:1);for(let i=0;i<4;i++)spark(CO.x+sgn(m.x-CO.x)*8,GY-rand(6,20));sfx(m.boss?'thud':'hit');
+      if((G.coreWarn||0)<=0){G.coreWarn=6;banner(T('ГЕНЕРАТОР АТАКУЮТЬ!','THE GENERATOR IS UNDER ATTACK!'),'#f87171',1500);}
+      if(CO.hp<=0){CO.hp=0;lose('gen');}}
+    return;}
+  let wall=null;
+  for(const w of walls()){if(w.level<=0||w.hp<=0||sgn(w.x)!==sgn(m.x))continue;if((w.x-m.x)*dir>-2&&Math.abs(w.x)<Math.abs(m.x)+2&&(!wall||Math.abs(w.x-m.x)<Math.abs(wall.x-m.x)))wall=w;}
+  if(wall&&Math.abs(wall.x-m.x)<reach){
+    m.walk=0;if(m.atk<=0){m.atk=m.boss?1.6:m.dog?.7:1;m.lunge=.15;wall.hp-=m.boss?30:m.big?14:m.dog?3:5;if(m.boss)shake=Math.max(shake,2.5);dust(wall.x+m.side*3,GY-rand(4,14));sfx(m.boss?'thud':'hit');
+      if(wall.hp<=0){wall.hp=0;wall.level=0;wall.pending=false;for(let i=0;i<14;i++)G.fx.push({x:wall.x,y:GY-10,vx:rand(-60,60),vy:rand(-90,-20),t:0,life:1,c:'#78716c'});banner(T('Барикада впала!','Barricade fell!'),'#f87171',1400);shake=4;}}
+    return;
+  }
+  if(!m.boss&&m.atk>.6)return;
+  m.x+=dir*m.speed*dt;m.walk+=dt;
+  for(const t of G.structs)if(t.type==='trap'&&t.armed&&Math.abs(t.x-m.x)<4){t.armed=false;
+    for(const q of G.muts)if(!q.dead&&Math.abs(q.x-t.x)<16)hurtMut(q,q.boss?8:4,sgn(q.x-t.x)||1);
+    G.flash.push({x:t.x,t:0,y:GY-4,big:1});shake=Math.max(shake,4);decals.push({x:t.x,w:7,t:0,life:25,c:'#141110'});for(let i=0;i<6;i++)G.fx.push({x:t.x+rand(-4,4),y:GY-3,vx:rand(-10,10),vy:rand(-14,-4),t:0,life:1.6,c:'#57534e',sm:1,sz:2,g:-4});for(let i=0;i<20;i++)G.fx.push({x:t.x,y:GY-3,vx:rand(-70,70),vy:rand(-110,-30),t:0,life:.7,c:i%2?'#f97316':'#57534e'});sfx('thud');if(m.dead)return;}
+  m.x=Math.max(-WORLD-20,Math.min(WORLD+20,m.x));
+  if(m.atk>0)return;
+  const hr=m.boss?(LV().boss2?17:12):6;
+  for(const s of G.surv){if(s.role==='recruit'||s.role==='kasper'||s.role==='away'||s.climb>0||s.gone||s.inside||s.dead)continue;if(Math.abs(s.x-m.x)<hr){s.dead=true;if(s.item)s.item.claim=null;m.atk=1.2;m.lunge=.15;blood(s.x,GY-8,10);sfx('hit');return;}}
+  if(Math.abs(P.x-m.x)<hr+2&&P.hitCd<=0&&!P.riding&&!G.inside){
+    m.atk=1.2;m.lunge=.15;P.hitCd=1.3;sfx('hurt');blood(P.x,GY-10,5);
+    P.hp-=m.boss?2:1;P.x+=dir*12;shake=Math.max(shake,2);
+    if(P.hp<=0){P.hp=0;lose();}
+  }
+}
+function killMut(m){
+  m.dead=true;blood(m.x,GY-(m.boss?16:7),m.boss?40:14);sfx('die');
+  corpses.push({x:m.x,kind:m.boss?(LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut',dir:m.face||-m.side,t:0});decals.push({x:m.x,w:m.boss?14:m.big?9:6,t:0,life:40,c:'#3a1010'});if(m.boss)shake=5;
+  if(m.boss&&LV().ruin){G.cmdrFall={x:m.x,t:0,dir:(m.face||-m.side)>0?1:-1};for(const q of G.muts)if(!q.dead&&q!==m)q.flee=true;}
+  if(m.boss){for(let i=0;i<12;i++)dropItem('m',m.x,GY-14,rand(-60,60),rand(-120,-60));for(let i=0;i<6;i++)dropItem('g',m.x,GY-14,rand(-60,60),rand(-120,-60));banner(bossName()+T(' ЗНИЩЕНО!',' IS DESTROYED!'),'#86efac',3000);sfx('day');}
+  else if(Math.random()<.3)dropItem(Math.random()<.5?'g':'m',m.x,GY-8,rand(-20,20),-70);
+}
+function dropItem(kind,x,y,vx,vy){G.items.push({kind,x,y,vx,vy,rest:false,age:0,claim:null});}
+function puff(x,y,c){for(let i=0;i<8;i++)G.fx.push({x,y,vx:rand(-30,30),vy:rand(-50,-10),t:0,life:.6,c});}
+function blood(x,y,n){for(let i=0;i<n;i++)G.fx.push({x,y,vx:rand(-45,45),vy:rand(-80,-10),t:0,life:1,c:Math.random()<.5?'#7f1d1d':'#5a7a1a',sz:rand(.4,.9),bl:1});}
+function dust(x,y){G.fx.push({x,y,vx:rand(-20,20),vy:rand(-40,-10),t:0,life:.5,c:'#a8a29e'});if(Math.random()<.4)G.fx.push({x,y,vx:rand(-6,6),vy:rand(-8,-2),t:0,life:1,c:'#78716c',sm:1,sz:1.2,g:-2});}
+function spark(x,y){G.fx.push({x,y,vx:rand(-30,30),vy:rand(-60,-20),t:0,life:.35,c:'#fde047',sz:.35});}
+
+/* ================= render ================= */
+const sx=x=>Math.round((x-camX)*SC)/SC;
+const sn=v=>Math.round(v*SC)/SC;
+function R(x,y,w,h,c){if(c)ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function ds(s,X,flip,yo,img){const w=s.w/U,h=s.h/U,y=sn(GY-s.ay/U-(yo||0)),im=img||s.r;
+  if(!flip){ctx.drawImage(im,sn(X-s.ax/U),y,w,h);return;}
+  const x=sn(X-(s.w-s.ax)/U);ctx.save();ctx.translate(x+w,0);ctx.scale(-1,1);ctx.drawImage(im,0,y,w,h);ctx.restore();}
+function buildWallTile(){}
+function panelV(i){if(i>=-1&&i<=1)return i===0?1:0;const h=hash(i*1.37);return h<.4?1:h<.7?0:2;}
+let signC=null,signK='';function signImg(){if(signK!==LV().sign){signK=LV().sign;signC=S.sign(signK);signC.r=tintImg(signC.r,BGM,'rgba(8,12,24,.22)');}return signC;}
+// затемнення фону запікається в спрайти один раз (раніше — два повноекранні multiply-проходи щокадру)
+const BGM=[140,147,168],FLM=[111,122,146];
+function tintImg(im,m,ov){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+  x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${m})`;x.fillRect(0,0,c.width,c.height);
+  if(ov){x.globalCompositeOperation='source-over';x.fillStyle=ov;x.fillRect(0,0,c.width,c.height);}
+  x.globalCompositeOperation='destination-in';x.drawImage(im,0,0);return c;}
+const tcC={};function tc(h){if(tcC[h])return tcC[h];const n=parseInt(h.slice(1),16),r=[n>>16,(n>>8)&255,n&255].map((v,i)=>Math.round(v*BGM[i]/255*.78+[8,12,24][i]*.22));return tcC[h]='#'+r.map(v=>v.toString(16).padStart(2,'0')).join('');}
+for(const sp of[S.ceil,...S.panel,...S.pillar,...S.vine])sp.r=tintImg(sp.r,BGM,'rgba(8,12,24,.22)');
+S.floor.r=tintImg(S.floor.r,FLM);
+for(const sp of[...S.skel,...S.corpse,...S.cmdr])sp.r=tintImg(sp.r,FLM);for(const sp of S.web)sp.r=tintImg(sp.r,BGM);
+function leakX(i){const l=S.panel[panelV(i)].leak;return l==null?null:i*72-36+l;}
+const legIdx=(w,r)=>w>0?1+Math.floor(w*r)%8:0;
+function survSpr(s){
+  const role=s.role==='away'?'guard':s.role,set=S[role];let up,li=legIdx(s.walk,10);
+  if(role==='guard')up=s.recoil>0?'rrec':s.aimT>0?'raim':'hold';
+  else if(role==='eng'){if(s.work>0&&s.walk<=0){up=Math.floor(s.work*6)%2?'hsw2':'hsw1';li=0;}else up='hhold';}
+  else if(role==='scav'){if(s.carry)up='carry';else if(s.dig>0&&s.walk<=0){up=Math.floor(s.dig*4)%2?'psw2':'psw1';li=0;}else up='pshl';}
+  else up='hang';
+  const a=set[up];return a[li]||a[0];
+}
+function mutSet(m){return S[m.boss?(LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut'];}
+function mutSpr(m){const set=mutSet(m);if(m.lunge>0||(m.atk>(m.boss?1.25:.75)&&m.walk<=0))return set.atk;return m.walk>0?set.walk[Math.floor(m.walk*(m.boss?6:m.dog?14:9))%6]:set.stand;}
+function render(){
+  if(G.inside){drawInside();return;}
+  const c=ctx,T=VY0,now=performance.now();
+  const shx=shake>0?(Math.random()-.5)*shake:0,shy=shake>0?(Math.random()-.5)*shake:0;
+  c.setTransform(SC,0,0,SC,shx*SC,(-VY0+shy)*SC);
+  c.fillStyle=tc('#07060a');c.fillRect(-4,T-4,W+8,VH+8);
+  // свод
+  for(let x=-((camX%80)+80)%80-80;x<W+80;x+=80)c.drawImage(S.ceil.r,sn(x),T,80,9);
+  // задняя стена: сегменты с арками
+  const P0=Math.floor((camX-40)/72),P1=Math.ceil((camX+W+40)/72);
+  for(let i=P0;i<=P1;i++){const X=sx(i*72-36);c.drawImage(S.panel[panelV(i)].r,X,74,72,76);}
+  if(LV().tint){c.fillStyle=LV().tint;c.fillRect(0,74,W,76);}
+  if(LV().ruin)ruinBg(c,P0,P1,now);
+  if(LV().ab)for(let i=P0;i<=P1;i++){const X=sx(i*72-36);if(hash(i*5.3)<.75)ds(S.web[i&1],X+.5,false,GY-74.5);if(hash(i*6.7)<.6)ds(S.web[(i+1)&1],X+71.5,true,GY-74.5);}
+  // табличка станции
+  {const X=sx(0);if(X>-60&&X<W+60){const sg=signImg();c.drawImage(sg.r,X-28,101,56,10.5);}}
+  // трубы
+  for(const[py,col,hl,dk]of[[78.5,'#3a3f46','#7c838d','#1c1f23'],[83,'#4a3a2a','#8a6a4a','#22180f']]){
+    R(0,py,W,2.5,tc(col));R(0,py+.25,W,.5,tc(hl));R(0,py+2,W,.5,tc(dk));
+    for(let x=-((camX%36)+36)%36;x<W;x+=36){R(sn(x),py-.5,1.5,3.5,tc('#25282d'));R(sn(x),py-.5,1.5,.5,tc('#4a4f57'));}}
+  // колонны и лампы
+  for(let i=P0;i<=P1;i++){const x=i*72+36,X=sx(x);
+    c.drawImage(S.pillar[hash(i*3.1)<.25?1:0].r,X-8,GY-85,16,85);
+    if(hash(x*.37)<.6){const on=lampOn(x);R(X-.25,86,.5,3,tc('#111111'));R(X-3,89,6,2.5,tc('#2a2a2a'));R(X-3,89,6,.5,tc('#666666'));R(X-2.25,91.5,4.5,1.25,on?'#fff3c4':tc('#3a3a3a'));}}
+  // лианы
+  for(let i=P0;i<=P1;i++){if(hash(i*7.7)<.45)continue;const x=i*72+hash(i)*60-30;ds(S.vine[i&1?1:(hash(i)<.5?0:2)],sx(x),hash(i*2)<.5,0);}
+  // синій туман і силуети коріння в глибині
+  {c.globalAlpha=.5;for(let i=P0;i<=P1;i++){if(hash(i*4.9)<.35)continue;const sp=S.fogRoot[i&1],X=sx(i*72+hash(i*1.7)*40-20),w=sp.w/U*.8,h=sp.h/U*.8;c.drawImage(hash(i*2.3)<.5?sp.r:sp.l,X-w/2,74,w,h);}c.globalAlpha=1;
+   const fg2=c.createLinearGradient(0,96,0,GY);fg2.addColorStop(0,'rgba(40,70,100,0)');fg2.addColorStop(1,'rgba(40,70,100,.16)');c.fillStyle=fg2;c.fillRect(0,96,W,GY-96);}
+  for(const r of G.rooms)drawRoom(r);
+  if(G.notes)for(const n of G.notes){const X=sx(n.x);if(X<-10||X>W+10)continue;R(X-2,113,4,5,tc('#cfc4a2'));R(X-2,113,4,.5,tc('#efe6c8'));for(let k=0;k<3;k++)R(X-1.4,114.4+k*1.1,2.6,.3,tc('#5a4a34'));R(X-.3,112.6,.6,.6,'#9b2c2c');if(!n.read&&Math.floor(now/450)%2)R(X-.5,108,1,2.4,'#facc15'),R(X-.5,110.9,1,.8,'#facc15');}
+  {const X=sx(RIFT_X);if(X>-40&&X<W+40){const F=G.rift,st=F&&!F.closing?F.st:0;ds(S.rift[st],X,false);if(st>0){c.globalAlpha=.25+.15*Math.sin(now/200);c.fillStyle='#ff3b2a';c.beginPath();c.ellipse(X,GY-2,10,2,0,0,7);c.fill();c.globalAlpha=1;}}}
+  for(let i=P0;i<=P1;i++){if(hash(i*4.3)>.45)continue;const x=i*72+hash(i*2.9)*30-15;if(G.rooms.some(r=>Math.abs(r.x-x)<40)||Math.abs(x)<60)continue;ds(S.rubble[(hash(i*6.1)*3)|0],sx(x),hash(i*8.3)<.5,0);}
+  // провод
+  c.strokeStyle='#0b0b0d';c.lineWidth=.6;c.beginPath();
+  for(let x=-8;x<W+8;x+=1){const wx=x+camX,y=74+Math.abs(Math.sin(wx/80*Math.PI))*5;x===-8?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+  // платформа и пути внизу
+  const ft=32;for(let x=-((camX%ft)+ft)%ft-ft;x<W+ft;x+=ft)c.drawImage(S.floor.r,sn(x),GY,ft,24);
+  for(let i=P0;i<=P1;i++){const lx=leakX(i);if(lx==null)continue;const X=sx(lx),k=Math.sin(now/300+i)*.5;c.fillStyle='rgba(70,110,150,.45)';c.beginPath();c.ellipse(X,GY+.6,7+k,.9,0,0,7);c.fill();R(X-4+k*2,GY+.3,2,.25,'rgba(200,230,255,.6)');}
+  for(let x=Math.floor((camX-20)/23)*23;x<camX+W+20;x+=23){const h=hash(x*.71);if(h<.55)continue;ds(S.weed[(h*30|0)%3],sx(x),h>.8,h>.7?-17:0);}
+  if(LV().ruin)ruinFloor(c,now);
+  for(const d of decals){const X=sx(d.x);if(X<-20||X>W+20)continue;c.globalAlpha=Math.min(1,d.life/6)*.85;c.fillStyle=d.c;c.beginPath();c.ellipse(X,GY+.6,d.w*Math.min(1,d.t*3),d.w*.22,0,0,7);c.fill();c.globalAlpha=1;}
+  for(const e of[-WORLD,WORLD]){const X=sx(e);if(X>-100&&X<W+100){
+    const g=c.createLinearGradient(X,0,X+sgn(e)*70,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(e<0?X-70:X,T,70,VH);
+    c.fillStyle='#000';if(e<0)c.fillRect(-10,T,X-70+10,VH);else c.fillRect(X+70,T,W,VH);}}
+  for(const p of G.patches)drawPatch(p);
+  if(G.decor)for(const d of G.decor){const X=sx(d.x);if(X<-20||X>W+20)continue;ds(S[d.k][d.v],X,d.f,0);}
+  for(const ch of G.chests){const X=sx(ch.x);if(X<-20||X>W+20)continue;shadow(X,1.3);ds(S.chest[ch.open?1:0],X,false);
+    if(!ch.open&&Math.floor(now/400)%3===0)R(X-.5,GY-6.5,.5,.5,'#fff');}
+  for(const o of G.structs){if(o.recoil>0)o.recoil-=1/60;drawStruct(o);}
+  drawCart();
+  for(const t of G.items)item(t.kind,sx(t.x),t.y);
+  for(const k of corpses){const X=sx(k.x);if(X<-60||X>W+60)continue;const set=S[k.kind],sp=set.stand,a=Math.min(1,k.t/.35)*1.45*(k.dir>0?-1:1);
+    {const fa=k.kind==='boss3'?.8:2.4;c.globalAlpha=k.t>fa?Math.max(0,1-(k.t-fa)/1.2):1;if(k.kind==='boss3'&&k.t>.8&&Math.random()<.5)G.fx.push({x:k.x+rand(-20,20),y:GY-rand(4,40),vx:rand(-6,6),vy:rand(-12,-4),t:0,life:2,c:'#7a45c8',sm:1,sz:1.6,g:-2});}c.save();c.translate(X,GY+Math.min(1,k.t/.35)*.5-Math.abs(Math.sin(a))*sp.w/U*.32);c.rotate(a);
+    const ax=(k.dir<0?sp.w-sp.ax:sp.ax)/U;if(k.dir<0){c.translate(-ax+sp.w/U,0);c.scale(-1,1);c.drawImage(sp.r,0,-sp.ay/U,sp.w/U,sp.h/U);}else c.drawImage(sp.r,-ax,-sp.ay/U,sp.w/U,sp.h/U);c.restore();c.globalAlpha=1;}
+  if(G.cmdrFall)drawCmdrFall();
+  for(const s of G.surv){if(s.gone)continue;const X=sx(s.x);if(X<-20||X>W+20)continue;
+    if(s.climb>0){const k=s.climb,f=S.guard.climb[Math.floor(k*24)%4];c.globalAlpha=k>.82?Math.max(0,(1-k)*5.5):1;ds(f,sx(ladderX()),false,k*48);c.globalAlpha=1;continue;}
+    const sp=survSpr(s);const riding=s.role==='recruit'&&G.cart.state!=='waiting';
+    const yo=riding?-6:(s.walk>0?0:(Math.sin(now/600+s.ph)>.5?.25:0));
+    if(!riding)shadow(X,.75);ds(sp,X,s.dir<0,yo);
+    if(s.carry)item(s.carry,X+s.dir*.75,GY-sp.carryY-yo);
+    if(s.follow&&Math.floor(now/300)%2)R(X-.5,GY-sp.topY-1.5-yo,1,1,'#93c5fd');
+    if(s.lvl>1)for(let i=0;i<s.lvl-1;i++){const x2=X-1.25+i*2.5-(s.lvl-2)*1.25,y2=GY-sp.topY-2.5-yo;star(x2,y2);}}
+  const P=G.player,X=sx(P.x);
+  if(!(G.ending&&G.ending.ph==='go')&&!(P.hitCd>0&&Math.floor(P.hitCd*12)%2)){const up=P.recoil>0?'recoil':P.aimT>0?'aim':'low',sp=S.leader[up][legIdx(P.walk,13)];
+    const pyo=P.riding?-6:(P.walk>0?0:(Math.sin(now/650)>.5?.25:0));if(!P.riding)shadow(X,.75);ds(sp,X,P.dir<0,pyo);}
+  for(const m of G.muts){const MX=sx(m.x);if(MX<-60||MX>W+60)continue;const sp=mutSpr(m),dir=m.face||-m.side,k=m.boss?2.2:m.big?1.4:.9;
+    shadow(MX,k*1.4);const lu=m.lunge>0?dir*2*k*(m.lunge/.15):0;
+    ds(sp,MX+lu,dir<0,0,m.hit>0?sp.wr:null);}
+  if(G.spore){const Sp=G.spore,X=sx(Sp.x),a=Math.min(1,Sp.t/3)*Math.min(1,(30-Sp.t)/3);if(X>-40&&X<W+40){for(let i=0;i<9;i++){const ox=Math.sin(now/900+i*1.7)*14,oy=Math.cos(now/1100+i*2.3)*5;c.globalAlpha=.2*a;c.fillStyle=i%2?'#a46be8':'#7a45c8';c.beginPath();c.arc(X+ox,GY-12+oy,10+i%3*4,0,7);c.fill();}c.globalAlpha=1;
+      if(Math.random()<.4)G.fx.push({x:Sp.x+rand(-18,18),y:GY-rand(2,24),vx:rand(-3,3),vy:rand(-4,2),t:0,life:1.4,c:'#c4b5fd',g:0,sz:.3});}}
+  for(const s of G.surv){if(s.gone)continue;const X=sx(s.x);if(X<-20||X>W+20)continue;
+    if(s.daze>0){for(let i=0;i<3;i++){const a=now/250+i*2.1;R(X+Math.cos(a)*2.4-.25,GY-15+Math.sin(a)*.8,.5,.5,'#c4b5fd');}}
+    if(s.role==='kasper'&&(kStoryReady()||G.kasp&&G.kasp.afterPetro===1)&&Math.floor(now/450)%2){R(X-.5,GY-19,1,2.4,'#c4b5fd');R(X-.5,GY-15.9,1,.8,'#c4b5fd');}}
+  // мох і трава на краю платформи (перед ногами)
+  {const mw=32;for(let x=Math.floor((camX-mw)/mw)*mw;x<camX+W+mw;x+=mw){const v=(hash(x*.13)*3)|0;c.drawImage(hash(x*.29)<.5?S.moss[v].r:S.moss[v].l,sn(x-camX),GY-4.4,mw,22/U);}}
+  // у фіналі поїзд — на передньому плані, поверх трави
+  if(G.ending){G._fg=1;drawCart();G._fg=0;}
+  for(const t of G.trac){const a=1-t.t/.1;c.strokeStyle=t.c;c.globalAlpha=a*.35;c.lineWidth=1.2;c.beginPath();c.moveTo(sx(t.x1),t.y);c.lineTo(sx(t.x2),t.y-.5);c.stroke();
+    c.globalAlpha=a;c.lineWidth=.35;c.stroke();c.globalAlpha=1;}
+  for(const p of G.fx){const X=sx(p.x),Y=sn(p.y),k=p.t/p.life;
+    if(p.sm){c.globalAlpha=(1-k)*.35;c.fillStyle=p.c;c.beginPath();c.arc(X,Y,p.sz*(1+k*2),0,7);c.fill();c.globalAlpha=1;}
+    else{const z=p.sz||.5;R(X-z/2,Y-z/2,z,z,p.c);}}
+  for(const d of drips){R(sx(d.x),d.y,.25,1.25,'#7dd3fc');}
+  for(const m of motes){const mx=((m.x*W*1.5-camX*m.z*.2)%W+W)%W;R(sn(mx),sn(m.y),.25+.25*(m.z>1),.25+.25*(m.z>1),LV().ruin?'rgba(196,181,253,.55)':'rgba(255,240,200,.45)');}
+  // коріння на передньому плані
+  {const q=camX*1.18;for(let i=Math.floor((q-60)/120);i<(q+W+60)/120;i++){if(hash(i*3.3)<.45)continue;const sp=S.root[(hash(i*9.1)*4)|0],k=.5+hash(i*5.5)*.25,w=sp.w/U*k,h=sp.h/U*k,FX=sn(i*120+hash(i*1.1)*50-q);
+    c.drawImage(hash(i*7.7)<.5?sp.r:sp.l,FX-w/2,T-2,w,h);}}
+  lighting(shx,shy);
+  // светящиеся глаза
+  for(const m of G.muts){const MX=sx(m.x),sp=mutSpr(m),dir=m.face||-m.side,k=m.boss?2.2:m.big?1.4:.9,lu=m.lunge>0?dir*2*k*(m.lunge/.15):0;
+    const col=m.boss?'255,214,90':'255,70,60';
+    for(const[ex,ey]of sp.eyes){const x=MX+lu+(dir>0?ex:-ex),y=GY-ey,r=sp.eyeR;
+      const g=c.createRadialGradient(x,y,0,x,y,r*5);g.addColorStop(0,`rgba(${col},.5)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r*5,y-r*5,r*10,r*10);
+      R(sn(x-r*.6),sn(y-r*.5),Math.max(.5,r*1.2),Math.max(.5,r),m.boss?'#fff2a8':'#ff8a80');}}
+  for(const p of G.patches){if(p.rem<=0)continue;const X=sx(p.x);for(let i=0;i<p.rem;i++){const mx=X-7+i*3+hash(i+p.x)*1.5;if(Math.sin(now/400+i*2)>.4)R(sn(mx),GY-3.5-hash(i*3+p.x)*4,.25,.25,'#c9fff6');}}
+  for(const t of G.items){if(Math.floor((now/200+t.x))%5===0)R(sx(t.x)-.75,t.y-1.75,.5,.5,'#fff');}
+  for(const f of G.fly){if(f.t<0)continue;const k=f.t;const x=f.x0+(f.x1-f.x0)*k,y=f.y0+(f.y1-f.y0)*k-Math.sin(k*Math.PI)*12;item(f.k||'m',sx(x),y);}
+  c.globalCompositeOperation='lighter';
+  for(const f of G.flash){const F=sx(f.x),fy=f.y||GY-12,s=f.big?3:1;c.fillStyle='#fff7c2';c.beginPath();
+    for(let i=0;i<8;i++){const a=i/8*6.283+f.x,r=(i%2?1:3)*s;c.lineTo(F+Math.cos(a)*r,fy+Math.sin(a)*r);}c.fill();R(F-.5*s,fy-.5*s,s,s,'#fff');}
+  c.globalCompositeOperation='source-over';
+  const tg=G.ending||G.cine?null:getTarget();
+  if(tg&&tg.cost){const slots=[];for(const r of RES)for(let i=0;i<(tg.cost[r]||0);i++)slots.push([r,i<(tg.o.paid[r]||0)]);
+    const n=slots.length,w=Math.min(n,8),TX=sx(tg.o.x),top=GY-Math.max(42,tg.o.type==='wall'?WALL_H[Math.min(3,tg.o.level+1)]+14:0);
+    slots.forEach(([r,paid],i)=>{const row=Math.floor(i/8),col=i%8;const xx=TX-(w*4.5)/2+col*4.5+2.25,yy=top-row*4.5;
+      if(paid)item(r,xx,yy);else{c.globalAlpha=.35;item(r,xx,yy);c.globalAlpha=1;}});}
+  // туман у пола
+  const fg=c.createLinearGradient(0,GY-16,0,GY+6);fg.addColorStop(0,'rgba(90,100,120,0)');fg.addColorStop(.7,'rgba(90,100,120,.07)');fg.addColorStop(1,'rgba(90,100,120,0)');c.fillStyle=fg;c.fillRect(0,GY-16,W,22);
+  if(G.wave&&G.phase==='night'){c.fillStyle='rgba(127,29,29,.14)';c.fillRect(0,T,W,VH);}
+  if(G.trans>0){c.fillStyle=`rgba(0,0,0,${G.trans})`;c.fillRect(0,T,W,VH);}
+  const vg=c.createRadialGradient(W/2,T+VH/2,VH*.4,W/2,T+VH/2,W*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=vg;c.fillRect(0,T,W,VH);
+}
+function star(x,y){x=sn(x);y=sn(y);R(x-.25,y-1,.5,2,'#facc15');R(x-1,y-.25,2,.5,'#facc15');R(x-.25,y-.25,.5,.5,'#fff7c2');}
+function lampOn(x){if(G&&LV().ab){if(core().dead||hash(x*.53)<.55)return false;}const v=hash(x*.91);if(v<.3)return Math.random()>.06&&Math.sin(performance.now()/90+x)>-.6;return true;}
+function shadow(X,k){k=k||1;ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(X,GY+.4,5*k,1.1,0,0,7);ctx.fill();}
+function item(k,x,y){const s=S.ico[k]||S.ico.m;ctx.drawImage(s.r,sn(x-2),sn(y-2),4,4);}
+function fire(X,Y,s){const t=performance.now()/1000,n=13,cw=s*2/n;
+  for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,base=1-u*u,h=s*2.6*base*(.72+.22*Math.sin(t*9+i*1.7)+.12*Math.sin(t*23+i*3.1));
+    const x=sn(X+u*s-cw/2);R(x,Y-h,cw,h,'#b4300c');R(x,Y-h*.78,cw,h*.78,'#f26a12');R(x,Y-h*.5,cw,h*.5,'#fbbf24');if(Math.abs(u)<.45)R(x,Y-h*.25,cw,h*.25,'#fff4d0');}}
+function drawRoom(r){const X=sx(r.x);if(X<-50||X>W+50)return;const tot=r.m+r.g,f=tot/(r.mm+r.mg);ds(S.cache[tot<=0?0:f>.5?2:1],X,r.x<0);
+  if(tot>0){const t=performance.now()/500+r.x;if(Math.sin(t)>.2)R(X-6+Math.sin(r.x)*4,GY-9.5,.5,.5,'#a7f3d0');if(Math.sin(t*1.3+2)>.5)R(X+5,GY-6.5,.5,.5,'#fde68a');}}
+function drawPatch(p){const X=sx(p.x);if(X<-20||X>W+20)return;
+  ctx.fillStyle='#1f3324';ctx.beginPath();ctx.ellipse(X,GY,11,1.6,0,0,7);ctx.fill();R(X-9,GY-.75,18,.5,'#35523a');
+  for(let i=0;i<p.rem;i++){const mx=X-7.5+i*3+hash(i+p.x)*1.5;ds(S.mush[(i+Math.abs(p.x|0))%6],mx,i%2===1);}}
+function drawStash(){const St=G.stash,X=sx(St.x);if(X<-20||X>W+20)return;shadow(X,1.3);ds(S.stash,X,false);
+  const tot=St.m+St.g;if(tot>0){item(St.m?'m':'g',X-1.5,GY-12);if(tot>1)item(St.g?'g':'m',X+2,GY-11.5);if(tot>2)item('m',X+.5,GY-14.5);}}
+function drawCart(){
+  const C=G.cart;if(C.state==='away')return;if(G.ending&&!G._fg)return;const X=sx(C.x);if(X<-80||X>W+80)return;
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(X,GY+16.2,22,1.2,0,0,7);ctx.fill();
+  for(const wx of[-13,13]){const cx=X+wx,cy=GY+12.6;ctx.save();ctx.translate(cx,cy);ctx.rotate(-C.wheel/3.75);ctx.drawImage(S.wheel.r,-3.75,-3.75,7.5,7.5);ctx.restore();}
+  R(X-13,GY+12.3,26,.6,'#3a3d42');
+  if(G.ending&&G.ending.stage>0){ds(S.cart,X,true,-9);drawTrain(X);return;}
+  if(C.train){ds(S.cart,X,true,-9);drawTrain(X,5);if(C.pending)bar(X,GY-30,C.prog);if(C.state==='broken'||C.state==='waiting')ds(S.driver.pump[0],X+30,true,0);return;}
+  ds(S.cart,X,false,-9);
+  const piv=GY+9-S.cart.piv,th=Math.sin(C.wheel/6)*.3;
+  ctx.save();ctx.translate(X,piv);ctx.rotate(th);R(-7,-.45,14,.9,'#4b5056');R(-7,-.45,14,.3,'#9ca3af');R(-7.4,-1.6,.8,3.2,'#3a3d42');R(6.6,-1.6,.8,3.2,'#3a3d42');R(-7.6,-1.8,1.2,.6,'#7a4a24');R(6.4,-1.8,1.2,.6,'#7a4a24');ctx.restore();
+  ctx.fillStyle='#8d939c';ctx.beginPath();ctx.arc(X,piv,.8,0,7);ctx.fill();
+  const hy=piv+7*Math.sin(th),ex=(hy-(GY+.5))*4,fi=Math.max(0,Math.min(6,Math.round((ex+8)/16*6)));
+  if(C.armed){R(X-15,GY-1.6,22,2.4,'#7d7158');R(X-15,GY-1.6,22,.6,'#9a8d6e');for(const[dx,i]of[[-11,0],[-4,1]]){const sp=S.guard[C.shot===i&&G.flash.length?'rrec':'raim'][0];ds(sp,X+dx,(C.aim||1)<0,-6);}}
+  if(C.state==='waiting'||(C.state==='parked'&&!C.mv)){const now=performance.now(),f=Math.floor(now/260)%2;ds(S.driver.guitar[f],X+8.3,true,-6);
+    for(let i=0;i<2;i++){const k=((now/1800)+i*.5)%1;ctx.globalAlpha=Math.sin(k*Math.PI)*.85;const nx=X+5-k*4+Math.sin(k*9+i)*1.5,ny=GY-15-k*9;
+      ctx.fillStyle=i?'#fde68a':'#fef3c7';ctx.fillRect(nx,ny,.7,.6);ctx.fillRect(nx+.55,ny-2.2,.25,2.4);ctx.fillRect(nx+.55,ny-2.2,1,.3);ctx.globalAlpha=1;}}
+  else ds(S.driver.pump[fi],X+8.3,true,-6);
+}
+function drawStruct(o){
+  const c=ctx,X=sx(o.x);if(X<-70||X>W+70)return;
+  if(o.type==='core'){
+    const cs=S.core[o.level];shadow(X-10,3.4);
+    if(o.dead){ds(cs,X,false,0,(LV().ruin?cs.ch||(cs.ch=tintImg(cs.r,[70,62,58],'rgba(14,8,6,.35)')):cs.dk||(cs.dk=tintImg(cs.r,[96,104,110],'rgba(10,14,12,.25)'))));ds(S.web[0],X-26,false,cs.h/U-3);ds(S.web[1],X+10,true,cs.h/U*.7);
+      {const fx=X+cs.fly[0],fy=GY-cs.fly[1],r=cs.fly[2];ctx.save();ctx.translate(fx,fy);for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);R(-.3,0,.6,r,'#3d4249');}ctx.restore();}
+      if(o.pending&&Math.random()<.3)spark(X+rand(-12,12),GY-rand(4,24));if(o.pending)bar(X-10,GY-34,o.prog);return;}
+    ds(cs,X,false);fire(X,GY-7.75,3.6);
+    {const fx=X+cs.fly[0],fy=GY-cs.fly[1],r=cs.fly[2],a=performance.now()/1000*(3+o.level*2);ctx.save();ctx.translate(fx,fy);ctx.rotate(a);
+      for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);R(-.3,0,.6,r,'#6b7280');}ctx.restore();ctx.fillStyle='#8d939c';ctx.beginPath();ctx.arc(fx,fy,.9,0,7);ctx.fill();R(fx-.3,fy-.3,.6,.6,'#2a2a2e');}
+    if(o.level>=4&&Math.random()<.7){ctx.strokeStyle=Math.random()<.5?'#a5f3fc':'#e0fbff';ctx.lineWidth=.35;ctx.beginPath();let ax=X-21.25,ay=GY-35.5;ctx.moveTo(ax,ay);for(let i=1;i<=6;i++){ax=X-21.25+i*10/6;ay=GY-35.5+(i<6?(Math.random()-.5)*2.4:0);ctx.lineTo(ax,ay);}ctx.stroke();}
+    if(cs.ant&&Math.sin(performance.now()/350)>0)R(X+cs.ant[0]-.5,GY-cs.ant[1]-.5,1,1,'#ff4a3a');
+    if(o.level>=2&&Math.sin(performance.now()/200)>-.2)R(X-25.5+0,GY-30.5,.6,.6,'#22c55e');
+    if(o.level>=2)for(const lx of[-120,120]){const L=sx(lx);ds(S.lamp,L,false);}
+    if(o.pending)bar(X-10,GY-34,o.prog);
+    {const r=o.hp/coreMax(o.level),now=performance.now();
+      if(r<.6){c.globalAlpha=Math.min(.55,(.6-r)*1.4);for(const[dx,dy,w,h]of[[-18,-14,5,3],[-6,-22,4,4],[6,-12,6,3],[-14,-6,3,2],[12,-24,3,5]]){c.fillStyle='#120d0a';c.beginPath();c.ellipse(X+dx,GY+dy,w*.6,h*.6,0,0,7);c.fill();}c.globalAlpha=1;}
+      if(r<.5&&Math.sin(now/(r<.25?90:220))>0){R(X+9,GY-29,1.2,1.2,'#ff2a1a');c.globalAlpha=.25;c.fillStyle='#ff3b2a';c.beginPath();c.arc(X+9.6,GY-28.4,4,0,7);c.fill();c.globalAlpha=1;}
+      if(r<.25){fire(X-8,GY-26,2.2);fire(X+4,GY-24,1.6);}}
+    if(o.armor>0){const n=Math.ceil(o.armor/30);for(let i=0;i<n;i++){const px=X-26.4+i*3.9,py=GY-3.4;R(px,py,3.7,3.2,'#4b535e');R(px,py,3.7,.45,'#9aa3af');R(px,py+2.8,3.7,.4,'#22272e');R(px+.5,py+.9,.4,.4,'#c9d1db');R(px+2.8,py+.9,.4,.4,'#c9d1db');R(px+.5,py+2.1,.4,.4,'#c9d1db');R(px+2.8,py+2.1,.4,.4,'#c9d1db');}}
+  }else if(o.tool){
+    const sp=S[o.type];shadow(X,1.6);ds(sp,X,false);
+    const ty=GY-sp.h/U-4;
+    for(let i=0;i<o.rack;i++){const t=S.tool[o.tool];ds(t,X-6+i*5,false,sp.h/U+.5);}
+  }else if(o.type==='barracks'||o.type==='farm'){
+    if(o.level>0){shadow(X,2);ds(S[o.type][o.level-1],X,false);if(o.pending)bar(X,GY-30,o.prog);
+      if(o.type==='barracks'&&o.level>=2){const t=performance.now()/600;for(let i=0;i<3;i++){const k=(t+i/3)%1;c.globalAlpha=(1-k)*.35;c.fillStyle='#d6d3d1';c.beginPath();c.arc(X+9+Math.sin(k*6+i)*1.2,GY-14-k*10,.8+k*1.6,0,7);c.fill();}c.globalAlpha=1;}}
+    else{ds(S.spot,X,false);if(o.pending)bar(X,GY-16,o.prog);
+      else if(Math.abs(G.player.x-o.x)<30){c.strokeStyle='rgba(250,204,21,.45)';c.lineWidth=.35;c.setLineDash([1,1]);c.strokeRect(X-14,GY-26,28,26);c.setLineDash([]);}}
+  }else if(o.type==='lab'){
+    if(o.built){shadow(X,2);ds(S[o.type],X,false);
+      if(o.type==='lab'&&G.surv.some(q=>q.atLab)&&Math.sin(performance.now()/180)>0)R(X-7.75,GY-19,.5,.5,'#e6fff0');}
+    else{ds(S.spot,X,false);if(o.pending){bar(X,GY-16,o.prog);}
+      else if(Math.abs(G.player.x-o.x)<30){c.strokeStyle='rgba(250,204,21,.45)';c.lineWidth=.35;c.setLineDash([1,1]);const w=o.type==='lab'?26:28,h=o.type==='lab'?23:26;c.strokeRect(X-w/2,GY-h,w,h);c.setLineDash([]);}}
+  }else if(o.type==='door'){ds(S.door,X,false);if(Math.abs(G.player.x-o.x)<30&&!G.inner.surv.every(q=>q.joined)&&Math.floor(performance.now()/450)%2){R(X-.6,GY-47,1.2,3,'#facc15');R(X-.6,GY-43,1.2,1.2,'#facc15');}
+  }else if(o.type==='plate'){ds(S.plateRack[Math.max(0,3-(core().armorLv||0))],X,false);if(o.pending)bar(X,GY-16,o.prog);
+  }else if(o.type==='post'){const on=core().level>=3;
+    if(on){const lx=X+9;R(lx-3,VY0+8,6,3,'#1b1d21');R(lx-2.4,VY0+8.6,4.8,1.8,G.phase==='day'?'#c9b98a':'#0a0b10');R(lx-3,GY-62,1,62,'#55504a');R(lx+2,GY-62,1,62,'#55504a');for(let y=GY-60;y<GY;y+=3.2)R(lx-2.2,y,4.4,.7,'#6b645a');}
+    ds(S.post[on?1:0],X,false);
+    if(on&&Math.sin(performance.now()/200)>0)R(X+3.5,GY-12.5,.75,.75,'#22c55e');
+  }else if(o.type==='turret'){
+    const s=o.side,near=Math.abs(G.player.x-o.x)<30,TX=X-s*4;
+    if(!o.built){if(near&&core().level>=2&&G.day>=TURRET_DAY){c.strokeStyle='rgba(250,204,21,.45)';c.lineWidth=.35;c.setLineDash([1,1]);c.strokeRect(TX-4,GY-18,8,18);c.setLineDash([]);}
+      if(o.pending)bar(TX,GY-22,o.prog);return;}
+    shadow(TX,1);ds((o.lv>=2?S.turret2:S.turret)[o.recoil>0?1:0],TX,s<0);if(o.pending)bar(TX,GY-22,o.prog);
+    if(o.built&&danger()&&!opReady(o)&&Math.floor(performance.now()/400)%2){R(TX-.6,GY-24,1.2,3,'#facc15');R(TX-.6,GY-20,1.2,1.2,'#facc15');}
+    if(Math.sin(performance.now()/300+o.x)>.3)R(TX+(s>0?-1.5:1),GY-8.5,.5,.5,'#ff5555');
+  }else if(o.type==='trap'){
+    ds(S.trap[o.armed?1:0],X,false);
+    if(o.armed){if(Math.sin(performance.now()/150)>0)R(X-.5,GY-2.25,1,.5,'#ef4444');}
+    else if(Math.abs(G.player.x-o.x)<30){c.strokeStyle='rgba(250,204,21,.4)';c.lineWidth=.35;c.setLineDash([1,1]);c.strokeRect(X-5,GY-3.5,10,3.5);c.setLineDash([]);}
+  }else if(o.type==='wall'){
+    const s=sgn(o.x);
+    if(o.level===0){ds(S.wall[0],X,s<0);
+      if(Math.abs(G.player.x-o.x)<30&&wallMax(o)>0){c.strokeStyle='rgba(250,204,21,.45)';c.lineWidth=.35;c.setLineDash([1,1]);c.strokeRect(X-7,GY-WALL_H[1],14,WALL_H[1]);c.setLineDash([]);}}
+    else{shadow(X,1.8);ds(S.wall[o.level],X,s<0);
+      if(o.level===3&&Math.sin(performance.now()/400+o.x)>-.3)R(X-1.25+(s<0?.5:0),GY-35.5,2,.75,'#fff3c4');}
+    if(o.level>0&&o.hp<wallHp(o.level))bar(X,GY-WALL_H[o.level]-5,o.hp/wallHp(o.level),'#ef4444');
+    if(o.pending)bar(X,GY-WALL_H[Math.max(1,o.level)]-9,o.prog);
+  }
+}
+function bar(X,Y,v,col){R(X-9,Y,18,2.5,'#000');R(X-8.5,Y+.5,17*Math.max(0,Math.min(1,v)),1.5,col||'#facc15');R(X-8.5,Y+.5,17*Math.max(0,Math.min(1,v)),.4,'rgba(255,255,255,.35)');}
+function lighting(shx,shy){
+  const len=G.phase==='day'?DAY_LEN:NIGHT_LEN,tr=6;
+  let a;
+  if(G.phase==='day')a=G.t>len-tr?.34+(G.t-(len-tr))/tr*.46:G.t<tr&&G.day>1?.8-G.t/tr*.46:.34;
+  else a=.8;
+  if(core().dead)a=Math.max(a,.6);
+  lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,lc.width,lc.height);
+  lx.setTransform(LS,0,0,LS,0,-VY0*LS);
+  lx.fillStyle=`rgba(4,8,22,${a})`;lx.fillRect(0,VY0,W,VH);
+  lx.globalCompositeOperation='destination-out';
+  const L=core().level,P=G.player,hr=core().hp/coreMax(L),fk=hr<.5?(Math.random()<(hr<.25?.14:.06)?.45:1)*(.7+.6*hr):1,lights=[[0,GY-10,core().dead?14:(62+L*16+Math.sin(performance.now()/90)*2)*fk],[P.x+P.dir*16,GY-13,44]];
+  if(L>=2&&!core().dead)lights.push([-120,GY-40,46],[120,GY-40,46]);
+  for(const w of walls())if(w.level===3)lights.push([w.x,GY-34,30]);
+  for(let x=Math.floor((camX-40)/80)*80;x<camX+W+40;x+=80)if(Math.abs(x)>=150&&hash(x*.37)<.45&&lampOn(x))lights.push([x,86,26]);
+  for(const p of G.patches)if(p.rem>0)lights.push([p.x,GY-4,10+p.rem*3]);
+  if(LV().ruin)for(const x of BREATH)lights.push([x,GY+1,12]);
+  for(const r of G.rooms)if(r.m+r.g>0)lights.push([r.x,GY-8,14]);
+  for(const o of G.structs)if((o.type==='lab'&&o.built)||((o.type==='barracks'||o.type==='farm')&&o.level>0))lights.push([o.x,GY-14,o.type==='farm'?20:16]);
+  if(core().level>=4)lights.push([-30,GY-24,30],[-16,GY-35,26]);
+  if(G.cart.state!=='away')lights.push([G.cart.x+10,GY-17,36]);
+  if(G.rift&&!G.rift.closing&&G.rift.st>0)lights.push([RIFT_X,GY-12,30]);
+  if(G.ending&&G.ending.stage>=1)lights.push([G.cart.x-30,GY-4,G.ending.stage>=5?60:30],[G.cart.x+12,GY-16,22]);
+  for(const f of G.flash)lights.push([f.x,f.y||GY-12,f.big?70:38]);
+  for(const o of G.structs)if(o.type==='trap'&&o.armed)lights.push([o.x,GY-2,7]);
+  for(const o of G.structs)if(o.type==='turret'&&o.built&&opReady(o))lights.push([o.x,GY-12,16]);
+  for(const[x,y,r0]of lights){const r=r0*1.25,X=sx(x);if(!isFinite(X)||!isFinite(y)||!isFinite(r)||X<-r||X>W+r)continue;const g=lx.createRadialGradient(X,y,0,X,y,r);
+    g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.78)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(X-r,y-r,r*2,r*2);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(lc,shx*SC,shy*SC,W*SC,VH*SC);ctx.imageSmoothingEnabled=false;
+  ctx.setTransform(SC,0,0,SC,shx*SC,(-VY0+shy)*SC);
+  ctx.globalCompositeOperation='lighter';
+  const now=performance.now();
+  const glows=core().dead?[]:[[0,GY-9,38+Math.sin(now/120)*3,'255,150,40',.26],[0,GY-14,64,'255,190,90',.06]];glows.push([G.player.x+G.player.dir*6,GY-12,26,'255,214,130',.12]);
+  if(core().level>=4)glows.push([-30,GY-24,14,'126,232,250',.18]);
+  for(let i=Math.floor((camX-40)/72);i<=Math.ceil((camX+W+40)/72);i++){const x=i*72+36;if(hash(x*.37)<.6&&lampOn(x)){glows.push([x,92,22,'255,206,110',.3]);glows.push([x,GY-6,30,'255,190,90',.1]);}}
+  {const lab=G.structs.find(o=>o.type==='lab');if(lab&&lab.built)glows.push([lab.x,GY-20,12,'110,240,176',.16]);}
+  if(L>=2)glows.push([-120,GY-39,20,'255,243,196',.12],[120,GY-39,20,'255,243,196',.12]);
+  for(const p of G.patches)if(p.rem>0)glows.push([p.x,GY-4,8+p.rem*2,'45,212,191',.2]);
+  if(LV().ruin)for(const x of BREATH)glows.push([x,GY+1,10,'150,90,240',.16+.1*Math.sin(now/900+x)]);
+  if(G.cart.state!=='away')glows.push([G.cart.x+10,GY-17,14,'255,243,196',.2]);
+  for(const f of G.flash)glows.push([f.x,f.y||GY-12,f.big?30:14,'253,224,71',.4]);
+  for(const o of G.structs)if(o.type==='wall'&&o.level===3)glows.push([o.x,GY-35,10,'255,243,196',.15]);
+  for(const[x,y,r,col,al]of glows){const X=sx(x);if(!isFinite(X)||!isFinite(y)||!isFinite(r)||X<-r||X>W+r)continue;const g=ctx.createRadialGradient(X,y,0,X,y,r);
+    g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.fillRect(X-r,y-r,r*2,r*2);}
+  // лучи света от ламп
+  const rays=[];
+  for(let x=Math.floor((camX-40)/80)*80;x<camX+W+40;x+=80)if(Math.abs(x)>=150&&hash(x*.37)<.45&&lampOn(x))rays.push([x,81.5,.11]);
+  if(L>=2)rays.push([-120,GY-38,.05],[120,GY-38,.05]);
+  for(const[x,y,al]of rays){const X=sx(x);if(X<-30||X>W+30)continue;const g=ctx.createLinearGradient(0,y,0,GY);g.addColorStop(0,`rgba(255,236,190,${al})`);g.addColorStop(1,'rgba(255,236,190,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(X-2,y);ctx.lineTo(X+2,y);ctx.lineTo(X+16,GY);ctx.lineTo(X-16,GY);ctx.fill();}
+  ctx.globalCompositeOperation='source-over';
+}
+
+/* ================= HUD / audio ================= */
+let lastPrompt='';
+function showPrompt(tg){
+  const el=$('prompt');let txt='';
+  if(tg){txt=tg.label;if(tg.cost)txt+=' — '+RES.filter(r=>tg.cost[r]).map(r=>tg.cost[r]+RICON[r]).join(' ');}
+  if(G.tut)txt='';if(txt!==lastPrompt){lastPrompt=txt;el.innerHTML=emo(txt);el.style.display=txt?'block':'none';}
+}
+function updHud(){
+  const P=G.player;
+  $('hM').textContent=P.m;$('hG').textContent=P.g;$('hJ').textContent=P.j||0;
+  {const t='❤'.repeat(Math.max(0,P.hp))+'♡'.repeat(Math.max(0,hpMax()-P.hp));if($('hHp').dataset.t!==t){$('hHp').dataset.t=t;$('hHp').innerHTML=emo(t);}}
+  {const wd=Math.ceil(G.day/WAVE_EVERY)*WAVE_EVERY,n=wd-G.day;const t=G.wave&&G.phase==='night'?T('🌊 ХВИЛЯ!','🌊 WAVE!'):n===0?T('🌊 хвиля цієї ночі','🌊 wave tonight'):T(`🌊 за ${n} дн.`,`🌊 in ${n} d.`);if($('hWave').dataset.t!==t){$('hWave').dataset.t=t;$('hWave').innerHTML=emo(t);}}
+  {const t=(G.phase==='day'?T('☀ День ','☀ Day '):T('☾ Ніч ','☾ Night '))+G.day;if($('hDay').dataset.t!==t){$('hDay').dataset.t=t;$('hDay').innerHTML=emo(t);}}
+  {const t=`🎯 ${Math.min(G.day,LV().days)}/${LV().days}`;if($('goal').dataset.t!==t){$('goal').dataset.t=t;$('goal').innerHTML=emo(t);}}
+  const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
+  const bar=$('phase').firstChild;bar.style.width=(G.tut&&G.tut.step<2?100:100-G.t/len*100)+'%';bar.style.background=G.phase==='day'?'#facc15':(G.wave?'#dc2626':'#60a5fa');
+  {const t=`👥${popNow()}/${popCap()} 🔨${cnt('eng')} 🔫${cnt('guard')+cnt('away')+cnt('crew')} ⛏${cnt('scav')} 🧍${cnt('idle')}`;if($('hRoles').dataset.t!==t){$('hRoles').dataset.t=t;$('hRoles').innerHTML=emo(t);}}
+  $('hAmmo').textContent=P.reload>0?'↻':`${P.ammo}/${magSize()}`;
+  const b=G.muts.find(m=>m.boss);const be=$('boss');
+  if(b){if(be.firstChild.nodeValue!==bossName())be.firstChild.nodeValue=bossName();be.style.display='block';be.querySelector('i').style.width=Math.max(0,b.hp/b.max*100)+'%';}else be.style.display='none';
+}
+let btT=null;
+function banner(t,col,ms){if(G&&G.cine)return;const b=$('banner');b.innerHTML=emo(t);b.style.color=col||'#fff';b.style.opacity=1;clearTimeout(btT);btT=setTimeout(()=>b.style.opacity=0,ms||2200);}
+let AC=null;
+function noise(len,freq,vol){const buf=AC.createBuffer(1,Math.floor(AC.sampleRate*len),AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const src=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
+  src.buffer=buf;src.connect(f);f.connect(g);g.connect(AC.destination);g.gain.value=vol;src.start();}
+function sfx(k){
+  try{
+    if(!AC)audioInit();
+    if(k==='pshot')return noise(.12,2200,.25);if(k==='shot')return noise(.09,1400,.12);if(k==='thud')return noise(.3,300,.5);if(k==='door')return noise(.15,600,.08);
+    const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+    const S={coin:['square',880,1320,.06,.05],pick:['square',1200,1600,.05,.04],buy:['square',520,780,.15,.06],recruit:['triangle',440,660,.2,.08],
+      hit:['square',90,50,.1,.06],hurt:['sawtooth',300,80,.25,.08],build:['triangle',330,660,.25,.08],die:['sawtooth',160,40,.25,.06],refund:['square',1320,660,.12,.05],
+      chest:['triangle',660,990,.3,.08],night:['sawtooth',110,55,1,.06],day:['triangle',392,784,.6,.06],reload:['square',300,900,.08,.05],deny:['square',160,120,.15,.06],
+      drop:['triangle',700,500,.08,.04],cart:['triangle',220,330,.5,.06],roar:['sawtooth',80,35,1.4,.15],horn:['sawtooth',196,185,1.6,.07]}[k];
+    if(k==='horn')setTimeout(()=>{try{const t2=AC.currentTime,o2=AC.createOscillator(),g2=AC.createGain();o2.type='sawtooth';o2.frequency.value=247;o2.connect(g2);g2.connect(AC.destination);g2.gain.setValueAtTime(.06,t2);g2.gain.exponentialRampToValueAtTime(.001,t2+1.4);o2.start(t2);o2.stop(t2+1.45);}catch(e){}},120);
+    if(!S)return;o.type=S[0];o.frequency.setValueAtTime(S[1],t);o.frequency.exponentialRampToValueAtTime(S[2],t+S[3]);
+    g.gain.setValueAtTime(S[4],t);g.gain.exponentialRampToValueAtTime(.001,t+S[3]);o.start(t);o.stop(t+S[3]+.02);
+  }catch(e){}
+}
+
+/* ================= music & voice ================= */
+let musBus=null,musRev=null,musT=0,musStep=0,musTimer=null;
+const NOTE=n=>220*Math.pow(2,(n-57)/12);
+const PROG_DAY=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],PROG_NIGHT=[[57,60,64],[52,55,59],[53,57,60],[50,53,57]];
+function audioInit(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(!musBus){musBus=AC.createGain();musBus.gain.value=MUS?.5:0;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;musBus.connect(lp);lp.connect(AC.destination);
+    musRev=AC.createConvolver();const len=AC.sampleRate*2.6,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4);}
+    musRev.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;musRev.connect(rg);rg.connect(musBus);
+    musT=AC.currentTime+.3;musTimer=setInterval(musTick,250);}}catch(e){}}
+function tone2(t,f,d,v,type,dest,att){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(att||.01));g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dest||musBus);g.connect(musRev);o.start(t);o.stop(t+d+.05);return o;}
+function musTick(){if(!AC||!musBus||!MUS||document.hidden)return;
+  const night=G&&G.phase==='night',beat=night?.95:.8;
+  while(musT<AC.currentTime+1.2){const prog=night?PROG_NIGHT:PROG_DAY,bar=Math.floor(musStep/8)%4,ch=prog[bar],k=musStep%8;
+    if(k===0){for(const n of ch){const o=tone2(musT,NOTE(n-12),beat*8.4,.018,'triangle',null,1.6);o.detune.value=(Math.random()-.5)*8;}tone2(musT,NOTE(ch[0]-24),beat*8.4,.03,'sine',null,1.2);}
+    const pat=night?[0,null,2,null,1,null,null,2]:[0,1,2,1,null,2,1,null];const pi=pat[k];
+    if(pi!=null&&Math.random()<(night?.7:.85)){const n=ch[pi]+(Math.random()<.18?12:0);const o=tone2(musT,NOTE(n),night?1.6:1.2,.03,'triangle',null,.005);
+      const o2=tone2(musT,NOTE(n)*2.003,.5,.008,'sine',null,.005);}
+    if(night&&k===4&&Math.random()<.5)tone2(musT,NOTE(ch[0]-24)*.5,1.8,.04,'sine',null,.05);
+    musT+=beat;musStep++;}}
+function setMusic(on){MUS=on;try{localStorage.setItem('ls_music',on?'1':'0');}catch(e){}if(musBus)musBus.gain.setTargetAtTime(on?.5:0,AC.currentTime,.3);}
+function babble(text,base,n){try{if(!AC)return;const t0=AC.currentTime+.02,ch=Array.from(String(text).replace(/<[^>]+>/g,'')).filter(c=>/[A-Za-zА-яІіЇїЄєҐґ]/.test(c));
+  const cnt=Math.min(n||ch.length,ch.length,60);
+  for(let i=0;i<cnt;i++){const c=ch[i].toLowerCase(),v='аеиіїоуюяєaeiouy'.includes(c);if(!v&&Math.random()<.35)continue;
+    const t=t0+i*.055,f=base*(v?1.25:1)*(1+((c.charCodeAt(0)*7)%10-5)*.025),o=AC.createOscillator(),g=AC.createGain(),bp=AC.createBiquadFilter();
+    o.type='square';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.92,t+.05);bp.type='bandpass';bp.frequency.value=v?900:1400;bp.Q.value=1.3;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(bp);bp.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.06);}}catch(e){}}
+
+/* ================= end states ================= */
+function lose(why){if(G.over)return;G.over=true;clearSave();setTimeout(()=>{$('endT').textContent=why==='gen'?T('ГЕНЕРАТОР ЗГАС','THE GENERATOR WENT OUT'):T('ТЕМРЯВА ПОГЛИНУЛА ТЕБЕ','THE DARKNESS TOOK YOU');$('endS').textContent=T(`${LV().name}: протримався ${G.day} з ${LV().days} днів.`,`${LV().name}: survived ${G.day} of ${LV().days} days.`);$('bNext').style.display='none';$('end').classList.add('on');paused=true;},900);}
+/* ================= фінал: станцію захищено, дрезина стає бронепоїздом ================= */
+const END_LINES=[
+ T('Світанок, командире! Ми вистояли. Генератор гуде, люди живі — станцію захищено.','Dawn, commander! We held out. The generator hums, people are alive — the station is safe.'),
+ T('Але рація мовчить уже двадцять днів. Невідомо, чи вцілів хтось іще на лінії.','But the radio has been silent for twenty days. Nobody knows if anyone else on the line survived.'),
+ T('Треба їхати й перевірити. Тут лишимо залогу, а самі вирушимо далі тунелем.','We have to go and see. We leave a garrison here and head on down the tunnel.'),
+ T('Тільки дрезина далеко не довезе. Хлопці, тягніть залізо: будуємо поїзд!','But the handcar won’t get us far. Lads, haul the steel: we are building a train!')],
+ END_LAST=T('Ось він, наш бронепоїзд! Рушаймо — може, десь іще горить світло.','There she is, our armored train! Let’s roll — maybe a light still burns somewhere.');
+const END2=[
+ T('Світанок! П’ятнадцять днів — і Безіменна знову світиться. Ми зробили те, що не вдалося Остапу та його людям.','Dawn! Fifteen days — and the Nameless station shines again. We did what Ostap and his people could not.'),
+ T('Їхні записки я заберу з собою. Люди мають знати, хто тут стояв до кінця.','I will take their notes with me. People must know who stood here to the end.'),
+ T('Тепер ця гілка наша: «Остання» і Безіменна з’єднані. Поїзд ходитиме, люди житимуть.','This branch is ours now: the Last Station and the Nameless are linked. The train will run, people will live.'),
+ T('А далі по тунелю — ще станції. Рація ловить уривки… хтось кличе на допомогу. Рушаймо.','And further down the tunnel there are more stations. The radio catches fragments… someone is calling for help. Let’s go.')];
+const END3=[
+ T('Світанок. Зарічна знову дихає — генератором, а не грибами.','Dawn. Zarichna breathes again — with a generator, not with mushrooms.'),
+ T('Каспер учора вперше назвав мене на ім’я. Може, він ще повернеться до нас — по-справжньому.','Yesterday Kasper called me by my name for the first time. Maybe he will come back to us — for real.'),
+ T('А «Бастіон» десь на півночі, за затопленим перегоном. Якщо військові живі — нам треба до них.','And the Bastion is somewhere north, past the flooded stretch. If the soldiers are alive, we must reach them.'),
+ T('Двічі, потім раз. Я запам’ятав, Каспере. Поїзд іде на північ.','Twice, then once. I remembered, Kasper. The train heads north.')];
+function win(){if(G.over||G.ending)return;if(LV().ab){startEnding();G.ending.lines=LV().ruin?(G.cmdrDown?[END3[0],T('Петра поховали як людину, у його кашкеті. Каспер просидів біля могили всю ніч і рахував від нуля.','We buried Petro as a man, in his cap. Kasper sat by the grave all night, counting from zero.'),...END3.slice(1)]:END3):END2;G.ending.simple=true;return;}startEnding();}
+function startEnding(){
+  document.body.classList.add('cine');
+  const E=G.ending={t:0,ph:'talk',line:-1,lt:0,stage:0,st:0,tx:STOP,v:0,fade:0};
+  for(const m of G.muts)m.flee=true;G.phase='day';G.t=12;
+  const C=G.cart;C.state='waiting';C.x=STOP;C.t=0;
+  for(const s of G.surv){if(s.role==='recruit')s.dead=true;s.follow=false;}
+  const P=G.player;P.riding=false;P.x=STOP+20;P.dir=-1;keys.l=keys.r=keys.a=keys.f=false;
+  $('prompt').style.display='none';lastPrompt='';$('bc').classList.remove('act');
+  banner(T(`Світанок ${LV().days+1}-го дня!`,`Dawn of day ${LV().days+1}!`),'#86efac',2600);sfx('day');
+  const pr=prog();pr.unlocked=Math.max(pr.unlocked,G.lvl+1);try{localStorage.setItem(PROG_KEY,JSON.stringify(pr));}catch(e){}
+  clearSave();
+}
+function endSay(t){const d=$('dlg');typeText($('dlgT'),t);babble(t,150,46);$('dlgS').style.display='none';$('dlgN').style.display='';$('dlgN').textContent=T('Далі','Next');d.classList.add('on');G.ending.lt=0;}
+function endNext(){const E=G.ending;if(!E)return;
+  const EL=E.lines||END_LINES;if(E.ph==='talk'){E.line++;if(E.line<EL.length)endSay(EL[E.line]);else{$('dlg').classList.remove('on');E.ph=E.simple?'go':'build';E.st=0;E.lt=0;if(E.simple)sfx('horn');}}
+  else if(E.ph==='talk2'){$('dlg').classList.remove('on');E.ph='go';E.lt=0;sfx('horn');}}
+function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=keys.f=false;
+  const EL=E.lines||END_LINES;if(E.ph==='talk'){if(E.line<0?E.t>2.4:E.lt>Math.max(4.5,EL[E.line].length*.05+1.8))endNext();}
+  else if(E.ph==='build'){E.st+=dt;if(E.st>1.7){E.st=0;E.stage++;const X=E.tx,pos=[X,X,X+50,X-1,X+50,X-26][E.stage]||X;
+      for(let i=0;i<14;i++)spark(pos+rand(-10,10),GY-rand(0,16));puff(pos,GY-6,'#9ca3af');shake=Math.max(shake,2.2);sfx('build');G.flash.push({x:pos,t:0,y:GY-8});
+      if(E.stage>=5){E.ph='talk2';endSay(END_LAST);}}}
+  else if(E.ph==='talk2'){if(E.lt>5.5)endNext();}
+  else if(E.ph==='go'){E.v=Math.min(75,E.v+dt*(E.lt<1.2?4:16));E.tx-=E.v*dt;const C=G.cart;C.x=E.tx;C.wheel-=E.v*dt;
+    if(Math.random()<dt*8)G.fx.push({x:E.tx-10.5,y:GY-18,vx:rand(2,8)+E.v*.3,vy:rand(-14,-8),t:0,life:2.2,c:'#4a4a4a',sm:1,sz:1.6,g:-3});
+    if(E.lt>5)E.fade=Math.min(1,E.fade+dt*.55);
+    if(E.fade>=1&&!E.done){E.done=1;G.over=true;
+      if(E.simple&&LV().ruin){$('endT').textContent=T('ЗАРІЧНУ ВІДРОДЖЕНО','ZARICHNA REBORN');
+        $('endS').innerHTML=T(`Генератор знову гуде над руїнами, а Каспер вперше за довгий час спить спокійно.<br>Тепер ми знаємо, куди пішли інші: на «Бастіон», до військових. Двічі, потім раз.<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
+          `The generator hums over the ruins again, and Kasper sleeps peacefully for the first time in ages.<br>Now we know where the others went: to the Bastion, to the soldiers. Twice, then once.<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
+        const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 4: «Бастіон» — скоро','Level 4: Bastion — coming soon');bn.disabled=true;bn.style.opacity=.55;$('end').classList.add('on');paused=true;return;}
+      if(E.simple){$('endT').textContent=T('ГІЛКУ ВІДНОВЛЕНО','THE BRANCH IS RESTORED');
+        $('endS').innerHTML=T(`Безіменна знову світиться. Записки Остапа їдуть із Кузьмою, а між станціями знову ходить поїзд.<br>Далі по тунелю хтось кличе на допомогу…<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
+          `The Nameless station shines again. Ostap’s notes ride with Kuzma, and a train runs between the stations again.<br>Further down the tunnel someone is calling for help…<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
+        const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 3: Зарічна ➜','Level 3: Zarichna ➜');bn.disabled=false;bn.style.opacity=1;$('end').classList.add('on');paused=true;return;}
+      $('endT').textContent=T('СТАНЦІЮ ЗАХИЩЕНО','THE STATION IS SAFE');
+      $('endS').innerHTML=T(`Генератор гуде, на станції лишається залога, і світло в тунелях не згасне.<br>Але рація мовчить. Бронепоїзд Кузьми вирушає далі — перевірити, чи вціліли інші станції на лінії.<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
+        `The generator hums, a garrison stays behind, and the light in the tunnels will not go out.<br>But the radio is silent. Kuzma’s armored train heads on — to see whether other stations on the line survived.<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
+      const bn=$('bNext');bn.style.display='';bn.textContent=T('Рівень 2: Безіменна ➜','Level 2: Nameless ➜');bn.disabled=false;bn.style.opacity=1;
+      $('end').classList.add('on');paused=true;}}}
+function drawTrain(X,st0){const st=st0!=null?st0:G.ending.stage;
+  if(st>=2){const WX=X+50;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(WX,GY+16.2,22,1.2,0,0,7);ctx.fill();
+    for(const wx of[-15,15]){ctx.save();ctx.translate(WX+wx,GY+12.6);ctx.rotate(-G.cart.wheel/3.75);ctx.drawImage(S.wheel.r,-3.75,-3.75,7.5,7.5);ctx.restore();}
+    ds(S.wagon,WX,true,-9.6);R(WX-28,GY+7,4,1,'#2a2d31');
+    if(st>=4)ds(S.turret2[0],WX-1,true,3.4);}
+  if(st>=1){ds(S.loco,X,true,-7);if(st>=3)ds(S.turret2[0],X-1,true,11.2);
+    if(st>=5&&Math.sin(performance.now()/300)>0)R(X+13,GY-17,1,1,'#ff4a3a');}}
+/* ================= службова кімната та записки ================= */
+const NOTES2=[
+ T('«День 1. Нас дванадцятеро. Генератор гуде, стіни тримають. Командир Остап каже: до весни дотягнемо. Назвали станцію Безіменною — на картах її однаково немає.»','“Day 1. There are twelve of us. The generator hums, the walls hold. Commander Ostap says we will make it to spring. We called the station Nameless — it is not on any map anyway.”'),
+ T('«День 9. Щось шкребеться над стелею. Не потвори — щось більше. Вночі зникли двоє вартових. Лишилися тільки гвинтівки і слиз на рейках.»','“Day 9. Something scrapes above the ceiling. Not the creatures — something bigger. Two guards vanished in the night. Only their rifles were left, and slime on the rails.”'),
+ T('«День 14. Воно вилізло. Купа м’яса з руками — п’ять рук, і всі тягнуться. Рот зверху, як колодязь. Кулі в ньому просто тонуть. Остап пішов на нього з гранатами. Не повернувся.»','“Day 14. It came out. A heap of flesh with arms — five arms, all reaching. A mouth on top like a well. Bullets just sink into it. Ostap went at it with grenades. He did not come back.”'),
+ T('«День 17. Генератор розбитий. Без світла вони лізуть звідусіль. Ми замкнулися в службовій кімнаті. Якщо хтось це читає: тримай генератор живим, що б не сталося.»','“Day 17. The generator is smashed. Without light they come from everywhere. We locked ourselves in the service room. If anyone reads this: keep the generator alive, whatever happens.”'),
+ T('«День ?. Нас четверо. Їжі на тиждень. Іноді ми чуємо в тунелі поїзд, якого немає на жодній карті. Якщо це ти — стукай тричі. Ми відчинимо.»','“Day ?. There are four of us. Food for a week. Sometimes we hear a train in the tunnel that is on no map. If that is you — knock three times. We will open.”')];
+const NOTE_REPLY2=[
+ T('Дванадцятеро і генератор… Нас на «Останній» починалося менше. Весни вони так і не побачили.','Twelve of them and a generator… We started with fewer at the Last Station. They never saw spring.'),
+ T('Слиз на рейках. Я його теж бачив, коли ми заїжджали. Значить, воно досі десь тут.','Slime on the rails. I saw it too when we pulled in. So it is still somewhere around here.'),
+ T('П’ять рук і рот як колодязь… Ми думали, що найгірше — радіація. А вона просто виростила те, що сильніше за нас.','Five arms and a mouth like a well… We thought radiation was the worst of it. It just grew something stronger than us.'),
+ T('Тримай генератор живим. Остапе, я почув. Цього разу світло не згасне.','Keep the generator alive. I hear you, Ostap. This time the light will not go out.'),
+ T('Ми не постукали, ми просто зайшли. Але встигли. Хоч цих чотирьох — встигли.','We did not knock, we just walked in. But we made it in time. For these four at least.')];
+const NOTES3=[
+ T('«Зарічна, день 30. Сорок дві душі. Командир Петро рахує дні з нуля — каже, так чесніше. Генератор старий, механік Іван каже — протягне. Грибниці родять, діти сміються. Живемо.»','“Zarichna, day 30. Forty-two souls. Commander Petro counts days from zero — says it is more honest. The generator is old, Ivan the mechanic says it will hold. The patches yield, the children laugh. We live.”'),
+ T('«День 41. По рейках прийшла розвідниця з «Бастіону» — червоний берет, автомат. Каже: у військових бетонні стіни і світло на всю станцію. Кличе всіх до себе.»','“Day 41. A scout from the Bastion came along the rails — red beret, assault rifle. She says the military have concrete walls and light across the whole station. She calls everyone to come.”'),
+ T('«День 42. Посварилися. Половина пішла з нею на «Бастіон», на північ, за затоплений перегін. Ми лишилися: тут наш дім. Не знаю, хто правий.»','“Day 42. We argued. Half went with her to the Bastion, north, past the flooded stretch. We stayed: this is our home. I do not know who was right.”'),
+ T('«День 50. Вони вилізли з-під плит. Генератор вибухнув, Іван згорів разом із ним. Нас шестеро. Каспер не їсть пайок — їсть ті фіолетові гриби з кутка й сміється.»','“Day 50. They came up from under the tiles. The generator exploded, Ivan burned with it. Six of us left. Kasper won’t eat rations — he eats the purple mushrooms from the corner and laughs.”'),
+ T('«Мене звати Каспер. Я пишу, щоб не забути, як мене звати. Каспер. Каспер. Бастіон на півночі, за водою. Гриби кажуть, що туди не можна. Гриби брешуть?»','“My name is Kasper. I write so I don’t forget my name. Kasper. Kasper. The Bastion is north, past the water. The mushrooms say you must not go there. Do the mushrooms lie?”')];
+const NOTE_REPLY3=[
+ T('Сорок дві душі… А тепер тут тільки павутиння й тиша.','Forty-two souls… And now only cobwebs and silence.'),
+ T('Військові з бетонними стінами. Якщо «Бастіон» ще стоїть — там сила, якої нам бракує.','Soldiers behind concrete. If the Bastion still stands, there is strength there we lack.'),
+ T('Ті, хто пішов, можливо, живі. Ті, хто лишився, — ні. Жорстока арифметика.','Those who left may be alive. Those who stayed are not. Cruel arithmetic.'),
+ T('Фіолетові гриби… Ось чому Каспер такий. Треба, щоб наші їх не чіпали.','Purple mushrooms… So that is what happened to Kasper. Our people must not touch them.'),
+ T('Гриби брешуть, Каспере. Ми знайдемо твій «Бастіон».','The mushrooms lie, Kasper. We will find your Bastion.')];
+const GRAF=[T('ВОНИ ПІД ПЛИТАМИ','THEY ARE UNDER THE TILES'),T('НЕ СПИ','DON’T SLEEP'),T('МАРТА: 3 СТУКИ','MARTA: 3 KNOCKS'),T('БАСТІОН ↑','BASTION ↑'),T('ПРОБАЧТЕ','FORGIVE US'),T('42 → 6','42 → 6')];
+const BREATH=[-330,-160,95,215,395,-560,650,-800,820];
+function ruinBg(c,P0,P1,now){for(let i=P0;i<=P1;i++){const X=sx(i*72-36),h1=hash(i*9.1),h2=hash(i*4.4),h3=hash(i*2.2);
+    if(h1<.65){const cx2=X+16+h2*40,g=c.createRadialGradient(cx2,118,2,cx2,118,32);g.addColorStop(0,'rgba(10,7,6,.8)');g.addColorStop(1,'rgba(10,7,6,0)');c.fillStyle=g;c.fillRect(cx2-32,86,64,64);}
+    if(h1>.5){c.strokeStyle='rgba(0,0,0,.65)';c.lineWidth=.45;c.beginPath();let x=X+h2*60,y=75;c.moveTo(x,y);for(let k=0;k<7;k++){x+=(hash(i*7+k)-.5)*9;y+=6.5;c.lineTo(x,y);}c.stroke();}
+    if(h2<.6){const bx=X+8+h3*46;R(bx-1,125,10,2.6,'rgba(105,12,14,.75)');for(let k=0;k<6;k++)R(bx+k*1.5,126+hash(i+k)*3,1,5+hash(i*3+k)*13,'rgba(90,8,10,.7)');
+      if(h3<.5){R(bx+12,118,2.4,3,'rgba(110,14,16,.7)');for(let k=0;k<4;k++)R(bx+11.6+k*.8,116+((k%2)?-.6:0),.5,2.2,'rgba(110,14,16,.7)');}}
+    if(h3<.4){c.fillStyle='rgba(150,28,28,.62)';c.font='bold 4px Courier New';c.fillText(GRAF[((i%GRAF.length)+GRAF.length)%GRAF.length],X+6,98+h1*16);}
+    if(h3>.62){const cx3=X+26+h1*20,sag=Math.sin(now/1300+i)*.8;c.strokeStyle='#0b0b0d';c.lineWidth=.55;c.beginPath();c.moveTo(cx3,75);c.quadraticCurveTo(cx3+4+sag,92,cx3+2+sag,104);c.stroke();
+      if(Math.random()<.025){for(let k=0;k<4;k++)G.fx.push({x:cx3+2+camX,y:104,vx:rand(-20,20),vy:rand(-30,0),t:0,life:.4,c:'#fde047',sz:.35});G.flash.push({x:cx3+2+camX,t:0,y:104});}}}
+  // фіолетові грибниці під стінами
+  for(let i=P0;i<=P1;i++){if(hash(i*3.9)<.4)continue;const x0=sx(i*72+hash(i*8.8)*50-25);for(let k=0;k<5;k++){const x=x0+k*2.2-4,r=.7+hash(i*11+k)*1.3,y=GY-.4-hash(i*13+k)*1.5;R(x-.15,y-r,.3,r+.4,'#d8d0bc');R(x-r,y-r-.6,r*2,r*.7,k%2?'#9b5de5':'#7c4dd6');}}}
+function ruinFloor(c,now){for(const x of BREATH){const X=sx(x);if(X<-20||X>W+20)continue;const b=.5+.5*Math.sin(now/900+x);
+  R(X-7,GY+1,14,2.2,'#0e0a12');for(let k=0;k<3;k++)R(X-6+k*4.5,GY+1.2,.4,1.8,'#2a2030');c.globalAlpha=.25+.35*b;c.fillStyle='#8b5cf6';c.beginPath();c.ellipse(X,GY+2,6*(.8+.3*b),.9,0,0,7);c.fill();c.globalAlpha=1;
+  if(Math.random()<.03*b)G.fx.push({x:x+rand(-5,5),y:GY+1,vx:rand(-2,2),vy:rand(-8,-4),t:0,life:1.6,c:'#c4b5fd',g:-1,sz:.3});}}
+const notesL=()=>G.lvl===2?NOTES3:NOTES2,repliesL=()=>G.lvl===2?NOTE_REPLY3:NOTE_REPLY2;
+// Каспер: щодня згадує ще один шматок історії станції, між ними — марення
+const KSTORY=[
+ T('День перший… ні, нульовий. Ми рахували з нуля, бо Петро казав — так правильніше. Петро потім теж став нулем. Хі-хі.','Day one… no, zero. We counted from zero, Petro said it was more correct. Then Petro became a zero too. Hee-hee.'),
+ T('Сорок ложок. Я рахував ложки щовечора. Сорок… тридцять… дванадцять… Тепер одна. Моя. Хочеш покажу?','Forty spoons. I counted spoons every evening. Forty… thirty… twelve… Now one. Mine. Want to see?'),
+ T('Червоний берет прийшла по рейках. Сказала: «Бастіон тримається, ходіть з нами». Половина пішла. Я ні. Гриби не відпускали.','Red beret came along the rails. She said: “The Bastion holds, come with us.” Half went. Not me. The mushrooms would not let go.'),
+ T('Генератор кашляв три ночі. Іван ліз у нього з ключем і співав. Потім перестав співати. Ключ досі там. Гарячий.','The generator coughed for three nights. Ivan climbed in with a wrench, singing. Then he stopped singing. The wrench is still there. Hot.'),
+ T('Вони прийшли не з тунелю. З-під плит! Плити дихали, я бачив! Ніхто не вірив Касперу. Тепер вірять. Ті, що лишились. Тобто ніхто.','They did not come from the tunnel. From under the tiles! The tiles were breathing, I saw it! Nobody believed Kasper. Now they believe. The ones left. So nobody.'),
+ T('Нас було шестеро в кімнаті. Марта стукала у двері тричі — це наш знак. Одної ночі постукали чотири рази. Ми не відчинили. Правильно?','Six of us in the room. Marta knocked three times — our sign. One night someone knocked four times. We did not open. Right?'),
+ T('Я їв те, що світилося. Сині — добрі. Фіолетові — розмовляють. Вони розповіли мені, куди пішли інші. Не пам’ятаю. Пам’ятаю, що там вода.','I ate what glowed. Blue ones are kind. Purple ones talk. They told me where the others went. I don’t remember. I remember there is water.'),
+ T('Бастіон на півночі, за затопленим перегоном. Червоний берет казала: стукати двічі, потім раз. Двічі, потім раз! Запам’ятай, бо я забуду. Вже забув.','The Bastion is north, past the flooded stretch. Red beret said: knock twice, then once. Twice, then once! Remember it, because I will forget. I already did.')];
+const KNONS=[T('Гриби шепочуть, що ти теж гриб. Просто ще не знаєш.','The mushrooms whisper that you are a mushroom too. You just don’t know yet.'),T('Тссс… стеля слухає.','Shhh… the ceiling is listening.'),T('Я рахую твої кроки. Їх забагато.','I count your steps. There are too many.'),T('Хочеш шапочку? Вона росте сама.','Want a little hat? It grows by itself.'),T('Світло кусається. Не дивись на нього довго.','The light bites. Don’t look at it too long.'),T('Каспер. Мене звати Каспер. Так?','Kasper. My name is Kasper. Right?'),T('Не дивись на мене! Я невидимий. Простирадло працює — мене жодна потвора не чіпала.','Don’t look at me! I am invisible. The sheet works — not one monster has touched me.'),T('Марта сміялася з простирадла. Марти нема. А я є. Хто тепер сміється?','Marta laughed at the sheet. Marta is gone. I am here. Who is laughing now?')];
+// ---- катсцена: з туші Грибника випадає тіло командира Петра, Каспер його впізнає
+function portrait(sp){const c=document.createElement('canvas');c.width=c.height=26;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const w=sp.r.width;
+  x.fillStyle='#1c1712';x.fillRect(0,0,26,26);x.drawImage(sp.r,w*.18,w*.02,w*.64,w*.64,0,0,26,26);return c.toDataURL();}
+let PORT=null;function ports(){return PORT||(PORT={kasper:portrait(S.kasper.hang[0]),cmd:portrait(S.leader.low[0])});}
+const WHO={kasper:()=>[T('Каспер','Kasper'),ports().kasper],cmd:()=>[T('Командир','Commander'),ports().cmd]};
+const CINE_PETRO=[
+ ['kasper',T('Кашкет… Це ж його кашкет. Це… це Петро! Наш командир!','The cap… That is his cap. It is… it is Petro! Our commander!')],
+ ['kasper',T('Він пішов під плити шукати Івана. Сказав: «Рахуйте до ста, я повернусь». Я рахував. Сто разів до ста.','He went under the tiles to look for Ivan. He said: “Count to a hundred, I will be back.” I counted. A hundred times to a hundred.')],
+ ['cmd',T('Ось ким був Грибник… Гриби забрали його, але не до кінця. Поховаємо його як людину, Каспере.','So that is who the Fungal One was… The mushrooms took him, but not all the way. We will bury him as a man, Kasper.')],
+ ['kasper',T('Петро рахував з нуля. Тепер я рахуватиму за нього. Нуль. Один…','Petro counted from zero. Now I will count for him. Zero. One…')]];
+const CINE_KASPER=[
+ ['kasper',T('Командире… простирадло мене б від нього не сховало, правда? Петро казав, що я дурний.','Commander… the sheet would not have hidden me from him, would it? Petro said I was stupid.')],
+ ['cmd',T('Ти не дурний, Каспере. Ти вижив — один, у темряві. Петро хотів би, щоб ти жив далі.','You are not stupid, Kasper. You survived — alone, in the dark. Petro would want you to go on living.')],
+ ['kasper',T('…Нуль. Один. Два. Я піду з тобою, командире. Тільки простирадло не віддам.','…Zero. One. Two. I will go with you, commander. But I am keeping the sheet.')]];
+function startCine(x,lines,done){const P=G.player;$('banner').style.opacity=0;G.cine={x,lines,i:-1,lt:0,t:0,done};document.body.classList.add('cine');keys.l=keys.r=keys.a=keys.f=false;P.payLock=true;
+  $('prompt').style.display='none';lastPrompt='';$('dlgS').style.display='none';}
+function cineSay(){const C=G.cine,[who,t]=C.lines[C.i],[nm,img]=WHO[who]();
+  document.querySelector('#dlg .nm').textContent=nm;document.querySelector('#dlg .face').innerHTML=`<img src="${img}">`;
+  typeText($('dlgT'),t);babble(t,who==='kasper'?rand(90,230):110,40);$('dlgN').style.display='';$('dlgN').textContent=T('Далі','Next');$('dlg').classList.add('on');C.lt=0;}
+function cineNext(){const C=G.cine;if(!C)return;if(C.t<1.4)return;C.i++;if(C.i<C.lines.length){cineSay();return;}
+  G.cine=null;document.body.classList.remove('cine');$('dlg').classList.remove('on');$('dlgS').style.display='';
+  document.querySelector('#dlg .nm').textContent=T('Кузьма, машиніст дрезини','Kuzma, handcar driver');document.querySelector('#dlg .face').innerHTML=`<img src="${IC.face}">`;
+  if(C.done)C.done();}
+function updCine(dt){const C=G.cine,P=G.player;C.t+=dt;C.lt+=dt;keys.l=keys.r=keys.a=keys.f=false;
+  const tx=C.x-16;if(Math.abs(P.x-tx)>1.5){P.dir=sgn(tx-P.x);P.x+=P.dir*Math.min(Math.abs(tx-P.x),40*dt);P.walk+=dt;}else{P.walk=0;P.dir=1;}
+  if(C.i<0){if(C.t>1.6)cineNext();}else if(C.lt>Math.max(5,C.lines[C.i][1].length*.055+2.2))cineNext();}
+function cmdrLanded(x){(G.decor=G.decor||[]).push({x,k:'cmdr',v:0,f:false});G.cmdrDown=true;
+  const kas=G.surv.find(s=>s.role==='kasper');if(kas){kas.follow=false;kas.mourn=x+15;kas.mournDay=G.day+1;}
+  if(!kas){banner(T('Тіло в рештках кітеля… Це був командир цієї станції.','A body in the remains of a uniform… This was the station’s commander.'),'#fde68a',4200);return;}
+  startCine(x,CINE_PETRO,()=>{G.kasp.afterPetro=1;});}
+function updCmdrFall(dt){const F=G.cmdrFall;F.t+=dt;if(F.t<.9)return;
+  if(!F.out){F.out=1;F.y=GY-42;F.vy=-70;F.vx=F.dir*18;F.rot=-1.6;G.flash.push({x:F.x,t:0,y:GY-30,big:1});shake=Math.max(shake,3);sfx('thud');for(let i=0;i<16;i++)G.fx.push({x:F.x+rand(-8,8),y:GY-rand(14,34),vx:rand(-40,40),vy:rand(-60,-10),t:0,life:1,c:i%3?'#9b5de5':'#7f1d1d',sz:rand(.4,.9)});
+    for(let i=0;i<8;i++)G.fx.push({x:F.x+rand(-10,10),y:GY-rand(10,30),vx:rand(-6,6),vy:rand(-10,-3),t:0,life:2.5,c:'#7a45c8',sm:1,sz:2,g:-2});}
+  if(!F.rest){F.vy+=150*dt;F.y+=F.vy*dt;F.x+=F.vx*dt;F.rot=Math.min(0,F.rot+dt*1.5);if(Math.random()<dt*30)G.fx.push({x:F.x+rand(-4,4),y:F.y-rand(2,8),vx:rand(-5,5),vy:rand(-6,2),t:0,life:1.2,c:Math.random()<.5?'#c4b5fd':'#7f1d1d',g:20,sz:.45});
+    if(F.y>=GY){F.y=GY;if(F.vy>60){F.vy*=-.25;F.vx*=.4;shake=Math.max(shake,1.5);dust(F.x,GY-1);dust(F.x+6,GY-1);sfx('hit');}else{F.rest=1;F.rot=0;F.rt=0;}}}
+  else{F.rt+=dt;if(F.rt>.9){G.cmdrFall=null;cmdrLanded(F.x);}}}
+function drawCmdrFall(){const F=G.cmdrFall;if(!F||!F.out)return;const sp=S.cmdr[0],w=sp.w/U,h=sp.h/U,X=sx(F.x);ctx.save();ctx.translate(X,F.y);ctx.rotate(F.rot*(F.dir||1));ctx.drawImage(sp.r,-w/2,-sp.ay/U,w,h);ctx.restore();}
+function kStoryReady(){return G.kasp&&G.kasp.told<Math.min(KSTORY.length,G.day);}
+function talkKasper(s){const K=G.kasp;
+  if(K.afterPetro===1){K.afterPetro=2;startCine(s.x-15,CINE_KASPER,()=>{s.mourn=null;s.follow=true;banner(T('Каспер іде за тобою','Kasper follows you'),'#c4b5fd',1800);if(G.waitKasp){G.waitKasp=false;setTimeout(()=>{if(G&&!G.over&&!G.ending){G.day=LV().days+1;win();}},2200);}});return;}
+  K.n++;s.dir=sgn(G.player.x-s.x)||1;
+  if(kStoryReady()){const i=K.told++;$('noteP').innerHTML=`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Каспер бурмоче','Kasper mutters')} · ${T('спогад','memory')} ${i+1}/${KSTORY.length}</div><i>${KSTORY[i]}</i>`;
+    $('note').classList.add('on');paused=true;keys.a=false;sfx('pick');babble(KSTORY[i],rand(90,220),34);return;}
+  const t=KNONS[K.n%KNONS.length];banner(T('Каспер: ','Kasper: ')+t,'#c4b5fd',2600);babble(t,rand(90,230),14);}
+const INNER_LINES={kasper:T('Тссс! Мене не видно. Я під простирадлом — потвори мене не бачать. Ти теж не бачиш, правда? Візьми мене з собою, я покажу, де гриби найсмачніші. Хі-хі.','Shhh! I am invisible. I am under the sheet — the monsters can’t see me. You can’t either, right? Take me along, I will show you where the tastiest mushrooms are. Hee-hee.'),eng:T('Ти справжній? Ми чули поїзд… думали, ввижається. Я інженер — генератор оживлю.','Are you real? We heard a train… thought we were imagining it. I am an engineer — I will revive the generator.'),
+ guard:[T('Остап казав: хтось приїде. Гвинтівка ще стріляє — я з тобою.','Ostap said someone would come. My rifle still shoots — I am with you.'),T('Набоїв мало, але рука тверда. Веди, командире.','Not much ammo, but a steady hand. Lead on, commander.')],
+ scav:T('Я знаю, де в тунелях гриби й шестерні. Тільки не лишай нас тут.','I know where the mushrooms and gears are in the tunnels. Just do not leave us here.')};
+function enterRoom(){const P=G.player;G.inside=true;G.trans=1;P.ix=26;P.dir=1;sfx('chest');}
+function exitRoom(){const P=G.player;G.inside=false;G.trans=1;P.x=DOOR_X+4;P.dir=1;camX=P.x-W/2;sfx('chest');
+  if(G.inner.surv.every(q=>q.joined)&&G.hint===0){G.hint=1;if(LV().ruin){setTimeout(()=>{if(G&&!G.over){banner(T('Кузьма: чоловік під простирадлом? Божевільний, але живий. Слухай його щодня — може, він щось пам’ятає.','Kuzma: a man under a sheet? Mad, but alive. Listen to him every day — maybe he remembers something.'),'#fde68a',4200);babble('слухай його щодня',150,14);}},900);return;}setTimeout(()=>{if(G&&!G.over&&core().dead){banner(T('Кузьма: четверо живих! Тепер оживіть генератор — без світла ніч не пережити.','Kuzma: four alive! Now revive the generator — without light we will not survive the night.'),'#fde68a',4200);babble('четверо живих оживіть генератор',150,18);}},900);}}
+function innerTarget(){const P=G.player,I=G.inner;let best=null,bd=10;
+  const c=[{x:16,act:exitRoom,label:T('Вийти на платформу','Go out to the platform')},{x:W*.36,act:()=>readNote(I.note),label:T('Записка, приколота ножем: прочитати','A note pinned with a knife: read')}];
+  let gi=0;for(const q of I.surv)if(!q.joined)c.push({x:W*q.f,act:()=>joinInner(q),label:T('Вцілілий ховається: покликати з собою','A survivor is hiding: take them along')});
+  for(const o of c){const d=Math.abs(o.x-P.ix);if(d<bd){bd=d;best={o,act:o.act,label:o.label};}}return best;}
+function joinInner(q){q.joined=true;let ln=INNER_LINES[q.role];if(Array.isArray(ln))ln=ln[G.inner.surv.filter(z=>z.role==='guard'&&z.joined).length-1]||ln[0];
+  const s=addSurv(DOOR_X+rand(-3,3),q.role);s.lvl=q.role==='kasper'?1:2;s.dir=1;if(q.role==='guard'){const l=G.surv.filter(z=>z.role==='guard'&&z.side<0).length,r=G.surv.filter(z=>z.role==='guard'&&z.side>0).length;s.side=l<=r?-1:1;}
+  banner(ln,'#fde68a',3600);babble(ln,q.role==='kasper'?rand(90,230):q.role==='scav'?190:q.role==='eng'?120:165,22);sfx('recruit');
+  const n=G.inner.surv.filter(z=>z.joined).length;if(n===4)setTimeout(()=>{if(G&&G.inside)banner(T('Усі четверо з тобою. Виходь на платформу.','All four are with you. Go out to the platform.'),'#86efac',2600);},3700);}
+function readNote(n){if(!n.read){n.read=true;}const all=(G.notes||[]).concat(G.inner?[G.inner.note]:[]),k=all.filter(z=>z.read).length;
+  $('noteP').innerHTML=`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Записка','Note')} ${k}/5</div>`+notesL()[n.i]+`<div style="margin-top:14px;padding-top:10px;border-top:2px dashed #8a7a5a;font-style:italic;color:#4a3420"><b>${T('Командир','Commander')}:</b> ${repliesL()[n.i]}</div>`;$('note').classList.add('on');paused=true;keys.a=false;sfx('pick');setTimeout(()=>babble(repliesL()[n.i],110,30),400);}
+function closeNote(){$('note').classList.remove('on');if(G&&!G.over&&!$('menu').classList.contains('on'))paused=false;G.player.payLock=true;}
+function drawInside(){const c=ctx,T0=VY0,now=performance.now(),P=G.player;
+  c.setTransform(SC,0,0,SC,0,-VY0*SC);c.fillStyle='#0d0b09';c.fillRect(-4,T0-4,W+8,VH+8);
+  // стіни: цегла і кахель
+  for(let y=T0+10;y<GY;y+=4)for(let x=((y/4)%2)*4-8;x<W;x+=8){const h=hash(x*1.3+y*.7);R(x,y,7.5,3.5,h<.15?'#1a1512':h<.6?'#2a221c':'#251e18');}
+  R(0,GY-26,W,26,'#2e3a36');for(let x=0;x<W;x+=5)R(x,GY-26,.4,26,'#24302c');for(let y=GY-26;y<GY;y+=5)R(0,y,W,.4,'#24302c');
+  R(0,T0+6,W,4,'#1f1a16');R(0,T0+20,W,2.2,'#3a3f46');R(0,T0+20.4,W,.5,'#6b7280');
+  // підлога
+  R(0,GY,W,30,'#181512');for(let x=0;x<W;x+=9)R(x,GY,.5,30,'#110f0d');
+  // напис на стіні
+  c.fillStyle='rgba(160,40,40,.75)';c.font='bold 5px Courier New';if(LV().ruin){c.fillText(T('КАСПЕР КАСПЕР КАСПЕР','KASPER KASPER KASPER'),W*.14,T0+34);c.fillText(T('ГРИБИ ШЕПОЧУТЬ','THE MUSHROOMS WHISPER'),W*.5,T0+42);c.fillText(T('БАСТІОН ↑ ЗА ВОДОЮ','BASTION ↑ PAST WATER'),W*.58,T0+28);
+    for(let i=0;i<22;i++){const x=hash(i*3.7)*W,y=GY-hash(i*5.1)*(i%3?6:40),r=.8+hash(i*1.9)*1.6;c.globalAlpha=.6+.4*Math.sin(now/600+i);R(x-.2,y,.4,r*1.2,'#d8d0bc');R(x-r,y-r*.5,r*2,r*.7,i%2?'#9b5de5':'#3fd0c0');c.globalAlpha=1;}}
+  else{c.fillText(T('НАС 4','WE ARE 4'),W*.5,T0+40);c.fillText('IIII IIII III',W*.18,T0+34);c.fillText(T('СТУКАЙ 3 РАЗИ','KNOCK 3 TIMES'),W*.6,T0+30);}
+  // меблі: нари, ящики, бочка-грубка
+  R(W*.48,GY-9,24,2,'#4a3a2a');R(W*.48,GY-9,24,.5,'#6a5440');R(W*.48+1,GY-7,1.2,7,'#3a2a1c');R(W*.48+21.8,GY-7,1.2,7,'#3a2a1c');R(W*.48+2,GY-10.6,10,1.6,'#5a6a5a');
+  for(const[x,w,h]of[[W*.9,10,9],[W*.9+3,7,6]])R(x,GY-h-(w<9?9:0),w,h,'#5a4630'),R(x,GY-h-(w<9?9:0),w,.6,'#7a6040');
+  R(W*.25,GY-9,7,9,'#3a3d42');R(W*.25,GY-9,7,1,'#555a60');const fl=.6+.4*Math.sin(now/90)*Math.sin(now/37);c.globalAlpha=fl;R(W*.25+1.5,GY-6,4,2,'#f97316');c.globalAlpha=1;
+  if(Math.random()<.08)G.fx.push({x:W*.25+3.5+camX,y:GY-10,vx:rand(-2,2),vy:-8,t:0,life:1.5,c:'#555',sm:1,sz:.8,g:-3});
+  ds(S.skel[1],W*.75,false,0);ds(S.web[0],0,false,GY-T0-6);ds(S.web[1],W,true,GY-T0-6);
+  // двері виходу
+  ds(S.door,16,false);
+  // записка
+  {const X=W*.36;R(X-2,113,4,5,'#cfc4a2');for(let k=0;k<3;k++)R(X-1.4,114.4+k*1.1,2.6,.3,'#5a4a34');R(X-.2,111.5,.4,2.6,'#9ca3af');if(!G.inner.note.read&&Math.floor(now/450)%2)R(X-.5,107,1,2.4,'#facc15'),R(X-.5,109.9,1,.8,'#facc15');}
+  // вцілілі
+  for(const q of G.inner.surv){if(q.joined)continue;const X=W*q.f,sp=survSpr({role:q.role,walk:0,recoil:0,aimT:0,work:0,dig:0});shadow(X,.75);ds(sp,X,P.ix<X,Math.sin(now/500+q.f*9)>.6?.25:0);
+    if(Math.floor(now/600+q.f*5)%3===0){R(X-.5,GY-sp.topY-4,1,2,'#fde68a');R(X-.5,GY-sp.topY-1.6,1,.6,'#fde68a');}}
+  // командир
+  {const sp=S.leader.low[legIdx(P.walk,13)];shadow(P.ix,.75);ds(sp,P.ix,P.dir<0,P.walk>0?0:(Math.sin(now/650)>.5?.25:0));}
+  for(const p of G.fx){if(!p.sm)continue;const X=p.x-camX,k=p.t/p.life;c.globalAlpha=(1-k)*.35;c.fillStyle=p.c;c.beginPath();c.arc(X,p.y,p.sz*(1+k*2),0,7);c.fill();c.globalAlpha=1;}
+  // лампочка і темрява
+  const bx=W*.62,by=T0+26,sw=Math.sin(now/900)*1.2;R(bx+sw*.3-.2,T0+10,.4,15,'#111');R(bx+sw-1,by-1,2,2,Math.random()<.04?'#444':'#fff3c4');
+  const g=c.createRadialGradient(bx+sw,by,4,bx,by+20,W*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(0,T0,W,VH);
+  c.globalCompositeOperation='lighter';const g2=c.createRadialGradient(W*.25+3.5,GY-5,0,W*.25+3.5,GY-5,22);g2.addColorStop(0,'rgba(255,140,40,.25)');g2.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=g2;c.fillRect(0,T0,W,VH);
+  const g3=c.createRadialGradient(bx+sw,by,0,bx+sw,by,14);g3.addColorStop(0,'rgba(255,236,180,.3)');g3.addColorStop(1,'rgba(255,236,180,0)');c.fillStyle=g3;c.fillRect(0,T0,W,VH);c.globalCompositeOperation='source-over';
+  if(G.phase==='night'){c.fillStyle='rgba(10,20,50,.25)';c.fillRect(0,T0,W,VH);if(Math.random()<.01){shake=1.5;}}
+  if(G.trans>0){c.fillStyle=`rgba(0,0,0,${G.trans})`;c.fillRect(0,T0,W,VH);}}
+/* ================= save / load ================= */
+const TRANSIENT=['claim','job','item','room','payObj','pile','op','opT'];
+function save(){try{if(!G||G.over||G.ending)return;
+  const data=JSON.stringify(G,(k,v)=>{if(TRANSIENT.includes(k))return undefined;if(k==='members')return v.map(m=>G.surv.indexOf(m));if(['fly','fx','trac','flash'].includes(k))return [];return v;});
+  localStorage.setItem(SAVE_KEY,data);}catch(e){}}
+function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return false;const g=JSON.parse(t);
+  if(!g.structs.some(o=>o.type==='plate'))g.structs.push({type:'plate',x:22,pending:false,prog:0});
+  for(const o of g.structs){if(o.type==='turret'&&o.lv==null)o.lv=o.built?1:0;if(o.type==='core'&&o.armorLv==null){o.armorLv=0;o.armor=0;}if(o.type==='plate'&&o.prog==null){o.pending=false;o.prog=0;}}
+  {const c0=g.structs.find(o=>o.type==='core');if(c0&&c0.hp==null)c0.hp=50+30*c0.level;}
+  if(g.cart){g.cart.type='cart';g.cart.paid=g.cart.paid||{m:0,g:0,j:0};}
+  if(g.sortie)g.sortie.members=g.sortie.members.map(i=>g.surv[i]).filter(Boolean);
+  for(const s of g.surv){if(s.inside){s.inside=false;s.dig=0;}s.claim=s.job=s.item=s.room=null;s.follow=false;}
+  for(const it of g.items)it.claim=null;
+  g.inside=false;g.cine=null;g.cmdrFall=null;g.payObj=null;g.tut=null;g.fly=[];g.fx=[];g.trac=[];g.flash=[];G=g;camX=G.player.x-W/2;showTut();return true;}catch(e){return false;}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function prog(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{unlocked:0};}catch(e){return{unlocked:0};}}
+function refreshMenu(){
+  let _sv=null;try{_sv=localStorage.getItem(SAVE_KEY);}catch(e){}
+  $('bEnd').style.display=prog().unlocked>0?'':'none';
+  $('bLoad').style.display=_sv&&!(G&&!G.over&&$('bResume').style.display==='')?'':'none';
+  $('menuSub').innerHTML=T(`Метро. Темрява. Потвори з тунелів.<br>Протримайся ${LEVELS[0].days} днів.`,`Metro. Darkness. Creatures from the tunnels.<br>Hold out for ${LEVELS[0].days} days.`);
+}
+function showLevels(){
+  const p=prog(),el=$('lvList');el.innerHTML='';
+  LEVELS.forEach((L,i)=>{const b=document.createElement('button');const open=i<=p.unlocked;
+    b.innerHTML=emo((open?'':'🔒 ')+T(`${i+1}. ${L.name} · ${L.days} днів`,`${i+1}. ${L.name} · ${L.days} days`));b.disabled=!open;b.style.opacity=open?1:.45;
+    b.onclick=()=>{$('levels').classList.remove('on');$('menu').classList.remove('on');startLevel(i);};el.append(b);});
+  $('levels').classList.add('on');
+}
+function showMap(){
+  const p=prog(),pts=[[70,150],[200,72],[330,140],[460,64],[590,138],[710,78]];
+  const open=i=>i<LEVELS.length&&i<=p.unlocked,done=i=>i<p.unlocked;
+  let path='M'+pts.map(q=>q.join(' ')).join(' L');
+  let h=`<svg viewBox="0 0 780 220" width="100%" shape-rendering="crispEdges" style="max-width:780px;display:block">
+   <defs><pattern id="mg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#1f2a24" stroke-width="1"/></pattern></defs>
+   <rect x="0" y="0" width="780" height="220" fill="#0c100e"/><rect x="0" y="0" width="780" height="220" fill="url(#mg)"/>
+   <path d="${path}" fill="none" stroke="#3a2a1a" stroke-width="14" stroke-linejoin="bevel"/>
+   <path d="M${pts.slice(0,2).map(q=>q.join(' ')).join(' L')}" fill="none" stroke="#c2410c" stroke-width="8" stroke-linejoin="bevel"/>
+   <path d="M${pts.slice(1).map(q=>q.join(' ')).join(' L')}" fill="none" stroke="#57534e" stroke-width="6" stroke-dasharray="10 8" stroke-linejoin="bevel"/>`;
+  pts.forEach(([x,y],i)=>{const o=open(i),d=done(i),fin=i===5;
+    h+=`<g class="st" data-i="${i}" style="cursor:pointer"><rect x="${x-26}" y="${y-26}" width="52" height="52" fill="transparent"/>
+      <rect x="${x-(fin?14:11)}" y="${y-(fin?14:11)}" width="${fin?28:22}" height="${fin?28:22}" fill="${d?'#facc15':o?'#fef3c7':'#292524'}" stroke="${o?'#a16207':'#57534e'}" stroke-width="4"/>
+      ${d?`<path d="M${x-6} ${y} l4 5 l8 -10" stroke="#422006" stroke-width="3" fill="none"/>`:o?`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#c2410c"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></rect>`:`<rect x="${x-4}" y="${y-2}" width="8" height="7" fill="#78716c"/><rect x="${x-3}" y="${y-7}" width="6" height="6" fill="none" stroke="#78716c" stroke-width="2"/>`}
+      <text x="${x}" y="${y+(y<110?-24:34)}" text-anchor="middle" fill="${o?'#fde68a':'#78716c'}" font-family="Courier New,monospace" font-weight="bold" font-size="17">${i+1}. ${i===3&&p.unlocked>=3?T('Бастіон','Bastion'):MAP_ST[i]}</text></g>`;});
+  h+='</svg>';$('mapBox').innerHTML=h;
+  $('mapSub').textContent=T('Обери станцію на гілці','Choose a station on the line');
+  $('mapBox').querySelectorAll('.st').forEach(g=>g.addEventListener('click',()=>{const i=+g.dataset.i;
+    if(open(i)){$('map').classList.remove('on');$('menu').classList.remove('on');startLevel(i);}
+    else $('mapSub').textContent=i<LEVELS.length?T('Спершу пройди попередню станцію','Clear the previous station first'):T(`Станція ${i+1}: скоро. Тунель ще завалений…`,`Station ${i+1}: coming soon. The tunnel is still blocked…`);}));
+  $('map').classList.add('on');}
+function startLevel(i){document.body.classList.remove('cine');newGame(i);$('bResume').style.display='none';paused=false;sfx('cart');}
+
+/* ================= input ================= */
+function hold(id,k){const el=$(id);
+  const on=e=>{e.preventDefault();keys[k]=true;el.classList.add('on');audioInit();};
+  const off=e=>{e.preventDefault();keys[k]=false;el.classList.remove('on');};
+  el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off));}
+hold('bl','l');hold('br','r');hold('ba','a');hold('bf','f');
+$('bc').addEventListener('pointerdown',e=>{e.preventDefault();cmd();});
+const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'a',ArrowDown:'a',KeyS:'a',KeyF:'f',KeyJ:'f',ArrowUp:'f'};
+addEventListener('keydown',e=>{if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault();}if(e.code==='Escape')pauseGame();if(e.code==='KeyE'||e.code==='KeyQ')cmd();if(e.code==='Enter'&&G&&G.tut)nextTut();});
+addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false;});
+function pauseGame(){if(!G||G.over||$('cards').classList.contains('on'))return;paused=true;save();$('bResume').style.display='';refreshMenu();$('menu').classList.add('on');}
+$('pause').onclick=pauseGame;
+$('dlgN').onclick=()=>{if(G&&G.cine)cineNext();else if(G&&G.ending)endNext();else nextTut();};
+$('dlgS').onclick=()=>endTut();
+$('bStart').onclick=()=>{audioInit();showMap();};
+$('bMapBack').onclick=()=>$('map').classList.remove('on');
+$('bLvBack').onclick=()=>$('levels').classList.remove('on');
+$('bLoad').onclick=()=>{if(loadSave()){$('menu').classList.remove('on');$('bResume').style.display='none';paused=false;banner(T(`${LV().name} · День ${G.day}`,`${LV().name} · Day ${G.day}`),'#fde68a');}};
+$('bNext').onclick=()=>{$('end').classList.remove('on');startLevel(Math.min(LEVELS.length-1,G.lvl+1));};
+$('bMenu').onclick=()=>{document.body.classList.remove('cine');$('end').classList.remove('on');$('bResume').style.display='none';refreshMenu();$('menu').classList.add('on');};
+$('bResume').onclick=()=>{$('menu').classList.remove('on');paused=false;};
+$('bHelp').onclick=()=>$('help').classList.add('on');
+function watchEnding(){$('menu').classList.remove('on');startLevel(0);endTut();const G0=G;G0.day=LV().days;G0.structs[0].level=4;
+  for(let i=0;i<3;i++)addSurv(-40+i*12,'eng');for(let i=0;i<2;i++)addSurv(60+i*10,'guard').side=1;addSurv(-80,'scav');startEnding();}
+$('bEnd').onclick=()=>{audioInit();watchEnding();};
+$('bLang').onclick=()=>{try{localStorage.setItem('ls_lang',LANG==='en'?'uk':'en');}catch(e){}if(G&&!G.over)save();location.reload();};
+$('bMusic').onclick=()=>{audioInit();setMusic(!MUS);applyLang();};
+$('menu').addEventListener('pointerdown',()=>audioInit());
+$('bHelpClose').onclick=()=>$('help').classList.remove('on');
+$('bNoteClose').onclick=closeNote;
+$('bAgain').onclick=()=>{$('end').classList.remove('on');startLevel(G.lvl);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();});
+window.onAndroidBack=()=>{
+  if($('help').classList.contains('on')){$('help').classList.remove('on');return true;}
+  if($('levels').classList.contains('on')){$('levels').classList.remove('on');return true;}
+  if($('note').classList.contains('on')){closeNote();return true;}
+  if($('map').classList.contains('on')){$('map').classList.remove('on');return true;}
+  if($('menu').classList.contains('on')){if(G&&!G.over){$('menu').classList.remove('on');paused=false;return true;}return false;}
+  if($('cards').classList.contains('on'))return true;
+  if($('end').classList.contains('on'))return false;
+  pauseGame();return true;
+};
+
+/* ================= loop ================= */
+addEventListener('resize',resize);resize();
+let perfN=0,perfE=0,frameErr=0;
+function frame(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(G){const t0=performance.now();try{if(!paused)update(dt);render();if(G.ending&&G.ending.fade>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(0,0,0,${G.ending.fade})`;ctx.fillRect(0,0,cv.width,cv.height);}}catch(e){if(!frameErr){frameErr=1;console.error(e);}requestAnimationFrame(frame);return;}
+    // якщо телефон не тягне детальну картинку, перемикаємось на легшу роздільність
+    if(!paused&&SC>4){perfN++;perfE=perfE*.95+(performance.now()-t0)*.05;if(perfN>180&&perfE>20){SC=SC>8?8:4;perfN=0;perfE=0;resize();}}}
+  requestAnimationFrame(frame);
+}
+newGame(0);G.tut=null;$('dlg').classList.remove('on');paused=true;refreshMenu();
+{const bt=$('boot');if(bt&&bt.textContent.indexOf('Помилка')<0)bt.remove();}
+requestAnimationFrame(frame);
+window.__g={get G(){return G},keys,update,render,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS};
+})();
+</script>
+</body>
+</html>

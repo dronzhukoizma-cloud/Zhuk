@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:915,height:412},deviceScaleFactor:2,isMobile:true,hasTouch:true})).newPage();
+const e=[];p.on('pageerror',x=>e.push(x.message+x.stack));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(200);
+await p.evaluate(()=>{const g=__g;g.start(0);g.endTut();const G=g.G;G.cart.state='away';G.day=5;G.phase='day';G.t=79.99;G.player.x=430;for(let i=0;i<60;i++)g.update(.02);G.player.x=430;G.player.dir=1;
+ for(let i=0;i<260;i++){g.update(.02);G.player.x=430;}});
+await p.waitForTimeout(80);await p.screenshot({path:'v13_rift.png'});
+await p.evaluate(()=>{const g=__g,G=g.G;G.muts=[];G.rift=null;G.phase='day';G.t=5;G.structs[0].level=3;const post=G.structs.find(o=>o.type==='post');
+ const s={x:post.x+9,role:'away',tx:0,dir:1,walk:0,timer:5,paid:{m:0,g:0,j:0},side:1,claim:null,dig:0,ph:0,xp:0,lvl:1,climb:.3};G.surv.push(s);G.sortie={members:[s],day:G.day};
+ for(let i=0;i<200;i++){g.update(.02);G.player.x=post.x+30;s.climb=.35;}});
+await p.waitForTimeout(80);await p.screenshot({path:'v13_climb.png'});
+console.log(e);await b.close();})();

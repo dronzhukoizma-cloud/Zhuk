@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540},deviceScaleFactor:2});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(1200);
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+const D='/tmp/claude-0/s/385024587255/scratchpad/';
+await p.evaluate(()=>{__g.start(2);__g.endTut();const G=__g.G;G.player.x=-40;G.phase='day';G.t=20;G.inner.surv[0].joined=true;const s={x:-20,role:'kasper',tx:-20,dir:1,walk:0,timer:9,paid:{m:0,g:0,j:0},side:0,claim:null,dig:0,ph:0,xp:0,lvl:1};G.surv.push(s);G.kasp={told:0,n:0};});
+for(let i=0;i<6;i++)await st(30);await p.screenshot({path:D+'l3_atmo.png'});
+await p.evaluate(()=>{const G=__g.G;G.player.x=-330;});for(let i=0;i<6;i++)await st(30);await p.screenshot({path:D+'l3_atmo2.png'});
+await p.evaluate(()=>{const G=__g.G;G.player.x=-20;G.phase='night';G.t=20;G.spawnL=G.spawnR=0;});for(let i=0;i<6;i++)await st(30);await p.screenshot({path:D+'l3_atmo_night.png'});
+console.log(errs);await b.close();})();
