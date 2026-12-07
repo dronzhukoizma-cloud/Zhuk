@@ -484,9 +484,9 @@ function update(dt){
   G.surv=G.surv.filter(s=>!s.dead);
   if(!frozen&&G.phase==='night'){
     if(G.spawnL+G.spawnR>0){G.spawnT-=dt;
-      if(G.spawnT<=0){G.spawnT=rand(1.2,3.2)/(1+G.day*.08)/(G.wave?1.6:1);
+      if(G.spawnT<=0){G.spawnT=rand(1.2,3.2)/(1+G.day*.08)/(G.horde?2.6:G.wave?1.6:1);
         const side=G.spawnL&&(!G.spawnR||Math.random()<.5)?-1:1;if(side<0)G.spawnL--;else G.spawnR--;
-        const big=G.day>=4&&Math.random()<.1+G.day*.012;
+        const big=G.day>=4&&Math.random()<.1+G.day*.012+(G.horde?.12:0);
         const hs=LV().mil?MILHOLES.filter(h=>sgn(h)===side):null,hx=hs?hs[ri(0,hs.length-1)]:side*(WORLD+10);
         G.muts.push({x:hx,emerge:hs?1:0,side,hp:Math.round(((big?6:2)+Math.floor(G.day/4))*LV().diff),big,speed:big?rand(13,17):Math.min(44,rand(22,30)+G.day*.4),atk:0,walk:0,flee:false,lunge:0});}}
     if(G.spore){const Sp=G.spore;Sp.t+=dt;Sp.x-=Sp.side*9*dt;if(Sp.t>30||Math.abs(Sp.x)<20&&Sp.t>18)G.spore=null;
@@ -540,15 +540,15 @@ function updCart(dt){
   else if(C.state==='leaving'){C.t+=dt;const sp=Math.min(110,15+C.t*30);C.x+=sp*dt;C.wheel+=sp*dt;if(C.x>WORLD+40){C.state='away';for(const s of G.surv)if(s.role==='recruit')s.dead=true;}}
 }
 function startNight(){
-  G.phase='night';G.wave=G.day%WAVE_EVERY===0;
-  const n=Math.round((2+G.day*1.7)*(G.wave?2:1)*LV().diff);
+  G.phase='night';G.horde=!!(LV().mil&&G.day===LV().days);G.wave=G.horde||G.day%WAVE_EVERY===0;
+  const n=Math.round((2+G.day*1.7)*(G.horde?3:G.wave?2:1)*LV().diff);
   const kas=G.surv.find(s=>s.role==='kasper');
   if(kas){const l=Math.round(n*rand(.2,.8));G.spawnL=l;G.spawnR=n-l;}else{G.spawnL=Math.ceil(n/2);G.spawnR=Math.floor(n/2);}G.spawnT=4;
   G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!LV().boss.includes(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
   if(kas)setTimeout(()=>{if(!G||G.over||G.phase!=='night')return;const t=G.bossPending?(G.bossSide<0?T('Каспер: гриби шепочуть… ВОНО йде ЗЛІВА! Зліва!','Kasper: the mushrooms whisper… IT comes from the LEFT! Left!'):T('Каспер: гриби шепочуть… ВОНО йде СПРАВА! Справа!','Kasper: the mushrooms whisper… IT comes from the RIGHT! Right!')):G.spore?T('Каспер: гриби сьогодні дихають! Тримайтеся подалі від фіолетового туману!','Kasper: the mushrooms breathe tonight! Keep away from the purple fog!'):G.spawnL>G.spawnR*1.4?T('Каспер: зліва! Їх більше зліва, я чую, як вони шкребуть!','Kasper: left! More of them on the left, I hear them scratching!'):G.spawnR>G.spawnL*1.4?T('Каспер: справа! Справа шкребуть!','Kasper: right! Scratching on the right!'):T('Каспер: звідусіль… вони звідусіль…','Kasper: from everywhere… they come from everywhere…');banner(t,'#c4b5fd',3200);babble(t,rand(90,230),18);},2600);
   G.rift=null;if(G.day===5||G.day===7||G.wave||(G.day>=13&&G.day%2===1)){G.rift={t:0,st:0,dogs:2+Math.floor(G.day/3)+(G.wave?2:0),big:G.day>=7?1:0,dt:0};}
   if(LV().boss.includes(G.day)){G.bossPending=true;G.bossSide=G.lvl>=2&&Math.random()<.5?-1:1;G.bossHp=Math.round(90*LV().diff*(1+LV().boss.indexOf(G.day)*.5));}
-  banner(G.wave?T(`Ніч ${G.day}: ВЕЛИКА ХВИЛЯ`,`Night ${G.day}: BIG WAVE`):G.bossPending?T(`Ніч ${G.day}: земля тремтить…`,`Night ${G.day}: the ground trembles…`):T(`Ніч ${G.day}: вони йдуть`,`Night ${G.day}: they are coming`),G.wave||G.bossPending?'#f87171':'#93c5fd');sfx('night');
+  banner(G.horde?T(`Остання ніч: ОРДА! Тримайтеся до світанку!`,`Last night: THE HORDE! Hold until dawn!`):G.wave?T(`Ніч ${G.day}: ВЕЛИКА ХВИЛЯ`,`Night ${G.day}: BIG WAVE`):G.bossPending?T(`Ніч ${G.day}: земля тремтить…`,`Night ${G.day}: the ground trembles…`):T(`Ніч ${G.day}: вони йдуть`,`Night ${G.day}: they are coming`),G.wave||G.bossPending?'#f87171':'#93c5fd');sfx('night');
 }
 function startDay(){
   let msgX='';
@@ -1132,7 +1132,7 @@ function updHud(){
   const P=G.player;
   $('hM').textContent=P.m;$('hG').textContent=P.g;$('hJ').textContent=P.j||0;
   {const t='❤'.repeat(Math.max(0,P.hp))+'♡'.repeat(Math.max(0,hpMax()-P.hp));if($('hHp').dataset.t!==t){$('hHp').dataset.t=t;$('hHp').innerHTML=emo(t);}}
-  {const wd=Math.ceil(G.day/WAVE_EVERY)*WAVE_EVERY,n=wd-G.day;const t=G.wave&&G.phase==='night'?T('🌊 ХВИЛЯ!','🌊 WAVE!'):n===0?T('🌊 хвиля цієї ночі','🌊 wave tonight'):T(`🌊 за ${n} дн.`,`🌊 in ${n} d.`);if($('hWave').dataset.t!==t){$('hWave').dataset.t=t;$('hWave').innerHTML=emo(t);}}
+  {let wd=Math.ceil(G.day/WAVE_EVERY)*WAVE_EVERY;if(LV().mil&&wd>LV().days)wd=LV().days;const n=wd-G.day;const t=G.wave&&G.phase==='night'?T('🌊 ХВИЛЯ!','🌊 WAVE!'):n===0?T('🌊 хвиля цієї ночі','🌊 wave tonight'):T(`🌊 за ${n} дн.`,`🌊 in ${n} d.`);if($('hWave').dataset.t!==t){$('hWave').dataset.t=t;$('hWave').innerHTML=emo(t);}}
   {const t=(G.phase==='day'?T('☀ День ','☀ Day '):T('☾ Ніч ','☾ Night '))+G.day;if($('hDay').dataset.t!==t){$('hDay').dataset.t=t;$('hDay').innerHTML=emo(t);}}
   {const t=`🎯 ${Math.min(G.day,LV().days)}/${LV().days}`;if($('goal').dataset.t!==t){$('goal').dataset.t=t;$('goal').innerHTML=emo(t);}}
   const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
