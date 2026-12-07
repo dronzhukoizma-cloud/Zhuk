@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(1200);
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+await p.evaluate(()=>{__g.start(3);});for(let i=0;i<12;i++)await st(15);await p.evaluate(()=>__g.endTut());
+await p.evaluate(()=>{const G=__g.G;G.structs[0].dead=false;G.player.x=5;});await st(5);console.log('d1',await p.evaluate(()=>document.getElementById('prompt').textContent));
+for(let i=0;i<10;i++)await st(30);await p.evaluate(()=>{const G=__g.G;G.day=2;G.phase='night';G.t=49.9;G.muts=[];G.spawnL=G.spawnR=0;});await st(3);await p.waitForTimeout(200);
+console.log('d3',await p.evaluate(()=>[__g.G.day,document.getElementById('banner').textContent]));
+await p.evaluate(()=>{const G=__g.G;G.player.x=5;G.player.m=40;G.player.g=40;});await st(5);console.log('core',await p.evaluate(()=>document.getElementById('prompt').textContent));
+console.log(errs);await b.close();})();
