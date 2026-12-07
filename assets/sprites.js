@@ -137,6 +137,7 @@ const ROLES={
   kasper: {coat:'#4a4458',pants:'#3a3530',boots:'#221c18',head:'shroom',hood:'#3a3448',belt:'#2a2018',beard:'#9a968a',rag:true,shrooms:true},
   beret:  {coat:'#4f5a38',pants:'#363b2a',boots:'#1e1a17',head:'beret',hat:'#c0222c',hair:'#2e1c14',belt:'#2a2018',weap:'rifle',vest:'#5f6b45',scarf:'#3d4a2c'},
   keeper: {coat:'#c9a227',pants:'#2f3b3a',boots:'#1d2a2a',head:'beanie',hat:'#2f4a5a',belt:'#3a2a1c',weap:'hammer',beard:'#d6d3c8',long:true},
+  overseer:{coat:'#7a8088',pants:'#4a4f56',boots:'#1e1a17',head:'cap',hat:'#3a4048',belt:'#2a2018',beard:'#bdbdbd',scarf:'#c0222c',long:true},
   driver: {coat:'#40526d',pants:'#2e3542',boots:'#1e1a17',head:'cap',hat:'#2a2f3a',belt:'#2a2018',beard:'#cfcac0',scarf:'#a8a294'}
 };
 const sc=(pts,k)=>pts.map(([x,y])=>[x*k,y*k]);
@@ -1020,6 +1021,7 @@ function build(q){q=q||2;
   S.recruit=H('recruit',['hang'],true);S.boss3={walk:[1,2,3,4,5,6].map(l=>boss3Spr(l,false)),stand:boss3Spr(0,false),atk:boss3Spr(0,true)};S.cmdr=[cmdrCorpseSpr()];S.kasper={hang:[0,1,2,3,4,5,6,7,8].map(ghostSpr)};S.idle=H('idle',['hang'],true);
   S.beret=H('beret',['hold','raim','rrec','hang'],true);
   S.keeper=H('keeper',['hhold','hang'],true);S.keeper.hsw1=[human(ROLES.keeper,0,'hsw1')];S.keeper.hsw2=[human(ROLES.keeper,0,'hsw2')];
+  S.overseer=H('overseer',['hang'],true);
   S.boss5={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false,1)),stand:blobSpr(0,false,1),atk:blobSpr(0,true,1)};
   S.driver={pump:[-8,-5.3,-2.7,0,2.7,5.3,8].map(e=>human(ROLES.driver,0,'pump',5,e)),hang:[human(ROLES.driver,0,'hang')],guitar:[0,1].map(e=>human(ROLES.driver,0,'guitar',5,e))};
   S.rift=[0,1,2].map(riftSpr);S.boss2={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false)),stand:blobSpr(0,false),atk:blobSpr(0,true)};S.skel=[0,1,2].map(skelSpr);S.corpse=[0,1].map(corpseSpr);S.web=[0,1].map(webSpr);S.door=doorSpr(false);S.dog={walk:[1,2,3,4,5,6].map(l=>dogSpr(l,false)),stand:dogSpr(0,false),atk:dogSpr(0,true)};
