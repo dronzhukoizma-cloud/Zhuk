@@ -1,0 +1,30 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:900,height:420},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('file:///home/user/laststation/assets/index.html');await p.evaluate(()=>{localStorage.setItem('laststation_progress',JSON.stringify({unlocked:5}));localStorage.setItem('laststation_journal','{"p":1}');});await p.reload();await p.waitForTimeout(800);
+const D='/tmp/claude-0/s/385024587255/scratchpad/';
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+const prompt=()=>p.evaluate(()=>document.getElementById('prompt').textContent);
+const info=()=>p.evaluate(()=>{const G=__g.G;return JSON.stringify({day:G.day,ph:G.phase,trust:G.trust,core:Math.round(__g.core().hp),cart:G.cart.state,surv:G.surv.length,fl:G.surv.filter(s=>s.fl).length,roots:G.muts.filter(m=>m.root).length,matka:G.muts.filter(m=>m.matka).map(m=>[Math.round(m.x),Math.round(m.hp),m.flee]),muts:G.muts.length,P:[G.player.m,G.player.g]})});
+await p.evaluate(()=>__g.start(5));await st(30);
+await p.evaluate(()=>__g.start(5));await st(30);
+for(let i=0;i<40&&await p.evaluate(()=>__g.G.player.riding);i++)await st(15);
+await p.evaluate(()=>__g.endTut());await st(30);
+await p.evaluate(()=>{__g.G.player.x=-258;__g.G.ovrMet=true;});await st(3);console.log('gate',await prompt());
+await p.evaluate(()=>{__g.keys.a=true;});await st(3);await p.evaluate(()=>{__g.keys.a=false;});await st(3);
+console.log('B',await p.evaluate(()=>[document.getElementById('chB').textContent,document.getElementById('chB').disabled]));await p.screenshot({path:D+'l61_full.png'});
+await p.click('#chB',{force:true});console.log('still open',await p.evaluate(()=>document.getElementById('choice').classList.contains('on')));
+await p.click('#chA');await st(3);
+// build barracks -> room
+await p.evaluate(()=>{const G=__g.G;G.structs.find(o=>o.type==='barracks').level=1;G.ovrDay=0;});await st(3);
+await p.evaluate(()=>{__g.keys.a=true;});await st(3);await p.evaluate(()=>{__g.keys.a=false;});await st(3);
+console.log('B2',await p.evaluate(()=>[document.getElementById('chB').textContent,document.getElementById('chB').disabled]));
+await p.click('#chB');await st(3);console.log('surv',await info());
+console.log('snrack',await p.evaluate(()=>{const r=__g.G.structs.find(o=>o.type==='snrack');return r&&[r.x,r.hidden,__g.G.snipe]}));
+await p.evaluate(()=>{__g.G.player.x=150;});await st(3);console.log('snp',await prompt());await p.screenshot({path:D+'l61_rack.png'});
+// walls ring2 built, night -> cart pos
+await p.evaluate(()=>{const G=__g.G;for(const w of G.structs.filter(o=>o.type==='wall')){w.level=2;w.hp=100;}G.player.hp=99;G.day=2;G.phase='night';G.t=1;});await st(3);
+for(let i=0;i<20;i++)await st(30);console.log('cartR',await p.evaluate(()=>Math.round(__g.G.cart.x)));
+await p.evaluate(()=>{__g.G.player.x=__g.G.cart.x+20;});await st(5);await p.screenshot({path:D+'l61_cartR.png'});
+await p.evaluate(()=>{__g.G.cart.pside=-1;});for(let i=0;i<25;i++)await st(30);console.log('cartL',await p.evaluate(()=>Math.round(__g.G.cart.x)));
+await p.evaluate(()=>{__g.G.player.x=__g.G.cart.x+20;});await st(60);await p.screenshot({path:D+'l61_cartL.png'});
+console.log(errs);await b.close();})();

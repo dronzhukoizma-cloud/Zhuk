@@ -414,6 +414,53 @@ function blobSpr(leg,atk,pal){const W=220,H=160,G=158,p=new Pn(W,H,HS*PIXK);p.f=
   p.noise(.14,700+leg);p.vgrad(cy-10,G,-.35);
   const sp=p.done({ax:cx,ay:G+1,white:true,rimA:.24});
   sp.eyes=eyes.map(([x,y])=>[(x-cx)/U*HS,(G+1-y)/U*HS]);sp.eyeR=1.6/U*HS;return sp;}
+// Утопленик: велетенський водолаз у латунному шолом, розбухла рука-клешня, тягне якір на ланцюгу
+function diverSpr(leg,atk){const W=220,H=160,G=158,p=new Pn(W,H,HS*PIXK);p.f=HS;p.pop=1;const R=rng(1300+leg*7+(atk?40:0));
+  const SU='#4d5e57',SD='#33423d',BR='#b5843c',PT='#4f8a70',ph=leg>0?(leg-1)/6*Math.PI*2:0,bob=leg>0?Math.abs(Math.sin(ph))*2.5:0,cx=92;
+  const hipY=G-46-bob;
+  // шланг повітря зі спини — волочиться по підлозі
+  {let x=cx-14,y=G-104-bob;for(let k=0;k<14;k++){const nx=x-4-k*.6,ny=Math.min(G-3,y+7);p.cap(x,y,nx,ny,2.6,2.6,'#3a3632');p.cap(x,y,nx,ny,1,1,'#55504a');x=nx;y=ny;}p.ell(x-2,G-3,3,2,'#2a2622');}
+  // ноги в свинцевих чоботях
+  const legF=(t,dim)=>{p.dim=dim;const hx=cx-2+(dim?-8:6),fx=hx+Math.sin(t)*13,lift=leg>0?Math.max(0,Math.cos(t))*6:0,kx=(hx+fx)/2+5,ky=(hipY+G-8-lift)/2;
+    p.cap(hx,hipY,kx,ky,10,8.5,dim?SD:SU);p.cap(kx,ky,fx,G-10-lift,8.5,7.5,dim?SD:SU);p.ell(kx,ky,6,5,tone(SU,-.12));
+    p.ell(fx+3,G-6-lift,13,6.5,'#2c2b29',{amb:-.05});p.ell(fx+3,G-1.5-lift,13,2,'#6a655c');for(let k=0;k<3;k++)p.dot(fx-5+k*6,G-7-lift,'#8a8478');p.dim=0;};
+  legF(ph+Math.PI,-.3);legF(ph,0);
+  // задня рука тримає ланцюг, якір волочиться
+  p.dim=-.3;const sb=[cx-10,G-94-bob],hb=[cx-26,G-58-bob];p.cap(sb[0],sb[1],cx-20,G-76-bob,8,7,SD);p.cap(cx-20,G-76-bob,hb[0],hb[1],7,6,SD);p.ell(hb[0],hb[1],6,5,'#6b7d73');p.dim=0;
+  {let x=hb[0],y=hb[1];const ax=cx-62-(leg>0?Math.sin(ph)*2:0),ay=G-10;for(let k=0;k<9;k++){const nx=x+(ax-x)/(9-k),ny=y+(ay-y)/(9-k)+(k<5?2.4:-1);p.ell(nx,ny,k%2?2.6:1.8,k%2?1.6:2.4,'#7a7468');p.dot(nx,ny,'#2a2622');x=nx;y=ny;}
+    p.cap(ax,ay-22,ax,ay+4,2.6,2.6,'#6e3e22');p.cap(ax-12,ay-16,ax+12,ay-16,2,2,'#6e3e22');p.ell(ax,ay-25,4,4,'#6e3e22');p.ell(ax,ay-25,1.8,1.8,'#140c08');
+    p.cap(ax,ay+4,ax-14,ay-4,2.6,2,'#7a4626');p.cap(ax,ay+4,ax+14,ay-4,2.6,2,'#7a4626');p.poly([[ax-17,ay-8],[ax-12,ay-3],[ax-18,ay-2]],'#7a4626');p.poly([[ax+17,ay-8],[ax+12,ay-3],[ax+18,ay-2]],'#7a4626');
+    for(let k=0;k<5;k++)p.px(ax-8+R()*16,ay-18+R()*20,'#a8683a',.8);}
+  // тулуб: розбухлий костюм, вантажний пояс
+  const ty=G-72-bob;p.ell(cx+2,ty,27,30,SU,{amb:.02});p.ell(cx+8,ty-18,30,19,SU,{amb:.03});
+  for(const[x,y,r]of[[cx-8,ty+6,9],[cx+14,ty-6,8],[cx+2,ty+16,7]])p.ell(x,y,r,r*.8,tone(SU,.06));
+  for(let i=0;i<5;i++){const x=cx-16+i*9,y=ty+8+R()*14;p.cap(x,y,x+3,y+6,2.2,1.4,'#5c6e48');}
+  p.ell(cx+2,hipY-2,27,6,'#3a2a1e');for(let i=0;i<5;i++)p.ell(cx-16+i*9,hipY-2,3.6,4,'#5a5a58',{amb:-.05});
+  for(let i=0;i<10;i++){const x=cx-18+R()*44,y=ty-28+R()*50;if(p.get(x|0,y|0)){p.ell(x,y,1.6,1.4,'#b8b8a8');p.dot(x,y,'#55574f');}}
+  for(let i=0;i<8;i++){let x=cx-14+R()*36,y=ty-26+R()*40,a=1.4+R()*.4;for(let k=0;k<10;k++){x+=Math.cos(a)*1.3;y+=Math.sin(a)*1.3;if(p.get(x|0,y|0))p.px(x,y,SD,.7);}}
+  // латунний комір і шолом
+  const hx=cx+14,hy=G-112-bob;p.ell(cx+10,G-97-bob,25,8,BR,{amb:.05});for(let i=0;i<8;i++)p.ell(cx-12+i*6.3,G-97-bob+Math.sin(i/7*Math.PI)*-4,1.4,1.4,'#e8c070',{emit:true});
+  p.ell(hx,hy,19,19,BR,{amb:.08});
+  for(let i=0;i<9;i++){const a=R()*6.28,d=R()*15;p.ell(hx+Math.cos(a)*d,hy+Math.sin(a)*d,3+R()*4,2+R()*3,PT,{amb:.02});}
+  p.ell(hx-12,hy-3,4,4,'#7a5a28');p.ell(hx-12,hy-3,2.4,2.4,'#0c1a1c');p.ell(hx+2,hy-17,5,2.5,'#7a5a28');
+  // передній ілюмінатор — тріснуте скло, два холодні вогні
+  p.ell(hx+9,hy+1,10.5,10.5,'#7a5a28');p.ell(hx+9,hy+1,8,8,'#0b1719');
+  for(let k=0;k<4;k++){const a=k*1.57+.4;p.cap(hx+9+Math.cos(a)*9.2,hy+1+Math.sin(a)*9.2,hx+9+Math.cos(a)*11,hy+1+Math.sin(a)*11,1.4,1.4,'#e0b060');}
+  {let x=hx+5,y=hy-5;for(let k=0;k<8;k++){x+=1;y+=1.4-(k>4?2:0);p.px(x,y,'#9fd8d0',.7);}}
+  const eyes=[[hx+6,hy+1],[hx+12,hy+2]];for(const[x,y]of eyes){p.ell(x,y,2,1.7,'#7ee8d8',{emit:true});p.dot(x,y,'#effffc');}
+  // водорості звисають з шолома і плечей
+  for(let i=0;i<7;i++){let x=hx-14+i*5+R()*3,y=hy+6+R()*6;const L=8+R()*14;for(let k=0;k<L;k++){p.ell(x,y,1.3,1.2,i%3?'#3f6b3a':'#5a8a3e');x+=Math.sin(ph+k*.6+i)*.9;y+=1.6;}}
+  // передня рука — розбухла, з кістяною клешнею
+  const sf=[cx+24,G-92-bob],ex=atk?cx+52:cx+40,ey=atk?G-110:G-70-bob,hx2=atk?cx+80:cx+58,hy2=atk?G-120:G-44-bob;
+  p.cap(sf[0],sf[1],ex,ey,10,9,SU);p.ell(ex,ey,9,8,tone(SU,-.06));p.cap(ex,ey,hx2,hy2,13,10,'#5f7a6c',{amb:.03});
+  for(let i=0;i<6;i++){const t=R(),x=ex+(hx2-ex)*t+(R()-.5)*14,y=ey+(hy2-ey)*t+(R()-.5)*12;p.ell(x,y,3+R()*3,2.6+R()*2,i%2?'#8fae96':'#47645a');}
+  for(let i=0;i<4;i++){const x=ex+(hx2-ex)*R(),y=ey+(hy2-ey)*R();if(p.get(x|0,y|0))p.ell(x,y,1.2,1.2,'#7ee8d8',{emit:true});}
+  const cl=atk?[[1,-.3],[1,0],[1,.3]]:[[.4,1],[.7,.8],[.9,.5]];for(const[dx,dy]of cl){const L=atk?20:16;p.cap(hx2,hy2,hx2+dx*L,hy2+dy*L,2.4,1,'#d9d2bc',{amb:-.05});p.cap(hx2+dx*L,hy2+dy*L,hx2+dx*(L+5)+dy*3,hy2+dy*(L+5)-dx*3,1,.4,'#efe8d4',{emit:true});}
+  // крапля води
+  for(let i=0;i<6;i++){const x=cx-20+R()*60,y=G-110+R()*80;if(p.get(x|0,y|0))p.px(x,y,'#a6e2ea',.6);}
+  p.noise(.12,1300+leg);p.vgrad(G-80,G,-.3);
+  const sp=p.done({ax:cx,ay:G+1,white:true,rimA:.24});
+  sp.eyes=eyes.map(([x,y])=>[(x-cx)/U*HS,(G+1-y)/U*HS]);sp.eyeR=1.6/U*HS;return sp;}
 // Каспер під білим простирадлом (думає, що так потвори його не бачать)
 function ghostSpr(leg){const W=48,H=64,cx=24,G=62,p=new Pn(W,H,HS*PIXK);p.f=HS;p.pop=1;const R=rng(950);
   let fa=1.5,fb=-1.5,la=0,lb=0,bob=0;
@@ -1022,7 +1069,7 @@ function build(q){q=q||2;
   S.beret=H('beret',['hold','raim','rrec','hang'],true);
   S.keeper=H('keeper',['hhold','hang'],true);S.keeper.hsw1=[human(ROLES.keeper,0,'hsw1')];S.keeper.hsw2=[human(ROLES.keeper,0,'hsw2')];
   S.overseer=H('overseer',['hang'],true);
-  S.boss5={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false,1)),stand:blobSpr(0,false,1),atk:blobSpr(0,true,1)};
+  S.boss5={walk:[1,2,3,4,5,6].map(l=>diverSpr(l,false)),stand:diverSpr(0,false),atk:diverSpr(0,true)};
   S.driver={pump:[-8,-5.3,-2.7,0,2.7,5.3,8].map(e=>human(ROLES.driver,0,'pump',5,e)),hang:[human(ROLES.driver,0,'hang')],guitar:[0,1].map(e=>human(ROLES.driver,0,'guitar',5,e))};
   S.rift=[0,1,2].map(riftSpr);S.boss2={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false)),stand:blobSpr(0,false),atk:blobSpr(0,true)};S.skel=[0,1,2].map(skelSpr);S.corpse=[0,1].map(corpseSpr);S.web=[0,1].map(webSpr);S.door=doorSpr(false);S.dog={walk:[1,2,3,4,5,6].map(l=>dogSpr(l,false)),stand:dogSpr(0,false),atk:dogSpr(0,true)};
   for(const k in MUTS){S[k]={walk:[],atk:null};for(let l=1;l<=6;l++)S[k].walk.push(mutant(MUTS[k],l,false));S[k].stand=mutant(MUTS[k],0,false);S[k].atk=mutant(MUTS[k],0,true);}
