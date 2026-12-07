@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:540}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.waitForTimeout(1200);
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+await p.evaluate(()=>{__g.start(3);});for(let i=0;i<12;i++)await st(15);await p.evaluate(()=>__g.endTut());for(let i=0;i<6;i++)await st(30);
+await p.evaluate(()=>{const G=__g.G;G.snipe=true;G.structs.find(o=>o.type==='snrack').hidden=false;G.player.x=140;G.player.m=30;G.player.g=30;});await st(5);
+console.log('prompt',await p.evaluate(()=>document.getElementById('prompt').textContent));
+await p.evaluate(()=>{__g.keys.a=true});await st(60);await p.evaluate(()=>{__g.keys.a=false});
+console.log('rack',await p.evaluate(()=>[__g.G.structs.find(o=>o.type==='snrack').rack,__g.G.player.m,__g.G.player.g]));
+for(let i=0;i<20;i++)await st(30);
+console.log('surv',await p.evaluate(()=>JSON.stringify(__g.G.surv.map(s=>[s.role,!!s.sn]))));
+console.log(errs);await b.close();})();
