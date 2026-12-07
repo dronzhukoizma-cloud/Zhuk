@@ -135,6 +135,7 @@ const ROLES={
   guard:  {coat:'#475266',pants:'#343b47',boots:'#1e1a17',head:'helmet',hat:'#4c5a41',belt:'#2a2018',weap:'rifle',vest:'#5a6849'},
   scav:   {coat:'#566f2c',pants:'#4d4535',boots:'#2a221b',head:'cap',hat:'#6e5536',pack:'#7a5a33',belt:'#3a2a1c',weap:'pick',lamp:true},
   kasper: {coat:'#4a4458',pants:'#3a3530',boots:'#221c18',head:'shroom',hood:'#3a3448',belt:'#2a2018',beard:'#9a968a',rag:true,shrooms:true},
+  beret:  {coat:'#4f5a38',pants:'#363b2a',boots:'#1e1a17',head:'beret',hat:'#c0222c',hair:'#2e1c14',belt:'#2a2018',weap:'rifle',vest:'#5f6b45',scarf:'#3d4a2c'},
   driver: {coat:'#40526d',pants:'#2e3542',boots:'#1e1a17',head:'cap',hat:'#2a2f3a',belt:'#2a2018',beard:'#cfcac0',scarf:'#a8a294'}
 };
 const sc=(pts,k)=>pts.map(([x,y])=>[x*k,y*k]);
@@ -238,6 +239,10 @@ function human(o,leg,up,seed,ex){ex=ex||0;
       p.box(hcx+3.6,hcy-4.6,2.6,2.2,'#3a3a3a',{bev:0});p.box(hcx+5.4,hcy-4.2,1.1,1.3,'#fff7c2',{emit:true});}
     if(o.head==='cap'){p.ell(hcx-.5,hcy-1.2,6.6,5.6,o.hat,{ymax:hcy-1});p.ell(hcx+5.5,hcy-1,3.6,1.1,tone(o.hat,-.2));
       if(o.lamp){p.box(hcx-1,hcy-4.5,2.6,1.8,'#3a3a3a',{bev:0});p.px(hcx+1.2,hcy-3.8,'#fff7c2');}}
+    if(o.head==='beret'){// темне волосся до плечей, червоний берет набік
+      p.ell(hcx-4.2,hcy+.4,3.4,5.6,o.hair,{ymax:hcy+6});p.box(hcx-7.6,hcy,3.2,8.4,o.hair,{bev:1});p.ell(hcx+1.6,hcy-2.6,4.6,1.6,o.hair,{ymax:hcy-1.6});
+      p.ell(hcx-1.6,hcy-4,7.4,3.2,o.hat,{ymax:hcy-1.8});p.ell(hcx-5.8,hcy-3.4,3.2,2.6,tone(o.hat,-.1));p.ell(hcx-.6,hcy-2.2,7.6,1,tone(o.hat,-.3));
+      p.box(hcx+1.6,hcy-4.8,1.4,1.4,'#e8c547',{bev:0,emit:true});p.px(hcx+4.4,hcy+3.2,'#a83a3a');}
     if(o.head==='beanie'){p.ell(hcx-.5,hcy-1.2,6.6,6,o.hat,{ymax:hcy-.8});p.box(hcx-7,hcy-1.6,13.5,1.6,tone(o.hat,-.12),{bev:0});}
     if(o.shrooms){// скуйовджене сиве волосся і гриби, що проросли крізь голову та плечі
       for(let i=0;i<7;i++)p.cap(hcx-5+i*1.4,hcy-3.5,hcx-6+i*1.6+Math.sin(i*2.1)*1.5,hcy-7-Math.cos(i*1.7)*1.5,1,.6,'#b8b4a6');
@@ -1007,6 +1012,7 @@ function build(q){q=q||2;
   S.eng=H('eng',['hhold'],true);S.eng.hsw1=[human(ROLES.eng,0,'hsw1')];S.eng.hsw2=[human(ROLES.eng,0,'hsw2')];
   S.scav=H('scav',['pshl','carry'],true);S.scav.psw1=[human(ROLES.scav,0,'psw1')];S.scav.psw2=[human(ROLES.scav,0,'psw2')];
   S.recruit=H('recruit',['hang'],true);S.boss3={walk:[1,2,3,4,5,6].map(l=>boss3Spr(l,false)),stand:boss3Spr(0,false),atk:boss3Spr(0,true)};S.cmdr=[cmdrCorpseSpr()];S.kasper={hang:[0,1,2,3,4,5,6,7,8].map(ghostSpr)};S.idle=H('idle',['hang'],true);
+  S.beret=H('beret',['hold','raim','rrec','hang'],true);
   S.driver={pump:[-8,-5.3,-2.7,0,2.7,5.3,8].map(e=>human(ROLES.driver,0,'pump',5,e)),hang:[human(ROLES.driver,0,'hang')],guitar:[0,1].map(e=>human(ROLES.driver,0,'guitar',5,e))};
   S.rift=[0,1,2].map(riftSpr);S.boss2={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false)),stand:blobSpr(0,false),atk:blobSpr(0,true)};S.skel=[0,1,2].map(skelSpr);S.corpse=[0,1].map(corpseSpr);S.web=[0,1].map(webSpr);S.door=doorSpr(false);S.dog={walk:[1,2,3,4,5,6].map(l=>dogSpr(l,false)),stand:dogSpr(0,false),atk:dogSpr(0,true)};
   for(const k in MUTS){S[k]={walk:[],atk:null};for(let l=1;l<=6;l++)S[k].walk.push(mutant(MUTS[k],l,false));S[k].stand=mutant(MUTS[k],0,false);S[k].atk=mutant(MUTS[k],0,true);}
