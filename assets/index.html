@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v20.9</div>
+  <div class="ver">v21.0</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -688,7 +688,7 @@ function update(dt){
         if(F.dogs>0){F.dogs--;G.muts.push({x:RIFT_X+rand(-3,3),side:1,dog:true,hp:Math.round((1+Math.floor(G.day/6))*DIFF()),speed:rand(46,56),atk:0,walk:0,flee:false,lunge:0});sfx('die');}
         else{F.big--;G.muts.push({x:RIFT_X,side:1,big:true,hp:Math.round((6+Math.floor(G.day/4))*DIFF()),speed:rand(14,17),atk:0,walk:0,flee:false,lunge:0});}}}}
     if(G.bossPending&&G.t>6&&LV().depot&&G.day>=LV().days){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({matka:true,boss:true,big:true,x:bsd*rand(245,265),emerge:1,side:bsd,hp:G.bossHp,max:G.bossHp,speed:0,atk:0,walk:0,flee:false,lunge:0});shake=6;banner(T('МАТКА ПРОРОСТАЄ ','THE MOTHER BREAKS THROUGH ')+(bsd<0?T('ЗЛІВА! Веди вогнеметників 📣','ON THE LEFT! Lead the flamers 📣'):T('СПРАВА! Веди вогнеметників 📣','ON THE RIGHT! Lead the flamers 📣')),'#c084fc',3600);sfx('roar');}
-    if(G.bossPending&&G.t>4&&!(LV().depot&&G.day>=LV().days)){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
+    if(G.bossPending&&G.t>4&&!(LV().depot&&G.day>=LV().days)){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:LV().depot?Math.round(G.bossHp*1.35):G.bossHp,max:LV().depot?Math.round(G.bossHp*1.35):G.bossHp,liner:!!LV().depot,boss:true,big:true,speed:LV().depot?18+G.day*.4:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
   }
   for(const o of G.structs)if(o.type==='turret'&&o.built)updTurret(o,dt);
   if(G.phase==='day')for(const pt of G.patches){pt.t=(pt.t||20)-dt;if(pt.t<=0){pt.t=rand(18,26);if(pt.rem>0&&G.items.filter(i=>Math.abs(i.x-pt.x)<12).length<2){pt.rem--;dropItem('m',pt.x+rand(-4,4),GY-6,rand(-25,25),-60);}}}
@@ -731,6 +731,8 @@ function updCart(dt){
     else{const d=STOP-C.x;if(Math.abs(d)>1){const sp=Math.min(30,Math.abs(d)*1.5);C.x+=sgn(d)*sp*dt;C.wheel+=sgn(d)*sp*dt;C.mv=1;}}}
   else if(C.state==='leaving'){C.t+=dt;const sp=Math.min(110,15+C.t*30);C.x+=sp*dt;C.wheel+=sp*dt;if(C.x>WORLD+40){C.state='away';for(const s of G.surv)if(s.role==='recruit')s.dead=true;}}
 }
+function linerSlam(m,x){shake=Math.max(shake,5);const P=G.player;for(let i=0;i<14;i++)G.fx.push({x:x+rand(-4,4),y:GY-1,vx:rand(-90,90),vy:rand(-40,-8),t:0,life:.5,c:i%2?'#a8a29e':'#c084fc',sz:rand(.4,.8)});dust(x-8,GY-1);dust(x+8,GY-1);
+  if(Math.abs(P.x-x)<30&&P.hitCd<=0&&!P.riding&&!G.inside&&!G.cine){P.hp-=1;P.hitCd=1.3;P.x+=sgn(P.x-x||1)*10;sfx('hurt');blood(P.x,GY-10,4);if(P.hp<=0){P.hp=0;lose();}else if(!G.slamTip){G.slamTip=1;banner(T('Удар кувалди б\'є по підлозі — не стій біля стіни, яку він ламає!','The sledgehammer shakes the floor — don’t stand by the wall he is smashing!'),'#fbbf24',2800);}}}
 function pumpBreak(o,msg){o.down=true;o.hp=0;o.brkT=null;shake=Math.max(shake,3);sfx('thud');for(let i=0;i<12;i++)spark(o.x+rand(-6,6),GY-rand(2,16));for(let i=0;i<8;i++)G.fx.push({x:o.x+rand(-4,4),y:GY-14,vx:rand(-8,8),vy:rand(-14,-6),t:0,life:2,c:'#333',sm:1,sz:1.6,g:-3});banner(msg,'#f87171',2800);}
 function startNight(){
   G.phase='night';G.horde=!!(LV().mil&&G.day===LV().days);G.wave=G.horde||G.day%WAVE_EVERY===0;
@@ -1010,7 +1012,7 @@ function updMut(m,dt){
   if(LV().water&&!m.flee&&!(m.sub>0)){const pu=G.structs.find(o=>o.type==='pump'&&o.level>0&&!o.down&&!o.pending&&sgn(o.x)===sgn(m.x)&&Math.abs(o.x-m.x)<reach+4&&(!wall||Math.abs(o.x-m.x)<Math.abs(wall.x-m.x)));
     if(pu){m.walk=0;if(m.atk<=0){m.atk=m.boss?1.6:1.1;m.lunge=.15;pu.hp=(pu.hp==null?PUMP_HP:pu.hp)-1;spark(pu.x+rand(-4,4),GY-rand(4,14));sfx(m.boss?'thud':'hit');if(pu.hp<=0)pumpBreak(pu,T('Тварюки розбили насос! Лагодь 🔧 (2🍄 1⚙️)','Creatures smashed a pump! Fix it 🔧 (2🍄 1⚙️)'));}return;}}
   if(wall&&Math.abs(wall.x-m.x)<reach){
-    m.walk=0;if(m.atk<=0){m.atk=m.boss?1.6:m.dog?.7:1;m.lunge=.15;wall.hp-=m.boss?30:m.big?14:m.dog?3:5;if(m.boss)shake=Math.max(shake,2.5);dust(wall.x+m.side*3,GY-rand(4,14));sfx(m.boss?'thud':'hit');
+    m.walk=0;if(m.atk<=0){m.atk=m.boss?1.6:m.dog?.7:1;m.lunge=.15;wall.hp-=m.boss?(m.liner?36:30):m.big?14:m.dog?3:5;if(m.boss)shake=Math.max(shake,2.5);if(m.liner)linerSlam(m,wall.x);dust(wall.x+m.side*3,GY-rand(4,14));sfx(m.boss?'thud':'hit');
       if(wall.hp<=0){wall.hp=0;wall.level=0;wall.pending=false;for(let i=0;i<14;i++)G.fx.push({x:wall.x,y:GY-10,vx:rand(-60,60),vy:rand(-90,-20),t:0,life:1,c:'#78716c'});banner(T('Барикада впала!','Barricade fell!'),'#f87171',1400);shake=4;}}
     return;
   }
