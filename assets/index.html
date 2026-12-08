@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v20.6</div>
+  <div class="ver">v20.7</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -2044,8 +2044,10 @@ function drawInside(){const c=ctx,T0=VY0,now=performance.now(),P=G.player;
 const TRANSIENT=['claim','job','item','room','payObj','pile','op','opT'];
 function save(){try{if(!G||G.over||G.ending)return;
   const data=JSON.stringify(G,(k,v)=>{if(TRANSIENT.includes(k))return undefined;if(k==='members')return v.map(m=>G.surv.indexOf(m));if(['fly','fx','trac','flash'].includes(k))return [];return v;});
-  localStorage.setItem(SAVE_KEY,data);}catch(e){}}
-function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return false;const g=JSON.parse(t);
+  JSON.parse(data);try{localStorage.setItem(SAVE_KEY,data);}catch(e){}try{if(window.AndroidStore)AndroidStore.put(SAVE_KEY,data);}catch(e){}}catch(e){}}
+function saveTexts(){const a=[];try{if(window.AndroidStore){const t=AndroidStore.get(SAVE_KEY);if(t)a.push(t);}}catch(e){}try{const t=localStorage.getItem(SAVE_KEY);if(t&&!a.includes(t))a.push(t);}catch(e){}return a;}
+function loadSave(){for(const t of saveTexts())if(loadSaveT(t))return true;return false;}
+function loadSaveT(t){try{if(!t)return false;const g=JSON.parse(t);if(!g||!g.structs||!g.surv||!g.player)return false;
   if(!g.structs.some(o=>o.type==='plate'))g.structs.push({type:'plate',x:22,pending:false,prog:0});
   for(const o of g.structs){if(o.type==='turret'&&o.lv==null)o.lv=o.built?1:0;if(o.type==='core'&&o.armorLv==null){o.armorLv=0;o.armor=0;}if(o.type==='plate'&&o.prog==null){o.pending=false;o.prog=0;}}
   {const c0=g.structs.find(o=>o.type==='core');if(c0&&c0.hp==null)c0.hp=50+30*c0.level;}
@@ -2054,7 +2056,7 @@ function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return fals
   for(const s of g.surv){if(s.inside){s.inside=false;s.dig=0;}s.claim=s.job=s.item=s.room=null;s.follow=false;}
   for(const it of g.items)it.claim=null;
   g.inside=false;g.cine=null;g.cmdrFall=null;g.payObj=null;g.tut=null;g.fly=[];g.fx=[];g.trac=[];g.flash=[];G=g;NGP=!!g.ngp;camX=G.player.x-W/2;lvClass();showTut();return true;}catch(e){return false;}}
-function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}try{if(window.AndroidStore)AndroidStore.del(SAVE_KEY);}catch(e){}}
 function progKey(){return PROG_KEY+(NGP?'_ngp':'');}
 function prog(){try{return JSON.parse(localStorage.getItem(progKey()))||{unlocked:0};}catch(e){return{unlocked:0};}}
 function progN(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{unlocked:0};}catch(e){return{unlocked:0};}}
@@ -2107,7 +2109,7 @@ function progN(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{unlocke
 })();
 function gfxLabel(){const b=$('bGfx');if(b)b.textContent=['✨ '+T('Графіка: проста','Graphics: simple'),'✨ '+T('Графіка: гарна','Graphics: nice'),'✨ '+T('Графіка: епік','Graphics: epic')][FXQ];}
 function refreshMenu(){gfxLabel();{const nb=$('bNGP');if(nb)nb.style.display=progN().unlocked>=6?'':'none';}{const mt=$('menuTime');if(mt)mt.textContent=TM.run>1?timeLine():'';}
-  let _sv=null;try{_sv=localStorage.getItem(SAVE_KEY);}catch(e){}
+  let _sv=saveTexts().length>0;
   $('bEnd').style.display=prog().unlocked>0?'':'none';$('bEnd').textContent=T('🎬 Фінали','🎬 Endings');
   $('bLoad').style.display=_sv&&!(G&&!G.over&&$('bResume').style.display==='')?'':'none';
   $('menuSub').innerHTML=T(`Метро. Темрява. Потвори з тунелів.<br>Протримайся ${LEVELS[0].days} днів.`,`Metro. Darkness. Creatures from the tunnels.<br>Hold out for ${LEVELS[0].days} days.`);
