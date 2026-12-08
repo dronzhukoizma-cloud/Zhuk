@@ -662,7 +662,7 @@ function coreSpr(lv){const W=128,H=172,G=171,p=new Pn(W,H),R=rng(400+lv);
   for(let i=0;i<7;i++){const x=18+R()*(bw-8);p.cap(x,G-50,x+.5,G-40+R()*8,.7,.4,RUST,{amb:-.12});}
   // маховик
   p.ell(40,G-25,14,14,ML);p.ell(40,G-25,12.8,12.8,'#26292e');p.ell(40,G-25,10.6,10.6,'#121417',{emit:true});
-  for(let i=0;i<10;i++){const a=i/10*6.283;p.ell(40+Math.cos(a)*13.2,G-25+Math.sin(a)*13.2,.9,.9,'#c0c7d0');}
+  for(let i=0;i<10;i++){const a=i/10*6.283;p.ell(40+Math.cos(a)*13.2,G-25+Math.sin(a)*13.2,.9,.9,'#5d646d');}
   // циліндри зверху
   const nc=lv>=2?4:3;for(let i=0;i<nc;i++){const x=16+i*(bw-4)/nc;p.box(x,G-62,(bw-4)/nc-2,10,'#5c636c',{bev:2});p.box(x+1,G-64,(bw-4)/nc-4,2,'#3a3f45',{bev:0});p.dot(x+2,G-59,'#c0c7d0');}
   // пульт праворуч
@@ -726,7 +726,7 @@ function barracksSpr(lv){const p=new Pn(112,104),R=rng(61);
 function plateRackSpr(n){const p=new Pn(40,56);p.box(4,50,32,6,'#3a3632',{bev:1});p.box(6,10,3,42,'#4a3220',{bev:1});p.box(31,10,3,42,'#4a3220',{bev:1});p.box(6,10,28,3,'#4a3220',{bev:1});
   for(let i=0;i<n;i++)p.rpoly(20,32,.12-i*.1,[[-11,-17],[11,-17],[11,17],[-11,17]],['#363c45','#3f4650','#48505b'][i],{noise:.14});
   for(let i=0;i<n;i++){const a=.12-i*.1;for(let k=0;k<3;k++){const dy=-8+k*8;p.line(20-9*Math.cos(a)-dy*Math.sin(a),32-9*Math.sin(a)+dy*Math.cos(a),20+9*Math.cos(a)-dy*Math.sin(a),32+9*Math.sin(a)+dy*Math.cos(a),'#262a30',1,.8);}p.ell(20+6*Math.cos(a),40+6*Math.sin(a),3,2,'#7a3e1e',{noise:.2});}
-  for(let i=0;i<n;i++){const a=.12-i*.1;for(const[dx,dy]of[[-8,-14],[8,-14],[-8,14],[8,14]])p.ell(20+dx*Math.cos(a)-dy*Math.sin(a),32+dx*Math.sin(a)+dy*Math.cos(a),.9,.9,'#c9d1db');}
+  for(let i=0;i<n;i++){const a=.12-i*.1;for(const[dx,dy]of[[-8,-14],[8,-14],[-8,14],[8,14]])p.ell(20+dx*Math.cos(a)-dy*Math.sin(a),32+dx*Math.sin(a)+dy*Math.cos(a),.9,.9,'#646b74');}
   if(!n){p.box(10,44,20,6,'#2a2c30',{bev:1});}
   return p.done({ay:56});}
 // грибна ферма: ящики з ґрунтом, гриби світяться; рів. 2 — УФ-лампи й бочка з водою
@@ -834,7 +834,7 @@ function turretSpr(rec,lv){lv=lv||1;const p=new Pn(72,76),M='#4b5563';
   p.box(14,38,9,4,'#3a2a1a',{bev:1});p.cap(16,42,14,50,.9,.9,'#2a2e33');
   // щиток
   p.poly([[40,24],[46,22],[46,58],[40,56]],lv>=2?'#59616b':'#4f5660',{n:[-.4,-.2,1]});p.box(42,38,3,3,'#121316',{bev:0});
-  for(const y of[27,52])p.ell(43,y,.9,.9,'#a8b0ba');
+  for(const y of[27,52])p.ell(43,y,.9,.9,'#5d646d');
   // стрічка з набоями й ящик
   p.box(24,48,10,8,'#4a5a2a',{bev:1});p.box(25,49,8,1.5,'#6a7a3a',{bev:0});
   for(let i=0;i<5;i++)p.box(27+i*1.6,44+Math.sin(i)*1,1,3,'#d4a72c',{bev:0});
