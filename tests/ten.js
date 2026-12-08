@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:900,height:420},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));const D='/tmp/claude-0/s/385024587255/scratchpad/';
+await p.goto('file:///home/user/laststation/assets/index.html');await p.evaluate(()=>{localStorage.setItem('ls_lang','en');localStorage.setItem('laststation_progress',JSON.stringify({unlocked:6}));localStorage.setItem('laststation_journal','{"p":1}');});await p.reload();await p.waitForTimeout(1200);
+await p.screenshot({path:D+'en_menu.png'});
+await p.click('#bHelp');await p.waitForTimeout(300);await p.screenshot({path:D+'en_help.png'});await p.click('#bHelpClose');
+const st=async(n)=>p.evaluate(n=>{const g=window.__g;for(let i=0;i<n;i++)g.update(1/30);g.render();},n);
+await p.evaluate(()=>__g.start(4));await st(30);for(let i=0;i<40&&await p.evaluate(()=>__g.G.player.riding);i++)await st(15);await p.evaluate(()=>__g.endTut());
+await p.evaluate(()=>{__g.G.player.x=-150;});await st(60);await p.screenshot({path:D+'en_l5.png'});
+await p.evaluate(()=>__g.playCredits(false,()=>{}));await p.waitForTimeout(9000);await p.screenshot({path:D+'en_cr.png'});
+console.log(errs);await b.close();})();

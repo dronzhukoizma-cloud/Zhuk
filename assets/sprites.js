@@ -881,7 +881,7 @@ function doorSpr(full){const p=new Pn(96,160);
   else{p.rpoly(48,80,.18,[[-38,-4],[38,-4],[38,4],[-38,4]],'#5c3a1e',{noise:.15});p.rpoly(48,118,-.2,[[-38,-4],[38,-4],[38,4],[-38,4]],'#5c3a1e',{noise:.15});}
   p.box(78,36,12,124,'#4a3f36',{bev:2});p.box(80,96,3,4,'#a1a1aa',{bev:0});
   p.box(4,0,88,24,'#1f2a3a',{bev:2});p.box(6,2,84,20,'#2f4560',{bev:1});
-  const d=p.done({ay:160});const g=d.r.getContext('2d');g.scale(d.k,d.k);g.fillStyle='#d6d3d1';g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('СЛУЖБОВЕ',48,13);
+  const d=p.done({ay:160});const g=d.r.getContext('2d');g.scale(d.k,d.k);g.fillStyle='#d6d3d1';g.font="bold 12px 'Russo',monospace";g.textAlign='center';g.textBaseline='middle';let _en=false;try{_en=localStorage.getItem('ls_lang')==='en';}catch(e){}g.fillText(_en?'STAFF ONLY':'СЛУЖБОВЕ',48,13);
   d.l=d.r;return d;}
 function mushSpr(i){const R=rng(50+i),p=new Pn(32,36);const h=9+R()*13,cw=7+R()*5;
   p.cap(16,35,16+R()*2-1,35-h,2,1.6,'#e7e2d6');
@@ -972,8 +972,8 @@ function weedSpr(v){const R=rng(400+v),p=new Pn(32,24);for(let i=0;i<7;i++){let 
   return p.done({ay:24});}
 function signSpr(txt){const p=new Pn(320,60);p.box(0,0,320,60,'#1a2433',{bev:3});p.box(6,6,308,48,'#e6e1d3',{bev:2,n:.04});
   p.ell(32,30,17,17,'#2a5f8a');p.ell(32,30,13,13,'#e6e1d3',{emit:true});
-  const s=p.done({outline:false});const g=s.r.getContext('2d');g.fillStyle='#2a5f8a';g.font='bold 22px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('7',32,31);
-  g.fillStyle='#1c1917';g.font='bold 30px monospace';g.fillText(txt,180,31);return s;}
+  const s=p.done({outline:false});const g=s.r.getContext('2d');g.fillStyle='#2a5f8a';g.font="bold 22px 'Russo',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('7',32,31);
+  g.fillStyle='#1c1917';g.font="bold 30px 'Russo',monospace";g.fillText(txt,180,31);return s;}
 function ceilSpr(){const W=320,H=36,p=new Pn(W,H),R=rng(55);p.box(0,0,W,H,'#18161b',{bev:0,n:.15});
   for(let x=0;x<W;x+=80){p.box(x,0,10,H,'#24212a',{bev:2});}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)p.px(x,y,'#000',.5*(1-y/H));
@@ -1086,5 +1086,5 @@ function build(q){q=q||2;
   S.buildMs=performance.now()-t0;
   return S;
 }
-window.ART={U,build,ROLES,MUTS,Pn,shroomBossSpr};
+window.ART={U,build,ROLES,MUTS,Pn,shroomBossSpr,doorSpr};
 })();
