@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v20.0</div>
+  <div class="ver">v20.1</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -252,7 +252,7 @@ const T=(u,e)=>LANG==='en'?e:u;
 /* ================= setup ================= */
 let SC=4;const GY=150,VH=90,VY0=GY-70,WORLD=1120,LS=1,WAVE_EVERY=6;
 const LEVELS=[{name:T('Станція «Остання»','Last Station'),sign:'TERMINUS',days:20,boss:[7,14,20],diff:1,start:{m:14,g:0},tint:null,tut:true,cartStay:true},
-  {name:T('Безіменна','Nameless'),sign:'???',days:15,boss:[8,14],diff:1.1,start:{m:12,g:6},tint:'rgba(30,60,30,.13)',tut:true,ab:true,boss2:true,id:2,partsKuz:true},
+  {name:T('Безіменна','Nameless'),sign:'???',days:15,boss:[8,14,15],diff:1.1,start:{m:12,g:6},tint:'rgba(30,60,30,.13)',tut:true,ab:true,boss2:true,id:2,partsKuz:true},
   {name:T('Зарічна','Zarichna'),sign:T('ЗАР Ч А','ZAR CH A'),days:14,boss:[5,14],diff:1.2,start:{m:16,g:4},tint:'rgba(50,30,60,.13)',tut:true,ab:true,ruin:true,spores:true,id:3,genFix:{m:4,g:4}},
   {name:T('Бастіон','Bastion'),sign:T('БАСТІОН','BASTION'),days:10,boss:[],diff:1.4,start:{m:18,g:8},tint:'rgba(40,52,32,.16)',tut:true,ab:true,mil:true,id:4,genFix:{m:5,g:5}},
   {name:T('Водосховище','Reservoir'),sign:T('ВОДОСХОВИЩЕ','RESERVOIR'),days:12,boss:[6,12],diff:1.5,start:{m:20,g:10},tint:'rgba(20,60,80,.18)',tut:true,ab:true,water:true,id:5,genFix:{m:5,g:5}},
@@ -605,7 +605,7 @@ function update(dt){
     G.t+=dt;
     const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
     // 1-й рівень, остання ніч: світанок не настане, поки Громило живий
-    if(G.t>=len&&G.phase==='night'&&G.lvl===0&&G.day===LV().days&&(G.bossPending||G.muts.some(m=>m.boss&&!m.dead&&!m.flee))){G.t=len-.01;if(!G.bossHold){G.bossHold=1;banner(T('Світанку не буде, поки ГРОМИЛО живий!','No dawn while THE BRUTE lives!'),'#f87171',2600);}}
+    if(G.t>=len&&G.phase==='night'&&!RETREAT()&&!LV().mil&&G.day===LV().days&&LV().boss.includes(G.day)&&(G.bossPending||G.muts.some(m=>m.boss&&!m.dead&&!m.flee))){G.t=len-.01;if(!G.bossHold){G.bossHold=1;banner(T('Світанку не буде, поки ','No dawn while ')+bossName()+T(' живий!',' lives!'),'#f87171',2600);}}
     if(G.t>=len){G.t=0;if(G.phase==='day')startNight();else startDay();if(G.over)return;}
   }
   updTut();
@@ -673,7 +673,7 @@ function update(dt){
       if(G.spawnT<=0){G.spawnT=rand(1.2,3.2)/(1+G.day*.08)/(G.horde?2.6:G.wave?1.6:1)/(G.ngp?1.35:1);
         const side=G.spawnL&&(!G.spawnR||Math.random()<.5)?-1:1;if(side<0)G.spawnL--;else G.spawnR--;
         const big=G.day>=(G.ngp?2:3)&&Math.random()<.12+G.day*.016+(G.horde?.12:0)+(G.ngp?.08:0);
-        const hs=LV().mil?MILHOLES.filter(h=>sgn(h)===side):LV().water&&G.water>=1.2?[side*rand(420,1000)]:null,hx=hs?hs[ri(0,hs.length-1)]:side*(WORLD+10);
+        const hs=LV().mil?MILHOLES.filter(h=>sgn(h)===side):LV().water&&G.water>=1.2?[side*rand(420,1000)]:null,hx=hs?hs[ri(0,hs.length-1)]:side*rand(540,700);
         G.muts.push({x:hx,emerge:hs?1:0,side,hp:Math.round(((big?7:2)+Math.floor(G.day/3))*DIFF()),big,speed:(big?rand(13,17):Math.min(44,rand(22,30)+G.day*.4))*(G.ngp?1.12:1),atk:0,walk:0,flee:false,lunge:0});}}
     if(G.spore){const Sp=G.spore;Sp.t+=dt;Sp.x-=Sp.side*9*dt;if(Sp.t>30||Math.abs(Sp.x)<20&&Sp.t>18)G.spore=null;
       else for(const q of G.surv)if(!q.gone&&q.role!=='kasper'&&q.role!=='recruit'&&!(q.climb>0)&&Math.abs(q.x-Sp.x)<20){if(!(q.daze>0))puff(q.x,GY-14,'#9b5de5');q.daze=Math.max(q.daze||0,4);}}
@@ -684,7 +684,7 @@ function update(dt){
         if(F.dogs>0){F.dogs--;G.muts.push({x:RIFT_X+rand(-3,3),side:1,dog:true,hp:Math.round((1+Math.floor(G.day/6))*DIFF()),speed:rand(46,56),atk:0,walk:0,flee:false,lunge:0});sfx('die');}
         else{F.big--;G.muts.push({x:RIFT_X,side:1,big:true,hp:Math.round((6+Math.floor(G.day/4))*DIFF()),speed:rand(14,17),atk:0,walk:0,flee:false,lunge:0});}}}}
     if(G.bossPending&&G.t>6&&LV().depot){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({matka:true,boss:true,big:true,x:bsd*rand(245,265),emerge:1,side:bsd,hp:G.bossHp,max:G.bossHp,speed:0,atk:0,walk:0,flee:false,lunge:0});shake=6;banner(T('МАТКА ПРОРОСТАЄ ','THE MOTHER BREAKS THROUGH ')+(bsd<0?T('ЗЛІВА! Веди вогнеметників 📣','ON THE LEFT! Lead the flamers 📣'):T('СПРАВА! Веди вогнеметників 📣','ON THE RIGHT! Lead the flamers 📣')),'#c084fc',3600);sfx('roar');}
-    if(G.bossPending&&G.t>4){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({x:LV().water?bsd*560:bsd*640,emerge:LV().water?1:0,side:bsd,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
+    if(G.bossPending&&G.t>4){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
   }
   for(const o of G.structs)if(o.type==='turret'&&o.built)updTurret(o,dt);
   if(G.phase==='day')for(const pt of G.patches){pt.t=(pt.t||20)-dt;if(pt.t<=0){pt.t=rand(18,26);if(pt.rem>0&&G.items.filter(i=>Math.abs(i.x-pt.x)<12).length<2){pt.rem--;dropItem('m',pt.x+rand(-4,4),GY-6,rand(-25,25),-60);}}}
@@ -735,6 +735,10 @@ function startNight(){
   G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!LV().boss.includes(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
   if(kas)setTimeout(()=>{if(!G||G.over||G.phase!=='night')return;const t=G.bossPending?(G.bossSide<0?T('Каспер: гриби шепочуть… ВОНО йде ЗЛІВА! Зліва!','Kasper: the mushrooms whisper… IT comes from the LEFT! Left!'):T('Каспер: гриби шепочуть… ВОНО йде СПРАВА! Справа!','Kasper: the mushrooms whisper… IT comes from the RIGHT! Right!')):G.spore?T('Каспер: гриби сьогодні дихають! Тримайтеся подалі від фіолетового туману!','Kasper: the mushrooms breathe tonight! Keep away from the purple fog!'):G.spawnL>G.spawnR*1.4?T('Каспер: зліва! Їх більше зліва, я чую, як вони шкребуть!','Kasper: left! More of them on the left, I hear them scratching!'):G.spawnR>G.spawnL*1.4?T('Каспер: справа! Справа шкребуть!','Kasper: right! Scratching on the right!'):T('Каспер: звідусіль… вони звідусіль…','Kasper: from everywhere… they come from everywhere…');banner(t,'#c4b5fd',3200);babble(t,rand(90,230),18);},2600);
   G.rift=null;if(G.day===5||G.day===7||G.wave||(G.day>=13&&G.day%2===1)){G.rift={t:0,st:0,dogs:2+Math.floor(G.day/3)+(G.wave?2:0),big:G.day>=7?1:0,dt:0};}
+  // випадковий бос (не на Зарічній — там смерть боса веде сюжет, і не в Депо — там Матка)
+  const RB=[.12,.14,0,.12,.1,0][G.lvl]||0;
+  if(!LV().boss.includes(G.day)&&RB&&G.day>=4&&!G.wave&&!G.horde&&G.day<LV().days&&!G.muts.some(m=>m.boss&&!m.dead)&&Math.random()<RB){G.bossPending=true;G.bossSide=Math.random()<.5?-1:1;G.bossHp=Math.round(90*DIFF()*.7*(G.ngp?1.2:1));G.bossRand=1;
+    setTimeout(()=>{if(G&&G.phase==='night')banner(T('Несподівано! З тунелю чути ','Out of nowhere! From the tunnel you hear ')+bossName(),'#f87171',2600);},2600);}
   if(LV().boss.includes(G.day)){G.bossPending=true;G.bossSide=G.lvl>=2&&Math.random()<.5?-1:1;G.bossHp=Math.round(90*DIFF()*(1+LV().boss.indexOf(G.day)*.5)*(LV().depot?1.15:1)*(G.ngp?1.2:1));}
   banner(G.horde?T(`Остання ніч: ОРДА! Тримайтеся до світанку!`,`Last night: THE HORDE! Hold until dawn!`):G.wave?T(`Ніч ${G.day}: ВЕЛИКА ХВИЛЯ`,`Night ${G.day}: BIG WAVE`):G.bossPending?T(`Ніч ${G.day}: земля тремтить…`,`Night ${G.day}: the ground trembles…`):T(`Ніч ${G.day}: вони йдуть`,`Night ${G.day}: they are coming`),G.wave||G.bossPending?'#f87171':'#93c5fd');sfx('night');
 }
