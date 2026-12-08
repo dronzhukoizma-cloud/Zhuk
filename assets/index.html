@@ -107,12 +107,12 @@ html,body{font-family:'Russo','Courier New',monospace}
 }
 
 #journal{justify-content:flex-start;background:radial-gradient(ellipse at 50% 0,#2a1a0a,#050403 70%)}#journal h1{margin-top:6px}#journal .sub{margin-bottom:6px}
-#jList{width:min(760px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;text-align:left}
+#jList,#aList{width:min(760px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;text-align:left}
 #jList .jh{grid-column:1/-1}
 #jList .jh{font-family:'Pix',monospace;font-size:10px;color:#f59e0b;letter-spacing:2px;margin:8px 0 2px;border-bottom:1px solid #78350f;padding-bottom:5px}
-#jList button{min-width:0;width:100%;margin:0;text-align:left;font-size:12.5px;padding:7px 11px;border-width:1px;display:flex;justify-content:space-between;gap:10px}
-#jList button.lk{opacity:.4;filter:grayscale(1)}
-#jList button small{opacity:.6;font-size:11px;white-space:nowrap}
+#jList button,#aList button{min-width:0;width:100%;margin:0;text-align:left;font-size:12.5px;padding:7px 11px;border-width:1px;display:flex;justify-content:space-between;gap:10px}
+#jList button.lk,#aList button.lk{opacity:.4;filter:grayscale(1)}
+#jList button small,#aList button small{opacity:.6;font-size:11px;white-space:nowrap}
 #intro{position:fixed;inset:0;z-index:30;background:#000;display:none}
 #intro.on{display:flex;flex-direction:column;align-items:center}
 #introC{flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated}
@@ -136,6 +136,12 @@ body.lv5 #dlg{border-color:#2f8fa0;box-shadow:0 0 18px rgba(80,200,220,.25)}body
 #crIn .prod small{display:block;font-family:'Russo',sans-serif;font-size:13px;letter-spacing:6px;color:#e7e5e4;opacity:.8;margin-bottom:4px}
 #crSkip{position:absolute;right:12px;bottom:12px;font-family:inherit;font-weight:bold;font-size:13px;padding:7px 14px;border-radius:6px;border:1px solid #a16207;background:rgba(66,32,6,.8);color:#fde68a}
 #choice{background:rgba(5,5,8,.93)}
+#achO{justify-content:flex-start;background:radial-gradient(ellipse at 50% 0,#2a1a0a,#050403 70%)}#achO h1{margin-top:6px}
+#aList button{cursor:default}#aList button span b{display:block;color:#fde68a;font-size:13px}#aList button span i{font-style:normal;opacity:.75;font-size:11.5px}
+#achT{position:fixed;left:50%;top:10px;transform:translate(-50%,-140%);z-index:60;background:linear-gradient(#4a2a08,#2a1604);border:2px solid #f59e0b;border-radius:10px;padding:8px 16px 8px 12px;color:#fde68a;font-weight:bold;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:90vw}
+#achT.on{transform:translate(-50%,0)}#achT .tr{font-size:24px}#achT small{display:block;font-size:11px;color:#e7e5e4;opacity:.8;font-weight:normal}
+#hTime{position:fixed;left:14px;top:52px;z-index:6;font:bold 11px 'Russo',sans-serif;color:#e7e5e4;opacity:.55;text-shadow:0 1px 2px #000;pointer-events:none;display:none}
+#menuTime{font-size:13px;color:#fbbf24;opacity:.85;margin-top:4px;min-height:1em}
 </style>
 </head>
 <body>
@@ -168,16 +174,16 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   <div class="tag" id="menuTag">◆ МЕТРО · РІК НУЛЬОВИЙ ◆</div>
   <h1><span class="t1">ОСТАННЯ</span><span class="t2">СТАНЦІЯ</span></h1>
   <div class="rule"></div>
-  <div class="sub" id="menuSub">Метро. Темрява. Потвори з тунелів.</div>
+  <div class="sub" id="menuSub">Метро. Темрява. Потвори з тунелів.</div><div id="menuTime"></div>
   <div class="mb">
   <button id="bResume" style="display:none">Продовжити</button>
   <button id="bLoad" style="display:none">Завантажити збереження</button>
   <button id="bStart">Нова гра</button>
   <button id="bHelp">Як грати</button>
   </div>
-  <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bMusic">♪ Музика: увімк.</button></div>
+  <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v18.2</div>
+  <div class="ver">v18.3</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -190,6 +196,13 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   <button id="bNoteClose" style="margin-top:18px">Закрити</button>
 </div>
 <div class="ov" id="choice"><div id="chT" style="max-width:min(620px,88vw);font-size:17px;line-height:1.45;margin-bottom:16px;color:#e7e5e4"></div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="chA"></button><button id="chB"></button></div></div>
+<div class="ov" id="achO">
+  <h1 style="font-size:28px" id="aH">ДОСЯГНЕННЯ</h1>
+  <div class="sub" id="aSub"></div>
+  <div id="aList"></div>
+  <button id="bABack" style="margin-top:10px">Назад</button>
+</div>
+<div id="achT"></div><div id="hTime"></div>
 <div class="ov" id="journal">
   <h1 style="font-size:28px" id="jH">ЗАПИСИ</h1>
   <div class="sub" id="jSub"></div>
@@ -281,7 +294,7 @@ function applyLang(){const en=LANG==='en';
   set('#cards h1',0,'RESEARCH');set('#cards .sub',0,'Choose one upgrade');
   set('#menu h1',0,'<span class="t1">LAST</span><span class="t2">STATION</span>',1);set('#menuTag',0,'◆ METRO · YEAR ZERO ◆');set('#bResume',0,'Continue');set('#bLoad',0,'Load save');set('#bStart',0,'New game');set('#bHelp',0,'How to play');
   set('#levels h1',0,'CHOOSE STATION');set('#mapH',0,'METRO MAP');set('#bMapBack',0,'Back');set('#bNoteClose',0,'Close');set('#bLvBack',0,'Back');set('#bHelpClose',0,'Got it');
-  set('#bJour',0,'📜 Records');set('#jH',0,'RECORDS');set('#bJBack',0,'Back');set('#bIntroN',0,'Next ▸');set('#bIntroS',0,'Skip');set('#bNext',0,'Next station ➜');set('#bKeep',0,'🚂 Stay the night');set('#bEnd',0,'🎬 Ending');set('#bAgain',0,'Again');set('#bMenu',0,'Menu');
+  set('#bJour',0,'📜 Records');set('#bAch',0,'🏆 Achievements');set('#aH',0,'ACHIEVEMENTS');set('#bABack',0,'Back');set('#jH',0,'RECORDS');set('#bJBack',0,'Back');set('#bIntroN',0,'Next ▸');set('#bIntroS',0,'Skip');set('#bNext',0,'Next station ➜');set('#bKeep',0,'🚂 Stay the night');set('#bEnd',0,'🎬 Ending');set('#bAgain',0,'Again');set('#bMenu',0,'Menu');
   set('#rules',0,`<p><b>◀ ▶</b> walk. <b>Hold 🍄</b>: pay for whatever is nearby. If you run short, let go or step away and your payment comes back. The <b>pistol</b> fires, 6 rounds.</p>
 <p><b>Resources:</b> 🍄 mushrooms pay for people, tools, building and rations, ⚙️ gears for upgrades, 🧪 jars for research.</p>
 <p>Kuzma’s <b>handcar</b> arrives every morning. A recruit costs from 2 🍄 and gets pricier over time. Every morning the station eats <b>rations</b>: 1 🍄 per 3 people. If there are not enough mushrooms, people leave.</p>
@@ -358,6 +371,7 @@ function newGame(lvl){
     G.structs.push({type:'turret',x:x-s*13,side:s,ring,built:false,lv:0,pending:false,prog:0,cd:0});
     G.structs.push({type:'trap',x:x+s*28,side:s,ring,armed:false});}
   if(L.ab)setupAbandoned();
+  if(lvl===1&&!jGet().book)G.structs.push({type:'book',x:-1062});
   for(const o of G.structs)o.paid={m:0,g:0,j:0};
   if(!L.ab||L.ruin||L.water)cartRecruits(2);
   if(L.depot)G.cart.intro=true;
@@ -450,6 +464,7 @@ function wallMax(w){const L=Math.min(3,core().level);return w.ring===2?(L>=2?L:0
 function targetInfo(o){
   if(o.role==='kasper')return{act:()=>talkKasper(o),label:G.kasp&&G.kasp.afterPetro===1?T('Каспер сидить біля тіла Петра: підійти ❗','Kasper sits by Petro’s body: go to him ❗'):kStoryReady()?T('Каспер щось бурмоче: послухати ❗','Kasper is muttering: listen ❗'):T('Каспер: поговорити','Kasper: talk')};
   if(o.hidden)return null;
+  if(o.type==='book')return{act:()=>readBook(o),label:T('Стара книжка в пилюці: підняти','An old book in the dust: pick up')};
   if(o.type==='hatch'){if(o.open)return{label:o.n===1?T('Гермодвері №1: відчинено — шлях до інших станцій','Blast door #1: open — the way to other stations'):T('Гермодвері №2: відчинено — шлях на північ вільний','Blast door #2: open — the way north is clear')};
     if(o.pending)return{label:T('Гермодвері: інженери зламують замок','Blast door: engineers are cracking the lock')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};
     return{label:T('Гермодвері: відчиняються лише ззовні. Інженери шукають спосіб…','Blast door: opens only from outside. Engineers are looking for a way…')};}
@@ -693,7 +708,7 @@ function startNight(){
 }
 function startDay(){
   let msgX='';
-  G.phase='day';G.day++;G.wave=false;G.spawnL=G.spawnR=0;G.spore=null;
+  G.phase='day';G.day++;if(G.day>=2)ach('night1');if(popNow()>=12)ach('pop12');G.wave=false;G.spawnL=G.spawnR=0;G.spore=null;
   for(const m of G.muts)if(!m.boss||RETREAT())m.flee=true;
   if(G.rift)G.rift.closing=1;
   if(G.day>LV().days){if(LV().mil){const H2=G.structs.find(o=>o.type==='hatch'&&o.n===2);if(H2&&!H2.open){H2.open=true;H2.pending=false;}}if(LV().ruin&&G.kasp&&G.kasp.afterPetro===1&&G.surv.some(s=>s.role==='kasper')){G.day=LV().days;G.waitKasp=true;G.t=10;for(const m of G.muts)m.flee=true;banner(T('Світанок. Каспер досі сидить біля Петра… Підійди до нього.','Dawn. Kasper still sits by Petro… Go to him.'),'#c4b5fd',4200);return;}win();return;}
@@ -1021,7 +1036,7 @@ function ovrDeal(){const t=OVR_OFFER[G.day%OVR_OFFER.length],tr=G.trust||0,room=
   openChoice(`<div style="font-size:12px;opacity:.6;margin-bottom:6px">${T('Довіра Депо','Depot trust')}: ${tr>0?'+'+tr:tr}</div>`+t,T('🤝 Припаси: +6⚙️ +5🍄','🤝 Supplies: +6⚙️ +5🍄'),room?T(`🚪 Впустити людей: +${room} 👥 (${popNow()}/${popCap()})`,`🚪 Let people out: +${room} 👥 (${popNow()}/${popCap()})`):T(`🚪 Немає місця (${popNow()}/${popCap()}) — збудуй барак 🏠`,`🚪 No room (${popNow()}/${popCap()}) — build barracks 🏠`),
     ()=>{G.ovrDay=G.day;G.trust=tr+1;const P=G.player;for(let i=0;i<11;i++){const k=i<6?'g':'m';if(P[k]<CAP[k]){P[k]++;G.fly.push({x0:GATE_X,y0:GY-20,x1:G.stash.x,y1:GY-12,t:-i*.1,k});}}sfx('coin');banner(T('Наглядач: Бери. Депо пам’ятає, хто тримав слово.','Overseer: Take it. The Depot remembers who kept their word.'),'#e5e7eb',2600);babble('бери депо пам\'ятає',100,14);},
     room&&(()=>{G.ovrDay=G.day;G.trust=tr-1;for(let i=0;i<room;i++){const q=addSurv(GATE_X+i*6,'idle');q.dir=1;puff(q.x,GY-8,'#e5e7eb');}sfx('recruit');banner(room>1?T('Двоє в сірих комбінезонах прослизнули у ворота. Наглядач мовчки зачинив віконце.','Two people in grey overalls slipped through the gate. The Overseer silently shut the window.'):T('Один у сірому комбінезоні прослизнув у ворота. Більше нема де спати.','One person in grey overalls slipped through the gate. There is no room for more.'),'#e5e7eb',3000);}));}
-function killMut(m){
+function killMut(m){if(m.boss)ach(m.matka?'matka':'boss');if(m.matka)ach('boss');
   m.dead=true;blood(m.x,GY-(m.boss?16:7),m.boss?40:14);sfx('die');
   if(m.matka){for(const q of G.muts)if(q.root&&!q.dead){q.dead=true;puff(q.x,GY-6,'#5b3a6a');}for(let i=0;i<40;i++)G.fx.push({x:m.x+rand(-16,16),y:GY-rand(4,30),vx:rand(-60,60),vy:rand(-90,-20),t:0,life:1.2,c:i%3?'#a46be8':'#f97316',sz:rand(.5,1.1)});}
   if(!m.root&&!m.matka)corpses.push({x:m.x,kind:m.boss?(LV().water?'boss5':LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut',dir:m.face||-m.side,t:0});decals.push({x:m.x,w:m.boss?14:m.big?9:6,t:0,life:40,c:'#3a1010'});if(m.boss)shake=5;
@@ -1320,6 +1335,7 @@ function drawStruct(o){
   if(o.type==='pump'){drawPump(o,X);return;}
   if(o.type==='gate'){drawGate(o,X);return;}
   if(o.type==='crane'){drawCraneConsole(o,X);return;}
+  if(o.type==='book'){shadow(X,.5);c.save();c.translate(X,GY-.9);c.rotate(-.12);R(-3.2,-1.1,6.4,2.2,'#6b2a1e');R(-3.2,-1.1,6.4,.5,'#8a3a28');R(2.6,-.9,.5,1.8,'#e8dcc0');R(-2,-.5,2.6,.4,'#c9a24a');c.restore();if(Math.sin(performance.now()/500+o.x)>.85){R(X+1.5,GY-3.2,.7,.7,'#fff8dc');}return;}
   if(o.type==='core'){
     const cs=S.core[o.level];shadow(X-10,3.4);
     if(o.dead){ds(cs,X,false,0,(LV().ruin?cs.ch||(cs.ch=tintImg(cs.r,[70,62,58],'rgba(14,8,6,.35)')):cs.dk||(cs.dk=tintImg(cs.r,[96,104,110],'rgba(10,14,12,.25)'))));ds(S.web[0],X-26,false,cs.h/U-3);ds(S.web[1],X+10,true,cs.h/U*.7);
@@ -1524,7 +1540,7 @@ function babble(text,base,n){try{if(!AC)return;const t0=AC.currentTime+.02,ch=Ar
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(bp);bp.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.06);}}catch(e){}}
 
 /* ================= end states ================= */
-function lose(why){if(G.over)return;G.over=true;clearSave();setTimeout(()=>{$('endT').textContent=why==='gen'?T('ГЕНЕРАТОР ЗГАС','THE GENERATOR WENT OUT'):T('ТЕМРЯВА ПОГЛИНУЛА ТЕБЕ','THE DARKNESS TOOK YOU');$('endS').textContent=T(`${LV().name}: протримався ${G.day} з ${LV().days} днів.`,`${LV().name}: survived ${G.day} of ${LV().days} days.`);$('bNext').style.display='none';$('end').classList.add('on');paused=true;},900);}
+function lose(why){if(G.over)return;G.over=true;clearSave();setTimeout(()=>{$('endT').textContent=why==='gen'?T('ГЕНЕРАТОР ЗГАС','THE GENERATOR WENT OUT'):T('ТЕМРЯВА ПОГЛИНУЛА ТЕБЕ','THE DARKNESS TOOK YOU');$('endS').textContent=T(`${LV().name}: протримався ${G.day} з ${LV().days} днів.`,`${LV().name}: survived ${G.day} of ${LV().days} days.`);$('bNext').style.display='none';$('endS').insertAdjacentHTML('beforeend',`<div class="tml" style="margin-top:8px;color:#fbbf24;font-size:13px">${timeLine()}</div>`);$('end').classList.add('on');paused=true;},900);}
 /* ================= фінал: станцію захищено, дрезина стає бронепоїздом ================= */
 const END_LINES=[
  T('Світанок, командире! Ми вистояли. Генератор гуде, люди живі — станцію захищено.','Dawn, commander! We held out. The generator hums, people are alive — the station is safe.'),
@@ -1600,7 +1616,7 @@ function startEnding(){
   const P=G.player;P.riding=false;P.x=STOP+20;P.dir=-1;keys.l=keys.r=keys.a=keys.f=false;
   $('prompt').style.display='none';lastPrompt='';$('bc').classList.remove('act');
   banner(T(`Світанок ${LV().days+1}-го дня!`,`Dawn of day ${LV().days+1}!`),'#86efac',2600);sfx('day');
-  const pr=prog();pr.unlocked=Math.max(pr.unlocked,G.lvl+1);try{localStorage.setItem(PROG_KEY,JSON.stringify(pr));}catch(e){}
+  ach('l'+(G.lvl+1));if(LV().depot&&TM.from0){if(!TM.best||TM.run<TM.best)TM.best=TM.run;if(TM.run<12600)ach('fast');}tPut();const pr=prog();pr.unlocked=Math.max(pr.unlocked,G.lvl+1);try{localStorage.setItem(PROG_KEY,JSON.stringify(pr));}catch(e){}
   clearSave();
 }
 function endSay(t){const d=$('dlg');typeText($('dlgT'),t);babble(t,150,46);$('dlgS').style.display='none';$('dlgN').style.display='';$('dlgN').textContent=T('Далі','Next');d.classList.add('on');G.ending.lt=0;}
@@ -1608,7 +1624,7 @@ function goSay(t){const d=$('dlg');document.querySelector('#dlg .nm').textConten
   typeText($('dlgT'),t);babble(t,110,40);$('dlgS').style.display='none';$('dlgN').style.display='none';d.classList.add('on');}
 function endNext(){const E=G.ending;if(!E)return;
   const EL=E.lines||END_LINES;if(E.ph==='talk'){E.line++;if(E.line<EL.length)endSay(EL[E.line]);else{$('dlg').classList.remove('on');
-      if(LV().depot&&!E.chosen){E.ph='choose';const pick=(k,L)=>{E.chosen=k;jAdd(k==='open'?'e5o':'e5s');E.lines=L;E.line=-1;E.t=9;E.ph='talk';endNext();};openChoice(T('<b style="font-size:15px;color:#fde68a">ГОЛОВНИЙ ПЕРЕМИКАЧ ЛІНІЇ</b><br><span style="opacity:.8">Це останнє рішення гри. Обидва фінали — справжні.</span>','<b style="font-size:15px;color:#fde68a">THE LINE’S MAIN SWITCH</b><br><span style="opacity:.8">This is the game’s final choice. Both endings are real.</span>'),T('🔓 Відкрити лінію<small>Поїзди знову ходять між усіма станціями, люди Депо їдуть додому. Але тунелі знову з’єднані — разом зі спорами.</small>','🔓 Open the line<small>Trains run between all stations again, the Depot people go home. But the tunnels are joined again — spores and all.</small>'),T('🔒 Зберегти карантин<small>Ворота Депо зачиняються назавжди. Спори під замком, станції в безпеці — але кожна сама по собі, і поїзд більше не ходить.</small>','🔒 Keep the quarantine<small>The Depot gates close for good. The spores are locked away, the stations are safe — but each stays alone, and no train runs.</small>'),()=>pick('open',END6_OPEN),()=>pick('seal',END6_SEAL));return;}E.ph=E.simple?'go':'build';E.st=0;E.lt=0;if(E.simple)sfx('horn');}}
+      if(LV().depot&&!E.chosen){E.ph='choose';const pick=(k,L)=>{E.chosen=k;jAdd(k==='open'?'e5o':'e5s');ach(k);E.lines=L;E.line=-1;E.t=9;E.ph='talk';endNext();};openChoice(T('<b style="font-size:15px;color:#fde68a">ГОЛОВНИЙ ПЕРЕМИКАЧ ЛІНІЇ</b><br><span style="opacity:.8">Це останнє рішення гри. Обидва фінали — справжні.</span>','<b style="font-size:15px;color:#fde68a">THE LINE’S MAIN SWITCH</b><br><span style="opacity:.8">This is the game’s final choice. Both endings are real.</span>'),T('🔓 Відкрити лінію<small>Поїзди знову ходять між усіма станціями, люди Депо їдуть додому. Але тунелі знову з’єднані — разом зі спорами.</small>','🔓 Open the line<small>Trains run between all stations again, the Depot people go home. But the tunnels are joined again — spores and all.</small>'),T('🔒 Зберегти карантин<small>Ворота Депо зачиняються назавжди. Спори під замком, станції в безпеці — але кожна сама по собі, і поїзд більше не ходить.</small>','🔒 Keep the quarantine<small>The Depot gates close for good. The spores are locked away, the stations are safe — but each stays alone, and no train runs.</small>'),()=>pick('open',END6_OPEN),()=>pick('seal',END6_SEAL));return;}E.ph=E.simple?'go':'build';E.st=0;E.lt=0;if(E.simple)sfx('horn');}}
   else if(E.ph==='talk2'){$('dlg').classList.remove('on');E.ph='go';E.lt=0;sfx('horn');}}
 function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=keys.f=false;if(LV().water)G.water=Math.max(0,(G.water||0)-dt*1.2);
   const EL=E.lines||END_LINES;if(E.ph==='talk'){if(E.line<0?E.t>2.4:E.lt>Math.max(7,EL[E.line].length*.08+3))endNext();}
@@ -1626,7 +1642,8 @@ function updEnding(dt){const E=G.ending;E.t+=dt;E.lt+=dt;keys.l=keys.r=keys.a=ke
     if(E.fade>=1&&!E.done){E.done=1;G.over=true;if(LV().depot){playCredits(E.chosen!=='seal',showEnd2);return;}
       if(!E.trip&&G.lvl+1<MAP_PTS.length){E.trip=1;mapTrip(G.lvl,G.lvl+1,showEnd2);return;}
       showEnd2();}}}
-function showEnd2(){const E=G.ending;{
+function showEnd2(){showEnd2_();const es=$('endS');if(es&&!es.querySelector('.tml'))es.insertAdjacentHTML('beforeend',`<div class="tml" style="margin-top:8px;color:#fbbf24;font-size:13px">${timeLine()}</div>`);}
+function showEnd2_(){const E=G.ending;{
       if(E.simple&&LV().ruin){$('endT').textContent=T('ЗАРІЧНУ ВІДРОДЖЕНО','ZARICHNA REBORN');
         $('endS').innerHTML=T(`Генератор знову гуде над руїнами, а Каспер вперше за довгий час спить спокійно.<br>Тепер ми знаємо, куди пішли інші: на «Бастіон», до військових. Двічі, потім раз.<br><br>Днів: ${LV().days} · Вижило: ${G.surv.filter(s=>s.role!=='recruit').length}`,
           `The generator hums over the ruins again, and Kasper sleeps peacefully for the first time in ages.<br>Now we know where the others went: to the Bastion, to the soldiers. Twice, then once.<br><br>Days: ${LV().days} · Survivors: ${G.surv.filter(s=>s.role!=='recruit').length}`);
@@ -1889,7 +1906,7 @@ function joinInner(q){if(q.role==='keeper'){q.joined=true;exitRoom();const s=add
   const s=addSurv(DOOR_X+rand(-3,3),q.role);s.lvl=q.role==='kasper'?1:2;s.dir=1;if(q.role==='guard'){const l=G.surv.filter(z=>z.role==='guard'&&z.side<0).length,r=G.surv.filter(z=>z.role==='guard'&&z.side>0).length;s.side=l<=r?-1:1;}
   banner(ln,'#fde68a',3600);babble(ln,q.role==='kasper'?rand(90,230):q.role==='scav'?190:q.role==='eng'?120:165,22);sfx('recruit');
   const n=G.inner.surv.filter(z=>z.joined).length;if(n===4)setTimeout(()=>{if(G&&G.inside)banner(T('Усі четверо з тобою. Виходь на платформу.','All four are with you. Go out to the platform.'),'#86efac',2600);},3700);}
-function readNote(n){if(!n.read){n.read=true;}jAdd('n'+G.lvl+'_'+n.i);const all=(G.notes||[]).concat(G.inner?[G.inner.note]:[]),k=all.filter(z=>z.read).length;
+function readNote(n){if(!n.read){n.read=true;}jAdd('n'+G.lvl+'_'+n.i);if(Object.keys(jGet()).filter(k=>k[0]==='n').length>=15)ach('notes');const all=(G.notes||[]).concat(G.inner?[G.inner.note]:[]),k=all.filter(z=>z.read).length;
   $('noteP').innerHTML=`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Записка','Note')} ${k}/5</div>`+notesL()[n.i]+`<div style="margin-top:14px;padding-top:10px;border-top:2px dashed #8a7a5a;font-style:italic;color:#4a3420"><b>${T('Командир','Commander')}:</b> ${repliesL()[n.i]}</div>`;$('note').classList.add('on');paused=true;keys.a=false;sfx('pick');setTimeout(()=>babble(repliesL()[n.i],110,30),400);}
 function closeNote(){if(J_FROM){J_FROM=0;$('note').classList.remove('on');showJournal();return;}$('note').classList.remove('on');if(G&&!G.over&&!$('menu').classList.contains('on'))paused=false;G.player.payLock=true;}
 function drawInside(){const c=ctx,T0=VY0,now=performance.now(),P=G.player;
@@ -2016,7 +2033,7 @@ function prog(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{unlocked
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
 })();
-function refreshMenu(){
+function refreshMenu(){{const mt=$('menuTime');if(mt)mt.textContent=TM.run>1?timeLine():'';}
   let _sv=null;try{_sv=localStorage.getItem(SAVE_KEY);}catch(e){}
   $('bEnd').style.display=prog().unlocked>0?'':'none';$('bEnd').textContent=T('🎬 Фінали','🎬 Endings');
   $('bLoad').style.display=_sv&&!(G&&!G.over&&$('bResume').style.display==='')?'':'none';
@@ -2065,7 +2082,7 @@ function mapTrip(a,b,done){const p0=MAP_PTS[a],p1=MAP_PTS[b];$('bMapBack').style
     else{$('map').classList.remove('on');$('bMapBack').style.display='';done&&done();}};
   requestAnimationFrame(fr);}
 function lvClass(){document.body.classList.toggle('lv3',!!(G&&LV().ruin));document.body.classList.toggle('lv4',!!(G&&LV().mil));document.body.classList.toggle('lv5',!!(G&&LV().water));document.body.classList.toggle('lv6',!!(G&&LV().depot));}
-function startLevel(i){document.body.classList.remove('cine');newGame(i);lvClass();$('bResume').style.display='none';paused=false;sfx('cart');}
+function startLevel(i){document.body.classList.remove('cine');if(i===0){TM.run=0;TM.from0=true;tPut();}newGame(i);lvClass();$('bResume').style.display='none';paused=false;sfx('cart');}
 
 /* ================= input ================= */
 function hold(id,k){const el=$(id);
@@ -2169,13 +2186,13 @@ function playCredits(open,done){const el=$('credits'),cv=$('crC'),inn=$('crIn');
     `<h3>${T('У ролях','Starring')}</h3><p>${who.map(([a,b])=>`<b style="color:#fde68a">${a}</b> — ${b}`).join('<br>')}</p>`+
     `<h3>${T('Лінія','The line')}</h3><p>${MAP_ST.map(x=>x.replace(' ★','')).join(' · ')}</p>`+
     `<h3>${T('А також','And also')}</h3><p>${T('усі, хто лишився на станціях<br>і всі, хто чекав по рації','everyone who stayed at the stations<br>and everyone who waited on the radio')}</p>`+
-    `<h3>${T('Дякуємо, що проїхали лінію до кінця','Thank you for riding the line to the end')}</h3>`+
+    `<h3>${T('Твій час проходження','Your playthrough time')}</h3><p style="font-size:22px;color:#fde68a">${fmtT(TM.run)}</p>`+`<h3>${T('Дякуємо, що проїхали лінію до кінця','Thank you for riding the line to the end')}</h3>`+
     `<div class="prod" id="crProd"><small>${T('ПРОДЮСЕР','PRODUCED BY')}</small>ZHUK</div>`;
   el.classList.add('on');paused=true;sfx('horn');
   CR={t:0,open,done,y:0,raf:0,end:0,puffs:[]};const box=$('crRoll');
   let last=performance.now();const loop=now=>{if(!CR)return;const dt=Math.min(.05,(now-last)/1000);last=now;CR.t+=dt;
     const H=box.clientHeight,prod=$('crProd'),stop=H*.5-(prod.offsetTop+prod.offsetHeight/2);CR.y=Math.max(stop,H-CR.t*26);inn.style.transform=`translateY(${CR.y}px)`;
-    if(CR.y<=stop){CR.end+=dt;if(CR.end>5){creditsEnd();return;}}
+    if(CR.y<=stop){CR.end+=dt;if(CR.end>5){ach('credits');creditsEnd();return;}}
     creditsDraw(cv.getContext('2d'),CR.t,dt);CR.raf=requestAnimationFrame(loop);};CR.raf=requestAnimationFrame(loop);}
 function creditsEnd(){if(!CR)return;cancelAnimationFrame(CR.raf);const d=CR.done;CR=null;$('credits').classList.remove('on');document.body.classList.remove('cine');if(d)d();}
 $('crSkip').onclick=e=>{e.stopPropagation();creditsEnd();};
@@ -2209,6 +2226,49 @@ function drawCreditsLap(WX,t){const c=ctx,sp=S.beret.hang[0],w=sp.w/U,h=sp.h/U;
   // Командир лежить на даху вагона: голова праворуч, на колінах у Кеші
   const L=S.leader.low[0],lw=L.w/U,lh=L.h/U,br=Math.sin(t*1.6)*.15;c.save();c.translate(bx+CRK.cx,top+CRK.cy+br);c.rotate(Math.PI/2);c.scale(-1,1);c.drawImage(L.r,-L.ax/U,CRK.hy,lw,lh);c.restore();
   c.save();c.translate(bx,by+Math.sin(t*.9)*.15);c.scale(-1,1);c.drawImage(sp.r,0,0,sp.r.width,sp.r.height*cut,-sp.ax/U,0,w,h*cut);c.restore();}
+
+/* ================= таймер проходження і досягнення ================= */
+const TKEY='laststation_time',AKEY='laststation_ach';
+function tGet(){try{return Object.assign({run:0,total:0,best:0,from0:false},JSON.parse(localStorage.getItem(TKEY))||{});}catch(e){return{run:0,total:0,best:0,from0:false};}}
+let TM=tGet(),tmSave=0;function tPut(){try{localStorage.setItem(TKEY,JSON.stringify(TM));}catch(e){}}
+function fmtT(sec){sec=Math.floor(sec);const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,ss=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');}
+function tTick(dt){if(!G||paused||G.over)return;TM.run+=dt;TM.total+=dt;tmSave+=dt;if(tmSave>5){tmSave=0;tPut();}}
+addEventListener('pagehide',tPut);document.addEventListener('visibilitychange',()=>{if(document.hidden)tPut();});
+function timeLine(){return T(`⏱ Час проходження: ${fmtT(TM.run)}`,`⏱ Playthrough time: ${fmtT(TM.run)}`)+(TM.best?T(` · рекорд ${fmtT(TM.best)}`,` · best ${fmtT(TM.best)}`):'');}
+const ACHF=()=>[
+ ['night1','🌙',T('Перша ніч','First night'),T('Пережити першу ніч','Survive the first night')],
+ ['l1','🚉',T('Остання вистояла','The Last Station held'),T('Пройти рівень 1','Beat level 1')],
+ ['l2','💡',T('Гілку відновлено','The branch restored'),T('Пройти Безіменну','Beat Nameless')],
+ ['l3','🍄',T('Зарічна дихає','Zarichna breathes'),T('Пройти Зарічну','Beat Zarichna')],
+ ['l4','🛡',T('Бастіон відчинено','The Bastion is open'),T('Пройти Бастіон','Beat the Bastion')],
+ ['l5','💧',T('Сухі рейки','Dry rails'),T('Пройти Водосховище','Beat the Reservoir')],
+ ['l6','⭐',T('Кінець лінії','End of the line'),T('Пройти Депо','Beat the Depot')],
+ ['boss','⚔',T('Мисливець','Hunter'),T('Знищити будь-якого боса','Destroy any boss')],
+ ['matka','🔥',T('Вогнеборець','Firebrand'),T('Спалити Матку','Burn the Mother')],
+ ['pop12','🏠',T('Повна хата','Full house'),T('Мати 12 людей на станції одночасно','Have 12 people at the station at once')],
+ ['notes','📜',T('Архіваріус','Archivist'),T('Прочитати 15 записок','Read 15 notes')],
+ ['open','🔓',T('Відкрита лінія','The open line'),T('Обрати фінал «Відкрити лінію»','Choose the “Open the line” ending')],
+ ['seal','🔒',T('Карантин','Quarantine'),T('Обрати фінал «Зберегти карантин»','Choose the “Keep the quarantine” ending')],
+ ['both','⚖',T('Обидва шляхи','Both roads'),T('Побачити обидва фінали','See both endings')],
+ ['fast','🚄',T('Експрес','Express'),T('Пройти всю гру з рівня 1 швидше ніж за 3,5 години','Beat the whole game from level 1 in under 3.5 hours')],
+ ['credits','🎬',T('До останнього кадру','To the last frame'),T('Додивитися титри до кінця','Watch the credits to the end')],
+ ['book','📕',T('Метро 2033','Metro 2033'),T('Знайти стару книжку на Безіменній','Find the old book at Nameless'),1]];
+function aGet(){try{return JSON.parse(localStorage.getItem(AKEY))||{};}catch(e){return{};}}
+let achQ=[],achBusy=0;
+function ach(id){const a=aGet();if(a[id])return;const d=ACHF().find(x=>x[0]===id);if(!d)return;a[id]=Date.now();try{localStorage.setItem(AKEY,JSON.stringify(a));}catch(e){}achQ.push(d);achShow();
+  if((id==='open'||id==='seal')&&a.open&&a.seal)ach('both');}
+function achShow(){if(achBusy||!achQ.length)return;achBusy=1;const d=achQ.shift(),el=$('achT');el.innerHTML=`<span class="tr">🏆</span><span>${d[1]} ${d[2]}<small>${d[3]}</small></span>`;el.classList.add('on');try{sfx('coin');}catch(e){}
+  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{achBusy=0;achShow();},500);},3200);}
+function showAch(){const a=aGet(),el=$('aList'),ACH=ACHF();el.innerHTML='';const got=ACH.filter(d=>a[d[0]]).length;$('aSub').textContent=T(`Відкрито: ${got} з ${ACH.length}`,`Unlocked: ${got} of ${ACH.length}`)+'  ·  '+timeLine();
+  for(const d of ACH){const ok=!!a[d[0]],b=document.createElement('button');if(!ok)b.className='lk';const sec=d[4]&&!ok;
+    b.innerHTML=`<span><b>${ok?d[1]:'🔒'} ${sec?T('Секретне досягнення','Secret achievement'):d[2]}</b><i>${sec?T('Десь на лінії щось чекає на уважного','Somewhere on the line, something waits for the curious'):d[3]}</i></span><small>${ok?new Date(a[d[0]]).toLocaleDateString():''}</small>`;el.append(b);}
+  $('achO').classList.add('on');}
+$('bAch').onclick=()=>{audioInit();showAch();};$('bABack').onclick=()=>$('achO').classList.remove('on');
+// пасхалка: стара книжка на Безіменній
+function readBook(o){o.hidden=true;o.taken=true;jAdd('book');
+  $('noteP').innerHTML=`<div style="font-size:12px;opacity:.6;margin-bottom:8px">${T('Стара книжка','An old book')}</div>`+T('Книжка без обкладинки, сторінки розбухли від вогкості. На титулці ледь видно: <b>«МЕТРО 2033»</b>.<br><br>Хтось колись уже писав про людей, що сховалися під землею: про станції, які стали маленькими державами, про ціну кожного патрона і про темряву в тунелях, що дивиться у відповідь.<br><br>Тоді це здавалося вигадкою.','A book with no cover, its pages swollen with damp. On the title page you can barely read: <b>“METRO 2033”</b>.<br><br>Someone once wrote about people who hid underground: about stations that became tiny states, about the price of every bullet, and about the darkness in the tunnels that looks back.<br><br>Back then it seemed like fiction.')+
+    `<div style="margin-top:14px;padding-top:10px;border-top:2px dashed #8a7a5a;font-style:italic;color:#4a3420"><b>${T('Командир','Commander')}:</b> ${T('Візьму з собою. Кузьмі на дорогу — хай читає вголос на перегонах.','I’ll take it along. Something for Kuzma on the road — let him read it aloud between stations.')}</div>`;
+  $('note').classList.add('on');paused=true;keys.a=false;sfx('pick');ach('book');}
 function playIntro(done){jAdd('p');IN={i:-1,t:0,lt:0,done,ash:[],raf:0};$('intro').classList.add('on');const cv=$('introC');cv.width=240;cv.height=135;introNext();
   let last=performance.now();const loop=now=>{if(!IN)return;const dt=Math.min(.05,(now-last)/1000);last=now;IN.t+=dt;IN.lt+=dt;
     introDraw(cv.getContext('2d'),IN.i,IN.lt,IN.t);if(IN.lt>Math.max(7,INTRO[IN.i].length*.075+3.5))introNext();IN.raf=requestAnimationFrame(loop);};IN.raf=requestAnimationFrame(loop);}
@@ -2297,7 +2357,7 @@ addEventListener('resize',resize);resize();
 let perfN=0,perfE=0,frameErr=0;
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(G){const t0=performance.now();try{if(!paused)update(dt);render();if(G.ending&&G.ending.fade>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(0,0,0,${G.ending.fade})`;ctx.fillRect(0,0,cv.width,cv.height);}}catch(e){if(!frameErr){frameErr=1;console.error(e);}requestAnimationFrame(frame);return;}
+  if(G){const t0=performance.now();tTick(dt);{const ht=$('hTime'),vis=!paused&&!G.over&&!document.body.classList.contains('cine');if(vis){const tx='⏱ '+fmtT(TM.run);if(ht.textContent!==tx)ht.textContent=tx;}if((ht.style.display==='block')!==vis)ht.style.display=vis?'block':'none';}try{if(!paused)update(dt);render();if(G.ending&&G.ending.fade>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(0,0,0,${G.ending.fade})`;ctx.fillRect(0,0,cv.width,cv.height);}}catch(e){if(!frameErr){frameErr=1;console.error(e);}requestAnimationFrame(frame);return;}
     // якщо телефон не тягне детальну картинку, перемикаємось на легшу роздільність
     if(!paused&&SC>4){perfN++;perfE=perfE*.95+(performance.now()-t0)*.05;if(perfN>180&&perfE>20){SC=SC>8?8:4;perfN=0;perfE=0;resize();}}}
   requestAnimationFrame(frame);
@@ -2305,7 +2365,7 @@ function frame(ts){
 newGame(0);G.tut=null;$('dlg').classList.remove('on');paused=true;refreshMenu();
 {const bt=$('boot');if(bt&&bt.textContent.indexOf('Помилка')<0)bt.remove();}
 requestAnimationFrame(frame);
-window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits};
+window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits,ach,aGet,TM:()=>TM};
 })();
 </script>
 </body>
