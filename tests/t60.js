@@ -32,7 +32,7 @@ await p.evaluate(()=>{const G=__g.G;const m=G.muts.find(m=>m.matka);if(m)G.playe
 await p.evaluate(()=>{const G=__g.G;G.player.x=290;G.player.g=30;});await st(3);console.log('crane',await prompt());
 await p.evaluate(()=>{__g.keys.a=true;});await st(60);await p.evaluate(()=>{__g.keys.a=false;});await st(10);await p.screenshot({path:D+'l6_crane.png'});await st(30);console.log('after crane',await info());
 // flamers to matka
-await p.evaluate(()=>{const G=__g.G;const m=G.muts.find(m=>m.matka);for(const s of G.surv.filter(s=>s.fl)){s.x=m.x-30;s.postX=m.x-30;}});for(let i=0;i<10;i++)await st(30);console.log('flame',await info());await p.screenshot({path:D+'l6_flame.png'});
+await p.evaluate(()=>{const G=__g.G;const m=G.muts.find(m=>m.matka);if(m)for(const s of G.surv.filter(s=>s.fl)){s.x=m.x-30;s.postX=m.x-30;}});for(let i=0;i<10;i++)await st(30);console.log('flame',await info());await p.screenshot({path:D+'l6_flame.png'});
 console.log('pre',await p.evaluate(()=>[__g.G.over,!!__g.G.ending,__g.core().dead]));await p.evaluate(()=>{__g.core().hp=__g.coreMax();});
 // final
 await p.evaluate(()=>{const G=__g.G;G.muts=[];G.day=14;G.phase='night';G.t=49.9;G.spawnL=G.spawnR=0;G.bossPending=false;});await st(3);console.log('fin',await p.evaluate(()=>[__g.G.day,__g.G.phase,__g.G.t,__g.G.over,!!__g.G.ending]));
