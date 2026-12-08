@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v19.7</div>
+  <div class="ver">v19.8</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -395,6 +395,8 @@ function setupAbandoned(){
   G.chests.push({x:-420,m:2,g:3,open:false},{x:460,m:2,g:3,open:false});
   G.hint=0;}
 function addSurv(x,role){const s={x,role,tx:x,dir:-1,walk:0,timer:rand(0,2),paid:{m:0,g:0,j:0},side:0,claim:null,dig:0,ph:rand(0,6),xp:0,lvl:1};G.surv.push(s);return s;}
+// скільки людей везе Кузьма: на ранніх станціях більше, далі — менше (людей на лінії лишається мало)
+function cartWant(){const base=[2,2,1.6,1.4,1.3,1.2][G.lvl]||1.5,d=G.day,k=d<4?1:d<9?.9:.75,x=base*k+Math.random()*.9;return Math.max(0,Math.min(3,Math.floor(x)));}
 function cartRecruits(n){for(let i=0;i<n;i++){const s=addSurv(G.cart.x,'recruit');s.off=-14+i*7;}}
 const core=()=>G.structs[0];
 const walls=()=>G.structs.filter(s=>s.type==='wall');
@@ -519,8 +521,7 @@ function targetInfo(o){
   if(o.type==='core'&&o.dead){const need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Генератор: інженер оживляє','Generator: engineer is reviving it')+need};
     return{cost:LV().genFix||GEN_FIX0,label:T('Мертвий генератор: оживити','Dead generator: revive')+need};}
   if(o.role==='recruit'){if(G.cart.state!=='waiting')return null;if(popNow()>=popCap())return{label:T(`Немає місця (${popNow()}/${popCap()}): збудуй барак 🏠 або покращ генератор`,`No room (${popNow()}/${popCap()}): build barracks 🏠 or upgrade the generator`)};return{cost:recruitCost(),label:T(`Новобранець: узяти на станцію (${popNow()}/${popCap()})`,`Recruit: take to the station (${popNow()}/${popCap()})`)};}
-  if(o.type==='cart'){if(cnt('scav')<2)return{label:T('Бойова дрезина: потрібно 2 здобувачі ⛏ (стануть стрільцями)','Battle handcar: needs 2 scavengers ⛏ (they become gunners)')};
-    return{cost:CART_COST,label:T('Бойова дрезина: посадити 2 здобувачів, уночі їздить між стінами й стріляє','Battle handcar: seat 2 scavengers, at night it patrols between walls and shoots')};}
+  if(o.type==='cart')return null;// бойову дрезину прибрано (не мала сенсу)
   if(o.tool){if(o.rack>=3)return null;const n={hammer:T('молоток → інженер','hammer → engineer'),rifle:T('гвинтівка → вартовий','rifle → guard'),snipe:T('снайперка → снайпер (далеко й сильно, але повільно)','sniper rifle → sniper (far and hard, but slow)'),flame:T('вогнемет → вогнеметник (близько, б’є гурт, палить коріння ×3)','flamethrower → flamer (short range, hits a pack, burns roots ×3)'),pick:T('кайло → здобувач','pickaxe → scavenger')}[o.tool];
     const t={bench:T('Верстат','Workbench'),armory:T('Збройня','Armory'),snrack:T('Збройня майора','Major’s armory'),flrack:T('Майстерня Депо','Depot workshop'),shed:T('Склад','Storeroom')}[o.type];return{cost:TOOLS[o.tool],label:`${t}: ${n}`};}
   if(o.type==='core'&&o.hp<coreMax(o.level)&&!o.pending&&(o.level>=4||danger()||G.day<coreDay(o.level))){const r=o.hp/coreMax(o.level);return{label:T('Генератор: ','Generator: ')+(r<.25?T('критичні пошкодження!','critical damage!'):r<.5?T('сильні пошкодження','heavy damage'):T('легкі пошкодження','light damage'))+T(' (інженери лагодять удень 🔨)',' (engineers repair by day 🔨)')};}
@@ -669,9 +670,9 @@ function update(dt){
     if(G.spawnL+G.spawnR>0){G.spawnT-=dt;
       if(G.spawnT<=0){G.spawnT=rand(1.2,3.2)/(1+G.day*.08)/(G.horde?2.6:G.wave?1.6:1)/(G.ngp?1.35:1);
         const side=G.spawnL&&(!G.spawnR||Math.random()<.5)?-1:1;if(side<0)G.spawnL--;else G.spawnR--;
-        const big=G.day>=(G.ngp?2:4)&&Math.random()<.1+G.day*.012+(G.horde?.12:0)+(G.ngp?.08:0);
+        const big=G.day>=(G.ngp?2:3)&&Math.random()<.12+G.day*.016+(G.horde?.12:0)+(G.ngp?.08:0);
         const hs=LV().mil?MILHOLES.filter(h=>sgn(h)===side):LV().water&&G.water>=1.2?[side*rand(420,1000)]:null,hx=hs?hs[ri(0,hs.length-1)]:side*(WORLD+10);
-        G.muts.push({x:hx,emerge:hs?1:0,side,hp:Math.round(((big?6:2)+Math.floor(G.day/4))*DIFF()),big,speed:(big?rand(13,17):Math.min(44,rand(22,30)+G.day*.4))*(G.ngp?1.12:1),atk:0,walk:0,flee:false,lunge:0});}}
+        G.muts.push({x:hx,emerge:hs?1:0,side,hp:Math.round(((big?7:2)+Math.floor(G.day/3))*DIFF()),big,speed:(big?rand(13,17):Math.min(44,rand(22,30)+G.day*.4))*(G.ngp?1.12:1),atk:0,walk:0,flee:false,lunge:0});}}
     if(G.spore){const Sp=G.spore;Sp.t+=dt;Sp.x-=Sp.side*9*dt;if(Sp.t>30||Math.abs(Sp.x)<20&&Sp.t>18)G.spore=null;
       else for(const q of G.surv)if(!q.gone&&q.role!=='kasper'&&q.role!=='recruit'&&!(q.climb>0)&&Math.abs(q.x-Sp.x)<20){if(!(q.daze>0))puff(q.x,GY-14,'#9b5de5');q.daze=Math.max(q.daze||0,4);}}
     if(G.rift&&!G.rift.closing){const F=G.rift;F.t+=dt;
@@ -704,7 +705,7 @@ function updCart(dt){
   const C=G.cart;
   if(C.state==='away'){if(C.ret&&G.day<C.ret)return;if(C.ret&&G.phase==='day'&&G.t>=3){C.ret=0;C.bring=C.bringN||4;G.cartDay=G.day;C.state='arriving';C.x=WORLD+40;banner(LV().mil?T('Гудок! Кузьма повертається — вагон аж просів від вантажу!','A horn! Kuzma is back — the wagon sags under the load!'):T('Гудок! Кузьма повертається з «Останньої»!','A horn! Kuzma is back from the Last Station!'),'#86efac',2600);sfx('horn');return;}
     if(G.phase==='day'&&G.t>=3&&G.cartDay!==G.day&&LV().water&&G.water>=WATER_CART){G.cartDay=G.day;banner(T(`Кузьма по рації: перегін залито! Не пройду, поки вода вища ${WATER_CART} 💧`,`Kuzma on the radio: the stretch is flooded! I can’t pass while the water is above ${WATER_CART} 💧`),'#7dd3fc',3600);babble('перегін залито не пройду',150,16);return;}
-    if(G.phase==='day'&&G.t>=3&&G.cartDay!==G.day){G.cartDay=G.day;C.state='arriving';C.x=WORLD+40;if(LV().cartStay&&G.day>=CART_STAY){C.stay=true;setTimeout(()=>{if(G&&!G.over){banner(T('Кузьма: людей на лінії більше не лишилося. Дрезина залишається з вами!','Kuzma: there are no people left on the line. The handcar stays with you!'),'#fde68a',4200);babble('людей більше не лишилося командире',150,22);}},4500);}else cartRecruits(G.day<7?2:(Math.random()<.3?1:Math.random()<.8?2:3));banner(T('Ранок: дрезина Кузьми прибуває','Morning: Kuzma’s handcar is arriving'),'#fde68a',1600);babble('Доброго ранку командире',150,14);sfx('cart');}}
+    if(G.phase==='day'&&G.t>=3&&G.cartDay!==G.day){G.cartDay=G.day;C.state='arriving';C.x=WORLD+40;if(LV().cartStay&&G.day>=CART_STAY){C.stay=true;setTimeout(()=>{if(G&&!G.over){banner(T('Кузьма: людей на лінії більше не лишилося. Дрезина залишається з вами!','Kuzma: there are no people left on the line. The handcar stays with you!'),'#fde68a',4200);babble('людей більше не лишилося командире',150,22);}},4500);}else{const want=cartWant(),room=popCap()-popNow();if(room<=0)setTimeout(()=>{if(G&&!G.over){banner(T(`Кузьма: людей не віз — у вас нема де селити (${popNow()}/${popCap()}). Збудуй барак 🏠 або покращ генератор`,`Kuzma: brought nobody — you have nowhere to house them (${popNow()}/${popCap()}). Build barracks 🏠 or upgrade the generator`),'#fca5a5',4200);babble('нема де селити командире',150,16);}},2600);else cartRecruits(Math.min(want,room));}banner(T('Ранок: дрезина Кузьми прибуває','Morning: Kuzma’s handcar is arriving'),'#fde68a',1600);babble('Доброго ранку командире',150,14);sfx('cart');}}
   else if(C.state==='arriving'){const d=C.x-STOP,sp=Math.max(14,Math.min(110,d*1.1))*(C.broken?.8+.2*Math.sin(G.t*9):1);C.x-=sp*dt;C.wheel+=sp*dt;
     if(C.broken){if(Math.random()<dt*14)spark(C.x+rand(-14,14),GY+rand(8,12));if(Math.random()<dt*6)G.fx.push({x:C.x-6,y:GY-16,vx:rand(4,14),vy:rand(-12,-6),t:0,life:2,c:'#2a2a2a',sm:1,sz:1.8,g:-3});}
     if(C.x<=STOP+.5){C.x=STOP;C.state='waiting';C.t=0;}}
@@ -726,7 +727,7 @@ function updCart(dt){
 }
 function startNight(){
   G.phase='night';G.horde=!!(LV().mil&&G.day===LV().days);G.wave=G.horde||G.day%WAVE_EVERY===0;
-  const n=Math.round((2+G.day*1.7)*(G.horde?3:G.wave?2:1)*DIFF());
+  const gd=G.surv.filter(s=>s.role==='guard'||s.beret).length,n=Math.round((3+G.day*2.05)*(G.horde?3:G.wave?2:1)*DIFF()*(1+.07*Math.max(0,gd-1)));
   const kas=G.surv.find(s=>s.role==='kasper');
   if(kas){const l=Math.round(n*rand(.2,.8));G.spawnL=l;G.spawnR=n-l;}else{G.spawnL=Math.ceil(n/2);G.spawnR=Math.floor(n/2);}G.spawnT=4;
   G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!LV().boss.includes(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
@@ -862,6 +863,7 @@ function updSurv(s,dt){
     s.labSlot=false;s.work=0;homeWander();return;
   }
   if(s.role==='guard'){
+    if(s.hurt>0){s.hurt-=dt;s.aimT=0;moveTo(s,-12,30,dt);if(s.hurt<=0)banner(T('Кеша знову на позиції','Kesha is back in position'),'#fca5a5',1600);return;}
     let post;
     if(F!=null)post=F;
     else{const pw=s.postWall!=null?walls().find(w=>w.x===s.postWall&&w.level>0):null;
@@ -870,14 +872,14 @@ function updSurv(s,dt){
       else{const w=outerWall(s.side);const idx=G.surv.filter(q=>q.role==='guard'&&q.side===s.side&&q.postWall==null&&q.postX==null).indexOf(s);post=(w?w.x-s.side*26:s.side*110)-s.side*idx*7;}}
     moveTo(s,post,F!=null?52:34,dt);
     s.cd=(s.cd||0)-dt;s.recoil=(s.recoil||0)-dt;s.aimT=(s.aimT||0)-dt;
-    let tgt=null,bd=s.sn?270:s.fl?48:150;
+    let tgt=null,bd=s.beret?210:s.sn?270:s.fl?48:150;
     for(const m of G.muts){if(m.flee||m.sub>0||m.emerge>0)continue;const d=Math.abs(m.x-s.x);if(d<bd&&(sgn(m.x-s.x)===s.side||d<25||F!=null)){bd=d;tgt=m;}}
     if(tgt&&s.fl){s.dir=sgn(tgt.x-s.x);s.aimT=.8;const gx=s.x+s.dir*GUN_R[0];
       for(let i=0;i<3;i++)G.fx.push({x:gx,y:GY-GUN_R[1],vx:s.dir*rand(40,80),vy:rand(-14,6),t:0,life:rand(.25,.45),c:['#fde047','#f97316','#ef4444'][i],sz:rand(.6,1.1),g:-20});
       if(Math.random()<.2)G.fx.push({x:tgt.x,y:GY-6,vx:rand(-4,4),vy:-10,t:0,life:1.2,c:'#3a3030',sm:1,sz:1.4,g:-4});
       if(s.cd<=0){s.cd=rand(.55,.75)*(1-.15*(s.lvl-1));for(const m of G.muts)if(!m.dead&&!m.flee&&!(m.sub>0)&&!(m.emerge>0)&&Math.abs(m.x-tgt.x)<15)hurtMut(m,s.lvl>=3?1.5:1,s.dir,s);}}
-    else if(tgt){s.dir=sgn(tgt.x-s.x);s.aimT=.8;if(s.cd<=0){s.cd=rand(1.1,1.5)*(1-.15*(s.lvl-1))*(1-.18*pk('guard'))*(s.sn?2.6:1);s.recoil=.1;G.trac.push({x1:s.x+s.dir*GUN_R[0],x2:tgt.x,y:GY-GUN_R[1],t:0,c:s.sn?'#ffffff':'#fef08a'});G.flash.push({x:s.x+s.dir*GUN_R[0],t:0,y:GY-GUN_R[1]});sfx('shot');
-      hurtMut(tgt,(s.lvl>=3?2:1)*(s.sn?3:1),s.dir,s);if(s.sn)sfx('thud');}}
+    else if(tgt){s.dir=sgn(tgt.x-s.x);s.aimT=.8;if(s.cd<=0){s.cd=rand(1.1,1.5)*(1-.15*(s.lvl-1))*(1-.18*pk('guard'))*(s.sn?2.6:1)*(s.beret?1.3:1);s.recoil=.1;G.trac.push({x1:s.x+s.dir*GUN_R[0],x2:tgt.x,y:GY-GUN_R[1],t:0,c:s.sn?'#ffffff':'#fef08a'});G.flash.push({x:s.x+s.dir*GUN_R[0],t:0,y:GY-GUN_R[1]});sfx('shot');
+      hurtMut(tgt,(s.lvl>=3&&!s.beret?2:1)*(s.sn?3:1),s.dir,s);if(s.sn)sfx('thud');}}
     return;
   }
   if(s.role==='scav'){
@@ -1008,7 +1010,8 @@ function updMut(m,dt){
   m.x=Math.max(-WORLD-20,Math.min(WORLD+20,m.x));
   if(m.atk>0)return;
   const hr=m.boss?(LV().boss2?17:12):6;
-  for(const s of G.surv){if(s.beret||s.keeper||s.role==='recruit'||s.role==='kasper'||s.role==='away'||s.climb>0||s.gone||s.inside||s.dead)continue;if(Math.abs(s.x-m.x)<hr){s.dead=true;if(s.item)s.item.claim=null;m.atk=1.2;m.lunge=.15;blood(s.x,GY-8,10);sfx('hit');return;}}
+  for(const s of G.surv){if(s.beret&&!(s.hurt>0)&&!s.gone&&!s.inside&&!(s.climb>0)&&Math.abs(s.x-m.x)<hr&&!G.ending){s.hurt=22;m.atk=1.2;m.lunge=.15;blood(s.x,GY-8,6);sfx('hurt');banner(T('Кешу поранено! Відходить до генератора','Kesha is wounded! Falling back to the generator'),'#f87171',2200);return;}
+    if(s.beret||s.keeper||s.role==='recruit'||s.role==='kasper'||s.role==='away'||s.climb>0||s.gone||s.inside||s.dead)continue;if(Math.abs(s.x-m.x)<hr){s.dead=true;if(s.item)s.item.claim=null;m.atk=1.2;m.lunge=.15;blood(s.x,GY-8,10);sfx('hit');return;}}
   if(Math.abs(P.x-m.x)<hr+2&&P.hitCd<=0&&!P.riding&&!G.inside&&!G.cine){
     m.atk=1.2;m.lunge=.15;P.hitCd=1.3;sfx('hurt');blood(P.x,GY-10,5);
     P.hp-=m.boss?2:1;P.x+=dir*12;shake=Math.max(shake,2);
