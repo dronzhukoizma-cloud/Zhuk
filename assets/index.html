@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v20.8</div>
+  <div class="ver">v20.9</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -260,7 +260,7 @@ const LEVELS=[{name:T('Станція «Остання»','Last Station'),sign:'
 const MAP_ST=[T('Остання','Last'),T('Безіменна','Nameless'),T('Зарічна','Zarichna'),T('Бастіон','Bastion'),T('Водосховище','Reservoir'),T('Депо ★','Depot ★')];
 const TRAIN_COST={m:6,g:7},GEN_FIX0={m:3,g:3},DOOR_X=-70;
 const coreDay=l=>LV().mil&&l===2?(G.partsDay||99):LV().partsKuz&&l===1?(G.partsDay||99):CORE_DAY[l];
-const bossName=()=>LV().depot?T('МАТКА','THE MOTHER'):LV().water?T('УТОПЛЕНИК','THE DROWNED'):LV().boss2?T('ЗГУСТОК','THE CLOT'):LV().ruin?T('ГРИБНИК','THE FUNGAL ONE'):T('ГРОМИЛО','THE BRUTE');
+const bossName=()=>LV().depot?(G&&G.day<LV().days?T('ОБХІДНИК','THE LINEWALKER'):T('МАТКА','THE MOTHER')):LV().water?T('УТОПЛЕНИК','THE DROWNED'):LV().boss2?T('ЗГУСТОК','THE CLOT'):LV().ruin?T('ГРИБНИК','THE FUNGAL ONE'):T('ГРОМИЛО','THE BRUTE');
 const LV=()=>LEVELS[G.lvl];
 // ---- рівень 5: вода й насоси
 const WATER_GEN=7,WATER_MAX=12,WATER_CART=.6,PUMP_COST=[{m:4,g:3},{m:6,g:6}],PUMP_FIX={m:2,g:1},PUMP_HP=2,RETREAT=()=>LV().ruin||LV().water||LV().depot;
@@ -687,8 +687,8 @@ function update(dt){
       if(F.st===2){F.dt-=dt;if(F.dt<=0&&(F.dogs>0||F.big>0)){F.dt=F.dogs>0?rand(.5,1.1):1.5;
         if(F.dogs>0){F.dogs--;G.muts.push({x:RIFT_X+rand(-3,3),side:1,dog:true,hp:Math.round((1+Math.floor(G.day/6))*DIFF()),speed:rand(46,56),atk:0,walk:0,flee:false,lunge:0});sfx('die');}
         else{F.big--;G.muts.push({x:RIFT_X,side:1,big:true,hp:Math.round((6+Math.floor(G.day/4))*DIFF()),speed:rand(14,17),atk:0,walk:0,flee:false,lunge:0});}}}}
-    if(G.bossPending&&G.t>6&&LV().depot){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({matka:true,boss:true,big:true,x:bsd*rand(245,265),emerge:1,side:bsd,hp:G.bossHp,max:G.bossHp,speed:0,atk:0,walk:0,flee:false,lunge:0});shake=6;banner(T('МАТКА ПРОРОСТАЄ ','THE MOTHER BREAKS THROUGH ')+(bsd<0?T('ЗЛІВА! Веди вогнеметників 📣','ON THE LEFT! Lead the flamers 📣'):T('СПРАВА! Веди вогнеметників 📣','ON THE RIGHT! Lead the flamers 📣')),'#c084fc',3600);sfx('roar');}
-    if(G.bossPending&&G.t>4&&!LV().depot){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
+    if(G.bossPending&&G.t>6&&LV().depot&&G.day>=LV().days){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({matka:true,boss:true,big:true,x:bsd*rand(245,265),emerge:1,side:bsd,hp:G.bossHp,max:G.bossHp,speed:0,atk:0,walk:0,flee:false,lunge:0});shake=6;banner(T('МАТКА ПРОРОСТАЄ ','THE MOTHER BREAKS THROUGH ')+(bsd<0?T('ЗЛІВА! Веди вогнеметників 📣','ON THE LEFT! Lead the flamers 📣'):T('СПРАВА! Веди вогнеметників 📣','ON THE RIGHT! Lead the flamers 📣')),'#c084fc',3600);sfx('roar');}
+    if(G.bossPending&&G.t>4&&!(LV().depot&&G.day>=LV().days)){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
   }
   for(const o of G.structs)if(o.type==='turret'&&o.built)updTurret(o,dt);
   if(G.phase==='day')for(const pt of G.patches){pt.t=(pt.t||20)-dt;if(pt.t<=0){pt.t=rand(18,26);if(pt.rem>0&&G.items.filter(i=>Math.abs(i.x-pt.x)<12).length<2){pt.rem--;dropItem('m',pt.x+rand(-4,4),GY-6,rand(-25,25),-60);}}}
@@ -763,7 +763,7 @@ function startDay(){
       for(let i=0;i<short&&i<pool.length;i++){pool[i].dead=true;if(pool[i].item)pool[i].item.claim=null;k++;}if(k)msgX+=T(` · ГОЛОД: ${k} пішли зі станції`,` · HUNGER: ${k} left the station`);}}}
   if(LV().ruin&&(G.day===4||G.day===13)&&G.surv.some(s=>s.role==='kasper')){const t=G.day===4?T('Каспер: гриби сказали… воно поруч. Воно голодне. Завтра вночі воно прийде.','Kasper: the mushrooms told me… it is near. It is hungry. Tomorrow night it comes.'):T('Каспер: гриби кричать! Воно повертається. Востаннє. Завтра.','Kasper: the mushrooms are screaming! It is coming back. For the last time. Tomorrow.');setTimeout(()=>{if(G&&!G.over){banner(t,'#c4b5fd',4600);babble(t,rand(90,230),24);shake=Math.max(shake,1.5);}},4200);}
   if(LV().depot){const rk=G.structs.find(o=>o.type==='flrack');if(rk&&rk.hidden&&G.day>=((G.trust||0)>=1?4:6)){rk.hidden=false;const t=(G.trust||0)>=1?T('Наглядач: Ти тримаєш слово — тримай і ти вогонь. Майстерня Депо відкрита: вогнемети 🔥','Overseer: You keep your word — now hold the fire. The Depot workshop is open: flamethrowers 🔥'):T('Кеша: Поки Наглядач думав, я зламала замок майстерні. Вогнемети наші 🔥','Kesha: While the Overseer was thinking, I broke the workshop lock. The flamethrowers are ours 🔥');setTimeout(()=>{if(G&&!G.over){banner(t,'#fdba74',4600);babble(t,120,24);}},3600);}
-    if(G.day===6||G.day===13)setTimeout(()=>{if(G&&!G.over)banner(G.day===6?T('Підлога гаряча й пульсує… Завтра вночі прокинеться Матка.','The floor is hot and pulsing… Tomorrow night the Mother wakes.'):T('Усе Депо гуде. Завтра — остання ніч. Матка прийде вся.','The whole Depot hums. Tomorrow — the last night. The Mother comes in full.'),'#c084fc',3800);},G.day>=4?8600:3600);}
+    if(G.day===6||G.day===13)setTimeout(()=>{if(G&&!G.over)banner(G.day===6?T('Підлога гаряча й пульсує… Завтра вночі Матка пошле свого Обхідника — того, хто колись стеріг ці колії.','The floor is hot and pulsing… Tomorrow night the Mother sends her Linewalker — the one who once guarded these tracks.'):T('Усе Депо гуде. Завтра — остання ніч. Матка прийде вся.','The whole Depot hums. Tomorrow — the last night. The Mother comes in full.'),'#c084fc',3800);},G.day>=4?8600:3600);}
   if(LV().water){const kp=G.surv.find(q=>q.keeper&&!q.dead),ln=kp?KEEP_LINES[G.day]:null;if(ln)setTimeout(()=>{if(G&&!G.over){banner(ln,'#7dd3fc',4800);babble(ln,95,26);}},3600);
     else if(!kp&&(G.day===5||G.day===11))setTimeout(()=>{if(G&&!G.over)banner(T('Під колією щось гуде… Завтра вночі ВОНО вийде з води.','Something hums under the tracks… Tomorrow night IT comes out of the water.'),'#7dd3fc',3600);},3600);}
   if(LV().ab&&G.day===3&&G.cart.state==='broken')setTimeout(()=>{if(G&&!G.over){banner(T('Клин: третій день, а поїзд досі мертвий… Потрібні 🍄 і ⚙️ та інженер!','Klin: day three and the train is still dead… We need 🍄, ⚙️ and an engineer!'),'#fde68a',3600);babble('поїзд досі мертвий',150,14);}},3400);
@@ -1083,7 +1083,7 @@ function ovrDeal(){const t=OVR_OFFER[G.day%OVR_OFFER.length],tr=G.trust||0,room=
 function killMut(m){if(m.boss)ach(m.matka?'matka':'boss');if(m.matka)ach('boss');
   m.dead=true;blood(m.x,GY-(m.boss?16:7),m.boss?40:14);sfx('die');
   if(m.matka){for(const q of G.muts)if(q.root&&!q.dead){q.dead=true;puff(q.x,GY-6,'#5b3a6a');}for(let i=0;i<40;i++)G.fx.push({x:m.x+rand(-16,16),y:GY-rand(4,30),vx:rand(-60,60),vy:rand(-90,-20),t:0,life:1.2,c:i%3?'#a46be8':'#f97316',sz:rand(.5,1.1)});}
-  if(!m.root&&!m.matka)corpses.push({x:m.x,kind:m.boss?(LV().water?'boss5':LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut',dir:m.face||-m.side,t:0});decals.push({x:m.x,w:m.boss?14:m.big?9:6,t:0,life:40,c:'#3a1010'});if(m.boss)shake=5;
+  if(!m.root&&!m.matka)corpses.push({x:m.x,kind:m.boss?(LV().depot?'boss6':LV().water?'boss5':LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut',dir:m.face||-m.side,t:0});decals.push({x:m.x,w:m.boss?14:m.big?9:6,t:0,life:40,c:'#3a1010'});if(m.boss)shake=5;
   if(m.boss&&LV().ruin){G.cmdrFall={x:m.x,t:0,dir:(m.face||-m.side)>0?1:-1};for(const q of G.muts)if(!q.dead&&q!==m)q.flee=true;}
   if(m.boss){for(let i=0;i<12;i++)dropItem('m',m.x,GY-14,rand(-60,60),rand(-120,-60));for(let i=0;i<6;i++)dropItem('g',m.x,GY-14,rand(-60,60),rand(-120,-60));banner(bossName()+T(' ЗНИЩЕНО!',' IS DESTROYED!'),'#86efac',3000);sfx('day');}
   else if(Math.random()<.3)dropItem(Math.random()<.5?'g':'m',m.x,GY-8,rand(-20,20),-70);
@@ -1124,7 +1124,7 @@ function survSpr(s){
   else up='hang';
   const a=set[up];return a[li]||a[0];
 }
-function mutSet(m){return S[m.boss?(LV().water?'boss5':LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut'];}
+function mutSet(m){return S[m.boss?(LV().depot?'boss6':LV().water?'boss5':LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut'];}
 function mutSpr(m){const set=mutSet(m);if(m.lunge>0||(m.atk>(m.boss?1.25:.75)&&m.walk<=0))return set.atk;return m.walk>0?set.walk[Math.floor(m.walk*(m.boss?6:m.dog?14:9))%6]:set.stand;}
 function render(){
   if(G.inside){drawInside();return;}

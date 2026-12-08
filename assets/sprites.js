@@ -461,6 +461,54 @@ function diverSpr(leg,atk){const W=220,H=160,G=158,p=new Pn(W,H,HS*PIXK);p.f=HS;
   p.noise(.12,1300+leg);p.vgrad(G-80,G,-.3);
   const sp=p.done({ax:cx,ay:G+1,white:true,rimA:.24});
   sp.eyes=eyes.map(([x,y])=>[(x-cx)/U*HS,(G+1-y)/U*HS]);sp.eyeR=1.6/U*HS;return sp;}
+// Обхідник (Депо): колійний обхідник, якого зжерли спори Матки — сигнальний ліхтар замість голови, кувалда, зчіпка на ланцюгу
+function linerSpr(leg,atk){const W=220,H=160,G=158,p=new Pn(W,H,HS*PIXK);p.f=HS;p.pop=1;const R=rng(1700+leg*7+(atk?40:0));
+  const SK='#4a4550',SKD='#332f38',VE='#c8682a',VED='#8f4a20',TR='#2c3036',FU='#7a3f8f',ph=leg>0?(leg-1)/6*Math.PI*2:0,bob=leg>0?Math.abs(Math.sin(ph))*2.2:0,cx=90;
+  const hipY=G-50-bob;
+  // зчіпка на ланцюгу волочиться позаду
+  {let x=cx-16,y=hipY-10;const ax=cx-70-(leg>0?Math.sin(ph)*2:0),ay=G-8;for(let k=0;k<10;k++){const nx=x+(ax-x)/(10-k),ny=y+(ay-y)/(10-k)+(k<6?2:-1);p.ell(nx,ny,k%2?2.4:1.7,k%2?1.5:2.2,'#6b6b6b');p.dot(nx,ny,'#262626');x=nx;y=ny;}
+    p.ell(ax,ay,9,5.5,'#3d3f44',{amb:-.04});p.ell(ax+5,ay-1,4,3,'#2a2c30');p.cap(ax-9,ay-1,ax-15,ay-6,2.4,2,'#3d3f44');p.ell(ax-16,ay-7,3,3,'#55575c');for(let k=0;k<4;k++)p.px(ax-6+R()*12,ay-3+R()*5,'#7a4a2a',.8);}
+  // ноги в робочих штанях, одна — в шині з рейки
+  const legF=(t,dim,splint)=>{p.dim=dim;const hx=cx+(dim?-7:5),fx=hx+Math.sin(t)*15,lift=leg>0?Math.max(0,Math.cos(t))*7:0,kx=(hx+fx)/2+4,ky=(hipY+G-8-lift)/2;
+    p.cap(hx,hipY,kx,ky,7.5,6.5,dim?'#22262b':TR);p.cap(kx,ky,fx,G-9-lift,6.5,5.5,dim?'#22262b':TR);p.ell(kx,ky,5,4.4,tone(TR,.08));
+    if(splint){p.cap(kx-5,ky-12,fx-4,G-12-lift,1.6,1.6,'#8a8f96');p.cap(kx-3,ky-6,kx+5,ky-6,1.4,1.4,'#5a3a24');p.cap(fx-6,G-20-lift,fx+4,G-20-lift,1.4,1.4,'#5a3a24');}
+    p.ell(fx+3,G-5-lift,10,5,'#1f1c1a',{amb:-.05});p.ell(fx+3,G-1.5-lift,10,1.6,'#4a443c');p.dim=0;};
+  legF(ph+Math.PI,-.3,false);legF(ph,0,true);
+  // задня рука звисає, пальці-корені тягнуться до підлоги
+  p.dim=-.3;{const sx0=cx-8,sy0=G-100-bob,ex=cx-18,ey=G-74-bob,hx2=cx-20,hy2=G-50-bob;p.cap(sx0,sy0,ex,ey,6,5,SKD);p.cap(ex,ey,hx2,hy2,5,4,SKD);
+    for(let k=0;k<4;k++){let x=hx2-3+k*2,y=hy2+2;for(let q=0;q<7;q++){p.ell(x,y,.9,.9,'#4a2a5a');x+=Math.sin(k+q)*.8;y+=2.2;}}}p.dim=0;
+  // тулуб, згорблений уперед; рвана сигнальна жилетка зі світловідбивними смугами
+  const ty=G-80-bob;p.ell(cx+4,ty,22,27,SK,{amb:.02});p.ell(cx+12,ty-16,24,16,SK,{amb:.03});
+  // жилетка повторює тулуб: два еліпси трохи менші за тіло, низ — рваний
+  p.ell(cx+5,ty+2,20,22,VE,{amb:.04});p.ell(cx+13,ty-15,21,13,VE,{amb:.06});
+  for(let x=cx-18;x<cx+36;x+=.5)for(let y=ty+18;y<ty+30;y+=.5){if(y>ty+18+((x*1.7)%5)&&p.get(x|0,y|0))p.px(x,y,SK);}
+  for(let i=0;i<7;i++){const x=cx-12+i*6.5+R()*2,y=ty+17+R()*3;p.poly([[x,y],[x+4,y],[x+1.5,y+5+R()*5]],VED);}
+  // світловідбивні смуги — лише там, де є жилетка, з нахилом уперед
+  for(const y0 of[ty-8,ty+7])for(let x=cx-16;x<cx+34;x+=.5){const y=y0-(x-cx)*.14;for(let d=0;d<2.4;d+=.5)if(p.get(x|0,(y+d)|0))p.px(x,y+d,'#efe9cf',1);}
+  // темна смуга-плече: ремінь сумки обхідника
+  p.cap(cx+24,ty-24,cx-10,ty+16,1.6,1.6,'#3a2a1c');p.ell(cx-12,ty+19,6,5,'#5a3e26',{amb:-.03});p.ell(cx-12,ty+16,6,1.4,'#6e4e32');
+  for(let i=0;i<5;i++){const x=cx-10+R()*36,y=ty-22+R()*40;p.ell(x,y,2+R()*2,1.5+R()*1.5,SKD);}
+  // грибні нарости проривають жилетку — як у Матки
+  for(const[x,y,r]of[[cx+20,ty-14,7],[cx-6,ty+4,6],[cx+10,ty+14,5],[cx+26,ty+6,4]]){p.ell(x,y,r,r*.85,FU,{amb:.05});p.ell(x-r*.3,y-r*.3,r*.45,r*.4,tone(FU,.15));
+    for(let k=0;k<3;k++){const a=R()*6.28,d=R()*r*.7;p.ell(x+Math.cos(a)*d,y+Math.sin(a)*d,1,1,'#e9a8ff',{emit:true});}}
+  // костилі, що стирчать зі спини
+  for(let i=0;i<4;i++){const bx=cx-10+i*8,by=ty-26-i*1.5;p.cap(bx,by,bx-6-i,by-12,1.6,1,'#6e737a');p.cap(bx-7-i,by-13,bx-3-i,by-14,1.2,1.2,'#8a8f96');}
+  // голова: іржавий сигнальний ліхтар, обплетений коренями
+  const hx=cx+30,hy=G-122-bob;p.cap(cx+18,G-106-bob,hx-4,hy+10,6,5,SK);
+  p.ell(hx,hy,13,14,'#5a3a28',{amb:.06});p.ell(hx,hy-14,8,3,'#3a2a20');p.cap(hx-4,hy-20,hx+4,hy-20,1.6,1.6,'#3a2a20');p.cap(hx,hy-20,hx,hy-15,1.2,1.2,'#3a2a20');
+  p.ell(hx+5,hy+1,8.5,8.5,'#2a1a14');p.ell(hx+5,hy+1,6.8,6.8,'#e23a2a',{emit:true});p.ell(hx+3,hy-1.5,2.4,2,'#ffd2c4',{emit:true});
+  for(let k=0;k<3;k++)p.cap(hx-2+k*3.5,hy-6,hx-2+k*3.5,hy+8,.7,.7,'#1a1210');
+  for(let i=0;i<7;i++){let x=hx-12+R()*8,y=hy-10+R()*20,a=R()*6.28;for(let k=0;k<9;k++){p.ell(x,y,1.1,1.1,i%2?'#4a2a5a':'#5f3570');x+=Math.cos(a)*1.6;y+=Math.sin(a)*1.6;a+=(R()-.5)*.9;}}
+  const eyes=[[hx-7,hy-4],[hx-9,hy+4]];for(const[x,y]of eyes){p.ell(x,y,1.6,1.4,'#f0abfc',{emit:true});p.dot(x,y,'#fff0ff');}
+  // передня рука з колійною кувалдою
+  const sf=[cx+26,G-102-bob],ex=atk?cx+44:cx+40,ey=atk?G-128:G-80-bob,gx=atk?cx+60:cx+52,gy=atk?G-142:G-58-bob;
+  p.cap(sf[0],sf[1],ex,ey,8,7,VED);p.ell(ex,ey,6.5,5.5,tone(SK,-.06));p.cap(ex,ey,gx,gy,6.5,5,SK);for(let k=0;k<3;k++)p.ell(ex+(gx-ex)*(.3+k*.25),ey+(gy-ey)*(.3+k*.25),1.2,1.2,'#c084fc',{emit:true});p.ell(gx,gy,5,4.5,SKD);
+  const hd=atk?[gx+30,gy+8]:[gx+8,G-6],hb=atk?[gx-20,gy-4]:[gx-6,gy-40];p.cap(hb[0],hb[1],hd[0],hd[1],1.8,1.8,'#6e4a2c');
+  {const ang=Math.atan2(hd[1]-hb[1],hd[0]-hb[0]),nx=-Math.sin(ang),ny=Math.cos(ang);p.cap(hd[0]-nx*10,hd[1]-ny*10,hd[0]+nx*10,hd[1]+ny*10,5,5,'#4b5056',{amb:-.03});p.cap(hd[0]-nx*10,hd[1]-ny*10,hd[0]+nx*10,hd[1]+ny*10,1.4,1.4,'#7c838b');}
+  for(let i=0;i<5;i++){const x=cx-10+R()*50,y=G-120+R()*70;if(p.get(x|0,y|0))p.px(x,y,'#c084fc',.5);}
+  p.noise(.12,1700+leg);p.vgrad(G-80,G,-.3);
+  const sp=p.done({ax:cx,ay:G+1,white:true,rimA:.24});
+  sp.eyes=eyes.map(([x,y])=>[(x-cx)/U*HS,(G+1-y)/U*HS]);sp.eyeR=1.4/U*HS;return sp;}
 // Каспер під білим простирадлом (думає, що так потвори його не бачать)
 function ghostSpr(leg){const W=48,H=64,cx=24,G=62,p=new Pn(W,H,HS*PIXK);p.f=HS;p.pop=1;const R=rng(950);
   let fa=1.5,fb=-1.5,la=0,lb=0,bob=0;
@@ -1081,6 +1129,7 @@ function build(q){q=q||2;
   S.keeper=H('keeper',['hhold','hang'],true);S.keeper.hsw1=[human(ROLES.keeper,0,'hsw1')];S.keeper.hsw2=[human(ROLES.keeper,0,'hsw2')];
   S.overseer=H('overseer',['hang'],true);
   S.boss5={walk:[1,2,3,4,5,6].map(l=>diverSpr(l,false)),stand:diverSpr(0,false),atk:diverSpr(0,true)};
+  S.boss6={walk:[1,2,3,4,5,6].map(l=>linerSpr(l,false)),stand:linerSpr(0,false),atk:linerSpr(0,true)};
   S.driver={pump:[-8,-5.3,-2.7,0,2.7,5.3,8].map(e=>human(ROLES.driver,0,'pump',5,e)),hang:[human(ROLES.driver,0,'hang')],guitar:[0,1].map(e=>human(ROLES.driver,0,'guitar',5,e))};
   S.rift=[0,1,2].map(riftSpr);S.boss2={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false)),stand:blobSpr(0,false),atk:blobSpr(0,true)};S.skel=[0,1,2].map(skelSpr);S.corpse=[0,1].map(corpseSpr);S.web=[0,1].map(webSpr);S.door=doorSpr(false);S.dog={walk:[1,2,3,4,5,6].map(l=>dogSpr(l,false)),stand:dogSpr(0,false),atk:dogSpr(0,true)};
   for(const k in MUTS){S[k]={walk:[],atk:null};for(let l=1;l<=6;l++)S[k].walk.push(mutant(MUTS[k],l,false));S[k].stand=mutant(MUTS[k],0,false);S[k].atk=mutant(MUTS[k],0,true);}
