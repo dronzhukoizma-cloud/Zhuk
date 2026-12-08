@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v20.7</div>
+  <div class="ver">v20.8</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -527,6 +527,7 @@ function targetInfo(o){
     const t={bench:T('Верстат','Workbench'),armory:T('Збройня','Armory'),snrack:T('Збройня майора','Major’s armory'),flrack:T('Майстерня Депо','Depot workshop'),shed:T('Склад','Storeroom')}[o.type];return{cost:TOOLS[o.tool],label:`${t}: ${n}`};}
   if(o.type==='core'&&o.hp<coreMax(o.level)&&!o.pending&&(o.level>=4||danger()||G.day<coreDay(o.level))){const r=o.hp/coreMax(o.level);return{label:T('Генератор: ','Generator: ')+(r<.25?T('критичні пошкодження!','critical damage!'):r<.5?T('сильні пошкодження','heavy damage'):T('легкі пошкодження','light damage'))+T(' (інженери лагодять удень 🔨)',' (engineers repair by day 🔨)')};}
   if(o.type==='core'){if(o.pending)return{label:T('Генератор: триває покращення','Generator: upgrade in progress')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};if(o.level>=4)return{label:T('Генератор: максимальний рівень','Generator: max level')};
+    if(G.dlv&&!G.dlv.done)return{label:T('Генератор: кран-балка несе деталі від поїзда…','Generator: the crane is carrying parts from the train…')};
     if(G.day<coreDay(o.level))return{label:LV().mil?(o.level===1?T(`Генератор рів. 1: деталі для рів. 2 інженери шукають на складі «Бастіону» (${coreDay(1)}-й день)`,`Generator lv. 1: engineers are searching the Bastion depot for lv. 2 parts (day ${coreDay(1)})`):coreDay(o.level)>=99?T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Клин привезе, коли зможе виїхати за шлюз`,`Generator lv. ${o.level}: Klin brings parts for lv. ${o.level+1} once he can get past the lock`):T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} — на ${coreDay(o.level)}-й день`,`Generator lv. ${o.level}: parts for lv. ${o.level+1} on day ${coreDay(o.level)}`)):coreDay(o.level)>=99?T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Клин привезе, коли повернеться з «Останньої»`,`Generator lv. ${o.level}: Klin brings parts for lv. ${o.level+1} when he returns from the Last Station`):T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Клин привезе на ${coreDay(o.level)}-й день`,`Generator lv. ${o.level}: Klin brings parts for lv. ${o.level+1} on day ${coreDay(o.level)}`)};
     return{cost:CORE_COST[o.level],label:T(`Генератор: покращити до рів. ${o.level+1}`,`Generator: upgrade to lv. ${o.level+1}`)+['',T(' (турелі, стіни рів. 2)',' (turrets, walls lv. 2)'),T(' (вилазки, стіни рів. 3)',' (sorties, walls lv. 3)'),T(' (турелі ×2, банки швидше)',' (turrets ×2, faster jars)')][o.level]};}
   if(o.type==='plate'){const C=core(),L=C.armorLv||0,need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Броня генератора: інженер кріпить листи','Generator armor: engineer is fitting plates')+need};
@@ -621,7 +622,7 @@ function update(dt){
     G.floodWarn=(G.floodWarn||0)-dt;
     for(const o of pumps)if(pw&&o.level>0&&!o.down&&Math.random()<dt*(3+o.level*3))G.fx.push({x:o.x+sgn(o.x)*7,y:GY-22,vx:sgn(o.x)*rand(14,30),vy:rand(-10,6),t:0,life:.8,c:'#9fe7f0',sz:.45});}
   if(LV().water)G.wd=(G.wd==null?G.water:G.wd)+((G.water||0)-(G.wd==null?G.water:G.wd))*Math.min(1,dt*2);
-  if(G.drop)updDrop(dt);
+  if(G.drop)updDrop(dt);if(G.dlv)updDlv(dt);
   if(!G.ending)updCart(dt);
   if(P.riding){P.x=C.x-3;P.walk=0;if(C.state==='waiting'){P.riding=false;P.x=C.x-20;P.dir=-1;}}
   else if(G.cine){}
@@ -687,7 +688,7 @@ function update(dt){
         if(F.dogs>0){F.dogs--;G.muts.push({x:RIFT_X+rand(-3,3),side:1,dog:true,hp:Math.round((1+Math.floor(G.day/6))*DIFF()),speed:rand(46,56),atk:0,walk:0,flee:false,lunge:0});sfx('die');}
         else{F.big--;G.muts.push({x:RIFT_X,side:1,big:true,hp:Math.round((6+Math.floor(G.day/4))*DIFF()),speed:rand(14,17),atk:0,walk:0,flee:false,lunge:0});}}}}
     if(G.bossPending&&G.t>6&&LV().depot){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({matka:true,boss:true,big:true,x:bsd*rand(245,265),emerge:1,side:bsd,hp:G.bossHp,max:G.bossHp,speed:0,atk:0,walk:0,flee:false,lunge:0});shake=6;banner(T('МАТКА ПРОРОСТАЄ ','THE MOTHER BREAKS THROUGH ')+(bsd<0?T('ЗЛІВА! Веди вогнеметників 📣','ON THE LEFT! Lead the flamers 📣'):T('СПРАВА! Веди вогнеметників 📣','ON THE RIGHT! Lead the flamers 📣')),'#c084fc',3600);sfx('roar');}
-    if(G.bossPending&&G.t>4){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
+    if(G.bossPending&&G.t>4&&!LV().depot){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:G.bossHp,max:G.bossHp,boss:true,big:true,speed:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
   }
   for(const o of G.structs)if(o.type==='turret'&&o.built)updTurret(o,dt);
   if(G.phase==='day')for(const pt of G.patches){pt.t=(pt.t||20)-dt;if(pt.t<=0){pt.t=rand(18,26);if(pt.rem>0&&G.items.filter(i=>Math.abs(i.x-pt.x)<12).length<2){pt.rem--;dropItem('m',pt.x+rand(-4,4),GY-6,rand(-25,25),-60);}}}
@@ -755,7 +756,8 @@ function startDay(){
     if(fm)msgX=T(` · ферма й кухня +${fm}🍄`,` · farm & kitchen +${fm}🍄`);}
   if(core().dead)msgX+=T(' · генератор мертвий: без припасів',' · generator is dead: no supplies');
   else {const P=G.player;const n=core().level*3+2+3*pk('gen');for(let i=0;i<n;i++){const k=i%4===3?'g':'m';if(P[k]<CAP[k]){P[k]++;G.fly.push({x0:-20,y0:GY-14,x1:G.stash.x,y1:GY-12,t:-i*.12,k});}}}
-  {const C=core();if(!C.pending&&C.level<4&&coreDay(C.level)===G.day)msgX+=LV().mil&&C.level===1?T(` · Інженери розкрили склад «Бастіону»: є деталі для генератора рів. 2!`,` · Engineers opened the Bastion depot: parts for generator lv. 2!`):T(` · Клин привіз деталі: генератор можна покращити до рів. ${C.level+1}!`,` · Klin brought parts: generator can be upgraded to lv. ${C.level+1}!`);}
+  {const C=core();if(LV().depot&&!C.pending&&C.level<4&&coreDay(C.level)===G.day&&!C.dead){G.dlv={t:-2.5,x0:G.cart.x-6,x1:core().x+18*(sgn(G.cart.x-core().x)||1),lv:C.level+1,g:[]};}
+  else if(!C.pending&&C.level<4&&coreDay(C.level)===G.day)msgX+=LV().mil&&C.level===1?T(` · Інженери розкрили склад «Бастіону»: є деталі для генератора рів. 2!`,` · Engineers opened the Bastion depot: parts for generator lv. 2!`):T(` · Клин привіз деталі: генератор можна покращити до рів. ${C.level+1}!`,` · Klin brought parts: generator can be upgraded to lv. ${C.level+1}!`);}
   {const P=G.player,pop=popNow(),need=Math.floor(pop/3);if(need>0){const pay=Math.min(P.m,need),short=need-pay;P.m-=pay;msgX+=T(` · пайок −${pay}🍄`,` · rations −${pay}🍄`);
     if(short>0){const pool=G.surv.filter(s=>s.role!=='recruit'&&s.role!=='away'&&s.role!=='kasper'&&!s.beret&&!s.keeper).sort((a,b)=>(a.role==='idle'?-1:0)-(b.role==='idle'?-1:0)||a.lvl-b.lvl);let k=0;
       for(let i=0;i<short&&i<pool.length;i++){pool[i].dead=true;if(pool[i].item)pool[i].item.claim=null;k++;}if(k)msgX+=T(` · ГОЛОД: ${k} пішли зі станції`,` · HUNGER: ${k} left the station`);}}}
@@ -1032,8 +1034,8 @@ function updRoot(m,dt){
   if(m.matka&&m.flee){m.pods=[];m.wave=null;for(const q of G.muts)if(q.root)q.flee=true;}
   if(m.flee){m.sink=(m.sink||0)+dt*.7;if(Math.random()<dt*8)G.fx.push({x:m.x+rand(-6,6),y:GY-1,vx:rand(-10,10),vy:rand(-20,-6),t:0,life:.6,c:'#5b3a6a',sz:.5});if(m.sink>=1)m.dead=true;return;}
   if(m.matka){const fin=G.day>=LV().days,fr=m.hp/m.max,ph=fr>.66?1:(fr>.33||!fin)?2:3;m.pods=m.pods||[];
-    if(ph!==(m.ph||1)){m.ph=ph;shake=8;sfx('roar');m.tele=0;m.sporeT=1.5;m.waveT=2;for(let i=0;i<30;i++)G.fx.push({x:m.x+rand(-20,20),y:GY-rand(5,45),vx:rand(-50,50),vy:rand(-70,-10),t:0,life:1.4,c:i%2?'#c084fc':'#f97316',sz:rand(.5,1.2)});
-      banner(ph===2?T('МАТКА РОЗКРИЛА ОКО! Спори летять у станцію — тримайся подалі від місць падіння!','THE MOTHER OPENS HER EYE! Spores fly into the station — stay clear of where they land!'):T('МАТКА В ЛЮТІ! Шипи йдуть хвилею по підлозі до генератора!','THE MOTHER IS ENRAGED! Spikes surge along the floor toward the generator!'),'#f0abfc',3600);}
+    if(ph!==(m.ph||1)){if(ph===2&&(m.ph||1)===1){shake=12;sfx('thud');for(let i=0;i<34;i++)G.fx.push({x:m.x+rand(-26,26),y:GY-rand(10,46),vx:rand(-90,90),vy:rand(-120,-30),t:0,life:1.4,c:i%3?'#4b5259':'#6b4632',sz:rand(1,2.2)});for(let i=0;i<10;i++)G.fx.push({x:m.x+rand(-20,20),y:GY-rand(10,40),vx:rand(-10,10),vy:rand(-14,-4),t:0,life:2.4,c:'#3fd0c0',sm:1,sz:1.6,g:-3});}m.ph=ph;shake=Math.max(shake,8);sfx('roar');m.tele=0;m.sporeT=1.5;m.waveT=2;for(let i=0;i<30;i++)G.fx.push({x:m.x+rand(-20,20),y:GY-rand(5,45),vx:rand(-50,50),vy:rand(-70,-10),t:0,life:1.4,c:i%2?'#c084fc':'#f97316',sz:rand(.5,1.2)});
+      banner(ph===2?T('МАТКА СКИНУЛА ПАНЦИР І РОЗКРИЛА ОКО! Спори летять у станцію — тримайся подалі від місць падіння!','THE MOTHER SHEDS HER SHELL AND OPENS HER EYE! Spores fly into the station — stay clear of where they land!'):T('МАТКА В ЛЮТІ! Шипи йдуть хвилею по підлозі до генератора!','THE MOTHER IS ENRAGED! Spikes surge along the floor toward the generator!'),'#f0abfc',3600);}
     const alive=G.muts.filter(q=>q.root&&!q.dead&&!q.flee);m.shield=alive.length>=5;
     if(m.ph>=2){m.sporeT=(m.sporeT==null?3:m.sporeT)-dt;if(m.sporeT<=0&&!(m.tele>0)){m.tele=1.3;}
       if(m.tele>0){m.tele-=dt;if(Math.random()<dt*20)G.fx.push({x:m.x+rand(-26,26),y:GY-rand(0,10),vx:-(rand(-26,26))*1.2,vy:rand(-30,-10),t:0,life:.5,c:'#f0abfc',sz:.6});
@@ -1223,7 +1225,7 @@ function render(){
   // у фіналі поїзд — на передньому плані, поверх трави
   if(G.ending||G.cart.train){G._fg=1;drawCart();G._fg=0;}
   if(LV().water&&(G.wd||0)>.05)drawWater(c,now);
-  if(LV().depot)drawCraneDrop(c,now);
+  if(LV().depot){drawCraneDrop(c,now);drawDlv(c,now);}
   for(const t of G.trac){const a=1-t.t/.1;c.strokeStyle=t.c;c.globalAlpha=a*.35;c.lineWidth=1.2;c.beginPath();c.moveTo(sx(t.x1),t.y);c.lineTo(sx(t.x2),t.y-.5);c.stroke();
     c.globalAlpha=a;c.lineWidth=.35;c.stroke();c.globalAlpha=1;}
   for(const p of G.fx){const X=sx(p.x),Y=sn(p.y),k=p.t/p.life;
@@ -1289,7 +1291,7 @@ function depotBg(c,P0,P1,now){
     R(X+6,y+h+1,5,3,tc('#111418'));R(X+w-11,y+h+1,5,3,tc('#111418'));c.fillStyle='rgba(200,60,50,.5)';c.beginPath();c.arc(X+w-6,y+15,1.6,0,7);c.fill();}
   // кран-балка під стелею
   R(0,96,W,1.6,tc('#3a3f46'));R(0,96,W,.4,tc('#7c838d'));for(let x=-((camX%24)+24)%24;x<W;x+=24){R(sn(x),95,.8,3.6,tc('#25282d'));}
-  const cx=sx(G.drop?G.drop.x:CRANE_X+Math.sin(now/2600)*30);R(cx-3,97.4,6,2.4,'#c9a227');R(cx-3,97.4,6,.5,'#f0d060');R(cx-.2,99.8,.4,G.drop?Math.min(6,4+G.drop.t*30):6,'#222');}
+  const dp=G.dlv&&G.dlv.t>0?dlvPos(G.dlv):null,cx=sx(G.drop?G.drop.x:dp?dp.x:CRANE_X+Math.sin(now/2600)*30);R(cx-3,97.4,6,2.4,'#c9a227');R(cx-3,97.4,6,.5,'#f0d060');if(!dp)R(cx-.2,99.8,.4,G.drop?Math.min(6,4+G.drop.t*30):6,'#222');}
 function depotFloor(c,now){for(let x=Math.floor((camX-30)/37)*37;x<camX+W+30;x+=37){if(hash(x*.41)<.4)continue;const X=sx(x),a=.25+.2*Math.sin(now/700+x);c.strokeStyle=`rgba(164,107,232,${a})`;c.lineWidth=.35;c.beginPath();c.moveTo(X,GY+.6);
     for(let k=1;k<6;k++)c.lineTo(X+k*3,GY+.6+Math.sin(x+k*1.7)*.6);c.stroke();}}
 function drawGate(o,X){const c=ctx,now=performance.now(),top=GY-36;
@@ -1302,13 +1304,88 @@ function drawGate(o,X){const c=ctx,now=performance.now(),top=GY-36;
   {const sx0=X,sy0=top+19;c.fillStyle='rgba(200,60,50,.85)';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?1.2:2.8;c.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}c.fill();}
   if(!G.ovrMet||(G.phase==='day'&&G.ovrDay!==G.day))if(Math.floor(now/450)%2){R(X-.5,top-6,1,2.4,'#e5e7eb');R(X-.5,top-3.1,1,.8,'#e5e7eb');}}
 function drawCraneConsole(o,X){shadow(X,1);R(X-3,GY-10,6,10,'#4a4f56');R(X-3,GY-10,6,.6,'#7c8794');R(X-2,GY-8.6,4,2.2,'#101418');R(X-1.6,GY-8.2,1.2,1.2,G.craneN===G.day&&G.phase==='night'?'#7f1d1d':'#4ade80');R(X+.6,GY-8.2,1,1,'#fbbf24');R(X-.2,GY-14,.4,4,'#888');R(X-1,GY-15,2,1.2,'#c9a227');}
+// Депо: кран-балка переносить ящик із деталями від поїзда Клина до генератора
+const DLV_TY=()=>GY-20;
+function dlvEase(f){return f<=0?0:f>=1?1:f*f*(3-2*f);}
+function dlvPos(D){const t=D.t,xs=D.xs==null?CRANE_X:D.xs,ty=DLV_TY();
+  if(t<1.6)return{x:xs+(D.x0-xs)*dlvEase(t/1.6),y:104,carry:false};
+  if(t<2.6)return{x:D.x0,y:104+(ty-104)*dlvEase(t-1.6),carry:false};
+  if(t<3.6)return{x:D.x0,y:ty+(104-ty)*dlvEase(t-2.6),carry:true};
+  if(t<6.2)return{x:D.x0+(D.x1-D.x0)*dlvEase((t-3.6)/2.6),y:104+Math.sin((t-3.6)*3.2)*1.4,carry:true,sway:Math.sin((t-3.6)*3.2)};
+  if(t<7.2)return{x:D.x1,y:104+(GY-9-104)*dlvEase(t-6.2),carry:true};
+  if(t<8.2)return{x:D.x1,y:GY-9-(GY-9-104)*dlvEase(t-7.2),carry:false};
+  return{x:D.x1+(CRANE_X-D.x1)*dlvEase((t-8.2)/1.6),y:104,carry:false};}
+function updDlv(dt){const D=G.dlv;const t0=D.t;D.t+=dt;
+  if(t0<0&&D.t>=0){D.xs=CRANE_X+Math.sin(performance.now()/2600)*30;sfx('door');banner(T('Клин: розвантажую деталі для генератора — кран-балка, давай!','Klin: unloading generator parts — crane, go!'),'#fde68a',2600);babble('розвантажую деталі',150,10);}
+  if(t0<2.6&&D.t>=2.6){sfx('chest');}
+  if(t0<7.2&&D.t>=7.2){D.open=true;sfx('build');shake=Math.max(shake,2);dust(D.x1-3,GY-1);dust(D.x1+3,GY-1);puff(D.x1,GY-8,'#fde68a');const C=core();
+    for(let i=0;i<7;i++)D.g.push({x:D.x1+rand(-3,3),y:GY-8,tx:C.x+rand(-6,6),ty:GY-rand(14,24),t:-i*.12,dur:.75+rand(0,.2),r:rand(0,6)});}
+  for(const g of D.g){const pt=g.t;g.t+=dt;g.r+=dt*9;if(pt<g.dur&&g.t>=g.dur){spark(g.tx,g.ty);spark(g.tx,g.ty);sfx('pick');}}
+  if(t0<8.4&&D.t>=8.4){D.done=true;const C=core();G.flash.push({x:C.x,t:0,y:GY-18});puff(C.x,GY-14,'#86efac');banner(T(`Деталі на місці: генератор можна покращити до рів. ${D.lv} ⚡`,`Parts delivered: the generator can be upgraded to lv. ${D.lv} ⚡`),'#86efac',3200);}
+  if(D.t>9.9)G.dlv=null;}
+function drawGear(c,x,y,r,rot,col){c.fillStyle=col;for(let k=0;k<6;k++){const a=rot+k*1.047;c.fillRect(x+Math.cos(a)*r-.45,y+Math.sin(a)*r-.45,.9,.9);}c.beginPath();c.arc(x,y,r*.8,0,7);c.fill();c.fillStyle='#1c1917';c.beginPath();c.arc(x,y,r*.3,0,7);c.fill();}
+function drawDlvCrate(c,X,y,lid){R(X-5,y,10,8,'#5a4630');R(X-5,y,10,.8,'#7a6040');R(X-5,y+3.6,10,.6,'#3a2a1c');R(X-5,y,.7,8,'#3a2a1c');R(X+4.3,y,.7,8,'#3a2a1c');drawGear(c,X,y+4,1.9,performance.now()/900,'#c9a227');
+  if(lid==null)R(X-5.4,y-.8,10.8,1,'#6b5238');}
+function drawDlv(c,now){const D=G.dlv;if(!D)return;
+  if(D.t<0){if(Math.sin(now/180)>0){const X=sx(D.x0);drawDlvCrate(c,X,DLV_TY(),null);}else{const X=sx(D.x0);drawDlvCrate(c,X,DLV_TY(),null);c.fillStyle='rgba(253,224,71,.25)';c.fillRect(X-6,DLV_TY()-1,12,10);}return;}
+  const P=dlvPos(D),X=sx(P.x);R(X-.2,99.8,.4,P.y-99.8,'#222');R(X-1.6,P.y-1,3.2,1.2,'#6b7280');
+  if(D.t<2.6)drawDlvCrate(c,sx(D.x0),DLV_TY(),null);
+  else if(P.carry){c.save();c.translate(X,P.y);c.rotate((P.sway||0)*.06);c.strokeStyle='#3f3f46';c.lineWidth=.35;c.beginPath();c.moveTo(0,0);c.lineTo(-4.5,1.2);c.moveTo(0,0);c.lineTo(4.5,1.2);c.stroke();drawDlvCrate(c,0,1.2,null);c.restore();
+    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(X,GY+.5,5*Math.min(1,(P.y-90)/(GY-100)),1,0,0,7);c.fill();}
+  if(D.open){const X1=sx(D.x1),a=Math.max(0,1-(D.t-8.2)/1.6);c.globalAlpha=a;R(X1-5,GY-8,10,8,'#5a4630');R(X1-5,GY-8,10,.8,'#7a6040');R(X1-5,GY-4.4,10,.6,'#3a2a1c');
+    c.save();c.translate(X1+4,GY-8.5);c.rotate(-Math.min(1.4,(D.t-7.2)*4));R(-10.8,-.5,10.8,1,'#6b5238');c.restore();c.globalAlpha=1;}
+  for(const g of D.g){if(g.t<0||g.t>g.dur)continue;const f=g.t/g.dur,x=sx(g.x+(g.tx-g.x)*f),y=g.y+(g.ty-g.y)*f-Math.sin(Math.PI*f)*16;drawGear(c,x,y,1.5,g.r,'#e5e7eb');}}
 function drawCraneDrop(c,now){const D=G.drop;if(!D)return;const X=sx(D.x),f=Math.min(1,D.t/.9),y=100+(GY-8-100)*f*f;
   if(!D.hit){R(X-.2,100,.4,y-100,'#222');R(X-5,y,10,8,'#5a4630');R(X-5,y,10,.8,'#7a6040');R(X-5,y+3.6,10,.6,'#3a2a1c');c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(X,GY+.5,6*f,1,0,0,7);c.fill();}
   else if(D.t<2.2){c.globalAlpha=Math.max(0,1-(D.t-.9)/1.3);R(X-6,GY-6,12,6,'#5a4630');R(X-6,GY-6,12,.7,'#7a6040');c.globalAlpha=1;}}
+// Матка, 1-ша стадія: панцир із клепаної обшивки Депо, прожектор замість ока, сталеві троси з гаками
+function drawShell(c,m,MX,by,h,w,pul,now,tel){
+  // троси по підлозі
+  for(let i=0;i<8;i++){const a=-1.05+i*.3,L=38+hash(i*5.1)*24;c.strokeStyle=i%2?'#1c2024':'#2a2f35';c.lineWidth=1.8;c.beginPath();c.moveTo(MX,by-h*.18);c.quadraticCurveTo(MX+Math.cos(a)*L*.5,by-h*.3+Math.sin(now/900+i)*1.5,MX+Math.cos(a)*L,by);c.stroke();
+    c.strokeStyle='#4b535c';c.lineWidth=.5;c.setLineDash([1,1.2]);c.stroke();c.setLineDash([]);}
+  // троси з гаками, що шмагають угорі
+  for(let i=0;i<4;i++){const bx=MX-w*.5+i*w*.33,sw=Math.sin(now/520+i*1.9),tx=bx+sw*14+(i-1.5)*10,ty=by-h-10-hash(i*2.7)*12+Math.cos(now/610+i)*3;
+    c.lineCap='round';c.strokeStyle='#2a2f35';c.lineWidth=2.4;c.beginPath();c.moveTo(bx,by-h*.72);c.quadraticCurveTo(bx+sw*8,by-h*1.02,tx,ty);c.stroke();
+    c.setLineDash([1,1]);c.strokeStyle='#6b7480';c.lineWidth=.9;c.stroke();c.setLineDash([]);c.lineCap='butt';
+    c.strokeStyle='#b8c0c8';c.lineWidth=1;c.beginPath();c.arc(tx,ty+1.8,1.7,-.4,Math.PI+.5);c.stroke();R(tx-.4,ty-.6,.8,1.2,'#8a929b');}
+  // плоть під панциром і світні шви
+  c.fillStyle='#34193f';c.beginPath();c.ellipse(MX,by-h*.4,w*1.14*pul,h*.44*pul,0,0,7);c.fill();
+  const gl=.5+.35*Math.sin(now/320)+tel*.3;
+  c.fillStyle=`rgba(63,208,192,${Math.min(1,gl)})`;c.beginPath();c.ellipse(MX,by-h*.5,w*.98*pul,h*.5*pul,0,0,7);c.fill();
+  // клепані листи обшивки
+  c.save();c.beginPath();c.ellipse(MX,by-h*.5,w*pul,h*.52*pul,0,0,7);c.clip();
+  // листи вигнуті по куполу: ряди звужуються догори, ширина листа — за косинусом
+  const RY=h*.52*pul,RX=w*pul,cy0=by-h*.5;for(let r=0;r<7;r++){const v0=-1+r*.3,v1=v0+.27,y0=cy0+v0*RY,y1=cy0+v1*RY,vm=(v0+v1)/2,half=RX*Math.sqrt(Math.max(0,1-vm*vm)),n=Math.max(2,Math.round(half/4.2)),pw=half*2/n,off=(r%2)*pw*.5;
+    for(let k=0;k<=n;k++){const xx=MX-half+k*pw-off,id=r*17+k;if(xx+pw<MX-half-1||xx>MX+half+1)continue;
+      if(hash(id*1.37)<.14){c.fillStyle='#5a2f6a';c.fillRect(xx+.6,y0+.6,pw-1.2,y1-y0-1.2);c.globalAlpha=.55+.45*Math.sin(now/230+id);c.fillStyle=id%2?'#c084fc':'#3fd0c0';c.beginPath();c.arc(xx+pw/2,(y0+y1)/2,1,0,7);c.fill();c.globalAlpha=1;continue;}
+      const rust=hash(id*2.91),edge=Math.abs((xx+pw/2-MX)/half),dk=Math.round(30*edge);
+      const col=rust<.35?[107-dk,70-dk/2,50-dk/2]:rust<.7?[75-dk,82-dk,89-dk]:[61-dk,67-dk,74-dk];
+      c.fillStyle=`rgb(${col})`;c.fillRect(xx+.5,y0+.5,pw-1,y1-y0-1);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(xx+.5,y0+.5,pw-1,.5);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(xx+.5,y1-1,pw-1,.5);
+      if(pw>4){c.fillStyle='#a3acb5';c.fillRect(xx+1,y0+1.1,.6,.6);c.fillRect(xx+pw-1.6,y0+1.1,.6,.6);}
+      if(rust>.93&&pw>5){for(let q=0;q<3;q++){c.fillStyle=q%2?'#1a1a14':'#c9a227';c.fillRect(xx+1+q*(pw-2)/3,y0+(y1-y0)*.45,(pw-2)/3,.8);}}
+      if(rust<.18){c.fillStyle='rgba(140,70,30,.6)';c.fillRect(xx+pw*.45,y1-1,.7,2.2);}}}
+  // об'єм купола
+  const sh=c.createRadialGradient(MX-w*.35,by-h*.8,2,MX,by-h*.45,w*1.1);sh.addColorStop(0,'rgba(255,240,220,.22)');sh.addColorStop(.45,'rgba(0,0,0,0)');sh.addColorStop(.85,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,.8)');c.fillStyle=sh;c.fillRect(MX-w*1.2,by-h*1.1,w*2.4,h*1.2);
+  c.restore();
+  c.strokeStyle='#14161a';c.lineWidth=1.2;c.beginPath();c.ellipse(MX,by-h*.5,w*pul,h*.52*pul,0,0,7);c.stroke();c.strokeStyle=`rgba(63,208,192,${.25+.2*Math.sin(now/320)})`;c.lineWidth=.5;c.beginPath();c.ellipse(MX,by-h*.5,w*pul+.9,h*.52*pul+.9,0,Math.PI*1.05,Math.PI*1.95);c.stroke();
+  // щогла-семафор на маківці
+  {const tx=MX-6,ty=by-h*.98;R(tx-.7,ty-15,1.4,15,'#2a2f35');R(tx-4,ty-12,8,1.2,'#3d434a');const on=Math.sin(now/260)>0;
+   c.fillStyle=on?'#ef4444':'#5a1a1a';c.beginPath();c.arc(tx-3,ty-13.2,1.4,0,7);c.fill();c.fillStyle=!on?'#fbbf24':'#4a3a10';c.beginPath();c.arc(tx+3,ty-13.2,1.4,0,7);c.fill();
+   if(Math.random()<.03)G.fx.push({x:m.x-6,y:ty-2,vx:rand(-3,3),vy:rand(-12,-6),t:0,life:1.6,c:'#9ca3af',sm:1,sz:1.4,g:-3});}
+  // прожектор-«око» в клітці
+  {const ex=MX+2,ey=by-h*.55,fl=.55+.25*Math.sin(now/90)*Math.sin(now/37)+tel*.45;
+   c.fillStyle='#1a1d21';c.beginPath();c.arc(ex,ey,8.6,0,7);c.fill();c.strokeStyle='#6f7882';c.lineWidth=1;c.beginPath();c.arc(ex,ey,8.2,0,7);c.stroke();
+   const lg=c.createRadialGradient(ex-1.5,ey-1.5,.5,ex,ey,7);lg.addColorStop(0,`rgba(255,240,190,${fl})`);lg.addColorStop(.5,`rgba(250,190,80,${fl*.8})`);lg.addColorStop(1,'rgba(120,60,10,.9)');c.fillStyle=lg;c.beginPath();c.arc(ex,ey,6.8,0,7);c.fill();
+   c.strokeStyle='#22262b';c.lineWidth=.9;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(ex+k*2.6,ey-6.6+Math.abs(k)*.9);c.lineTo(ex+k*2.6,ey+6.6-Math.abs(k)*.9);c.stroke();}
+   c.beginPath();c.moveTo(ex-6.8,ey);c.lineTo(ex+6.8,ey);c.stroke();
+   const bg=c.createRadialGradient(ex,ey,0,ex,ey,20);bg.addColorStop(0,`rgba(255,200,110,${.25*fl})`);bg.addColorStop(1,'rgba(255,200,110,0)');c.fillStyle=bg;c.fillRect(ex-20,ey-20,40,40);}
+  if(m.hit>0){c.globalAlpha=.45;c.fillStyle='#fff';c.beginPath();c.ellipse(MX,by-h*.5,w,h*.52,0,0,7);c.fill();c.globalAlpha=1;}
+}
 function drawRoot(c,m,MX,now){const rise=m.emerge>0?1-m.emerge:1,sink=m.sink||0,k=rise*(1-sink);
   if(m.matka){const ph=m.ph||1,fast=ph>=3?160:300,tel=m.tele>0?1-m.tele/1.3:0,h=52*k,w=34,pul=1+.05*Math.sin(now/fast)+tel*.1,by=GY+1;if(h<=.5)return;
     m.eo=(m.eo||0)+((ph>=2?1:0)-(m.eo||0))*.05;
     c.save();c.beginPath();c.rect(MX-80,VY0-30,160,GY-VY0+30.5);c.clip();
+    if(ph===1)drawShell(c,m,MX,by,h,w,pul,now,tel);else{
     // коріння, що розповзається по підлозі
     for(let i=0;i<10;i++){const a=-1+i*.22,L=40+hash(i*7.7)*22;c.strokeStyle=i%2?'#2e1a36':'#3a2244';c.lineWidth=2.6-hash(i)*1;c.beginPath();c.moveTo(MX,by-h*.25);c.quadraticCurveTo(MX+Math.cos(a)*L*.55,by-h*.42+Math.sin(now/700+i)*3,MX+Math.cos(a)*L,by);c.stroke();}
     // щупальця, що шмагають угорі
@@ -1334,6 +1411,7 @@ function drawRoot(c,m,MX,now){const rise=m.emerge>0?1-m.emerge:1,sink=m.sink||0,
         c.save();c.beginPath();c.ellipse(ex,ey,9,6.5*eo,0,0,7);c.clip();const ix=ex+look*4;c.fillStyle=ph>=3?'#dc2626':'#f97316';c.beginPath();c.arc(ix,ey,4.6,0,7);c.fill();c.fillStyle='#fde047';c.beginPath();c.arc(ix,ey,2.6,0,7);c.fill();
         c.fillStyle='#0a0205';c.fillRect(ix-.7,ey-4,1.4,8);c.fillStyle='rgba(255,255,255,.8)';c.fillRect(ix-2.4,ey-2.4,1,1);c.restore();
         c.strokeStyle='rgba(180,30,40,.5)';c.lineWidth=.4;for(let i=0;i<4;i++){c.beginPath();c.moveTo(ex-9+i*.5,ey-1+i);c.lineTo(ex-5,ey+i*.6-1);c.stroke();}}}
+    }
     if(tel>0){const cg=c.createRadialGradient(MX,by-h*.5,0,MX,by-h*.5,w*1.4);cg.addColorStop(0,`rgba(245,170,255,${.55*tel})`);cg.addColorStop(1,'rgba(245,170,255,0)');c.fillStyle=cg;c.fillRect(MX-w*1.5,by-h*1.1,w*3,h*1.2);}
     const cg=c.createRadialGradient(MX,by-h*.5,0,MX,by-h*.5,16);cg.addColorStop(0,ph>=3?'rgba(255,80,60,.5)':'rgba(255,180,90,.35)');cg.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=cg;c.fillRect(MX-16,by-h*.5-16,32,32);
     if(ph>=3){c.globalAlpha=.12+.08*Math.sin(now/120);c.fillStyle='#ef4444';c.beginPath();c.ellipse(MX,by-h*.5,w,h*.52,0,0,7);c.fill();c.globalAlpha=1;}
