@@ -184,7 +184,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v19.0</div>
+  <div class="ver">v19.1</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -249,7 +249,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
 let LANG='uk';try{LANG=localStorage.getItem('ls_lang')||'uk';}catch(e){}
 const T=(u,e)=>LANG==='en'?e:u;
 /* ================= setup ================= */
-let SC=12;const GY=150,VH=90,VY0=GY-70,WORLD=1120,LS=1,WAVE_EVERY=6;
+let SC=4;const GY=150,VH=90,VY0=GY-70,WORLD=1120,LS=1,WAVE_EVERY=6;
 const LEVELS=[{name:T('Станція «Остання»','Last Station'),sign:'TERMINUS',days:20,boss:[7,14],diff:1,start:{m:14,g:0},tint:null,tut:true,cartStay:true},
   {name:T('Безіменна','Nameless'),sign:'???',days:15,boss:[8,14],diff:1.1,start:{m:12,g:6},tint:'rgba(30,60,30,.13)',tut:true,ab:true,boss2:true,id:2,partsKuz:true},
   {name:T('Зарічна','Zarichna'),sign:T('ЗАР Ч А','ZAR CH A'),days:14,boss:[5,14],diff:1.2,start:{m:16,g:4},tint:'rgba(50,30,60,.13)',tut:true,ab:true,ruin:true,spores:true,id:3,genFix:{m:4,g:4}},
@@ -267,7 +267,7 @@ const DEPST=[T('КАРАНТИН','QUARANTINE'),T('ДЕПО','DEPOT')],CRANE_COS
 const WMARKS=[T('ДЕНЬ 40 · ПО КОЛІНО','DAY 40 · KNEE DEEP'),T('ДЕНЬ 63 · ПО ПОЯС','DAY 63 · WAIST DEEP'),T('НАСОС №2 КЛИНИТЬ','PUMP 2 JAMS'),T('ВОДА НЕ ТЕРПИТЬ','WATER DOES NOT WAIT'),T('ДЕНЬ 90 · ВОНО ПІД ВОДОЮ','DAY 90 · IT IS UNDERWATER'),T('СЛУХАЙ НАСОСИ','LISTEN TO THE PUMPS')];
 const SAVE_KEY='laststation_save_v8',PROG_KEY='laststation_progress';
 let W=240;
-const cv=document.getElementById('cv'),ctx0=cv.getContext('2d');let ctx=ctx0;
+const cv=document.getElementById('cv'),ctx0=cv.getContext('2d',{alpha:false})||cv.getContext('2d');let ctx=ctx0;
 const lc=document.createElement('canvas'),lx=lc.getContext('2d');
 const $=id=>document.getElementById(id);
 function resize(){
@@ -283,7 +283,7 @@ const hash=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 const RES=['m','g','j'],CAP={m:40,g:25,j:20},RICON={m:'🍄',g:'⚙️',j:'🧪'};
 
 /* ================= sprites ================= */
-const U=ART.U,S=(()=>{try{return ART.build(3);}catch(e){console.error(e);}try{SC=8;return ART.build(2);}catch(e){console.error(e);}SC=4;return ART.build(1);})(),stationCache={};S.snrack=S.armory;S.tool.snipe=S.tool.rifle;S.flrack=S.armory;S.tool.flame=S.tool.rifle;
+const U=ART.U,S=(()=>{try{return ART.build(3);}catch(e){console.error(e);}try{return ART.build(2);}catch(e){console.error(e);}return ART.build(1);})(),stationCache={};S.snrack=S.armory;S.tool.snipe=S.tool.rifle;S.flrack=S.armory;S.tool.flame=S.tool.rifle;
 const IC=S.icons,EMO={'🍄':'m','⚙️':'g','⚙':'g','🎯':'cal','👥':'ppl','🔨':'eng','🔫':'guard','⛏':'scav','🧍':'idle','⭐':'star','💥':'boom','☾':'moon','☀':'sun','🗼':'tur','🔒':'lock','🧪':'jar','❤':'heart','♡':'heart0','📣':'call','🏠':'house','🌊':'wave'};
 const emoRe=new RegExp(Object.keys(EMO).join('|'),'g');
 function emo(t){return String(t).replace(emoRe,m=>`<img class="ic" src="${IC[EMO[m]]}">`);}
@@ -2393,8 +2393,8 @@ const GRADE={def:['rgba(40,80,130,.45)','rgba(150,85,30,.38)'],ruin:['rgba(80,40
 function postFX(){if(!G||FXQ<=0)return;const c=ctx,w=cv.width,h=cv.height;c.save();c.setTransform(1,0,0,1,0,0);
   const L=LV(),gr=GRADE[G.inside?'def':L.ruin?'ruin':L.water?'water':L.mil?'mil':L.depot?'depot':'def'];
   c.globalCompositeOperation='soft-light';const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,gr[0]);g.addColorStop(1,gr[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
-  if(FXQ>=2){const bw=Math.max(8,w>>2),bh=Math.max(8,h>>2);let nb=(postFX.n=(postFX.n||0)+1)%2===0;if(bc.width!==bw||bc.height!==bh){bc.width=bw;bc.height=bh;nb=true;}
-    if(nb){bx.globalCompositeOperation='copy';bx.imageSmoothingEnabled=true;bx.filter=`brightness(.72) contrast(2.6) saturate(1.3) blur(${Math.max(1.5,bw/150).toFixed(1)}px)`;bx.drawImage(cv,0,0,bw,bh);bx.filter='none';}
+  if(FXQ>=2){const bw=Math.max(8,w>>1),bh=Math.max(8,h>>1);let nb=(postFX.n=(postFX.n||0)+1)%2===0;if(bc.width!==bw||bc.height!==bh){bc.width=bw;bc.height=bh;nb=true;}
+    if(nb){bx.globalCompositeOperation='copy';bx.imageSmoothingEnabled=true;bx.filter=`brightness(.72) contrast(2.6) saturate(1.3) blur(${Math.max(.7,bw/150).toFixed(1)}px)`;bx.drawImage(cv,0,0,bw,bh);bx.filter='none';}
     c.globalCompositeOperation='screen';c.globalAlpha=.72;c.imageSmoothingEnabled=true;c.drawImage(bc,0,0,w,h);c.imageSmoothingEnabled=false;c.globalAlpha=1;}
   const P=G.player;if(!G.over&&!G.inside&&P&&P.hp===1){const a=.22+.14*Math.sin(performance.now()/260),rg=c.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.62);rg.addColorStop(0,'rgba(120,0,0,0)');rg.addColorStop(1,`rgba(150,0,0,${a})`);c.globalCompositeOperation='source-over';c.fillStyle=rg;c.fillRect(0,0,w,h);}
   if(!grainC)grainC=mkGrain();c.globalCompositeOperation='overlay';c.globalAlpha=.08;const gs=Math.max(1,SC/4);c.scale(gs,gs);c.translate(-(Math.random()*96|0),-(Math.random()*96|0));c.fillStyle=c.createPattern(grainC,'repeat');c.fillRect(0,0,w/gs+96,h/gs+96);
@@ -2403,14 +2403,15 @@ function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
   if(G){const t0=performance.now();tTick(dt);{const ht=$('hTime'),vis=!paused&&!G.over&&!document.body.classList.contains('cine');if(vis){const tx=(G.ngp?'☢ NG+  ':'')+'⏱ '+fmtT(TM.run);if(ht.textContent!==tx)ht.textContent=tx;}if((ht.style.display==='block')!==vis)ht.style.display=vis?'block':'none';}try{if(!paused)update(dt);render();postFX();if(G.ending&&G.ending.fade>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(0,0,0,${G.ending.fade})`;ctx.fillRect(0,0,cv.width,cv.height);}}catch(e){if(!frameErr){frameErr=1;console.error(e);}requestAnimationFrame(frame);return;}
     // якщо телефон не тягне детальну картинку, перемикаємось на легшу роздільність
-    if(!paused&&(SC>4||FXQ>0)){perfN++;perfE=perfE*.95+(performance.now()-t0)*.05;if(perfN>180&&perfE>20){if(FXQ>1)FXQ=1;else if(SC>4){SC=SC>8?8:4;resize();}else FXQ=0;perfN=0;perfE=0;}}}
+    // якщо телефон не тягне ефекти (кадр довший за ~24 мс = менше 42 FPS), знижуємо якість
+    const fi=ts-(frame.pt||ts);frame.pt=ts;if(!paused&&FXQ>0&&fi>0&&fi<120&&!document.hidden){perfN++;perfE=perfN<20?fi:perfE*.97+fi*.03;if(perfN>240&&perfE>24){FXQ--;perfN=0;perfE=0;}}else if(paused)frame.pt=0;}
   requestAnimationFrame(frame);
 }
 newGame(0);G.tut=null;$('dlg').classList.remove('on');paused=true;refreshMenu();
 try{document.fonts&&document.fonts.ready.then(()=>{try{S.door=ART.doorSpr(false);signK='';}catch(e){}});}catch(e){}
 {const bt=$('boot');if(bt&&bt.textContent.indexOf('Помилка')<0)bt.remove();}
 requestAnimationFrame(frame);
-window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits,ach,aGet,TM:()=>TM,postFX};
+window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits,ach,aGet,TM:()=>TM,postFX};window.__setFX=q=>{FXQ=q;};window.__setSC=s=>{SC=s;resize();};
 })();
 </script>
 </body>
