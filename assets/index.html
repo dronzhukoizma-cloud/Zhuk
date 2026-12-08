@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v19.9</div>
+  <div class="ver">v20.0</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -251,7 +251,7 @@ let LANG='uk';try{LANG=localStorage.getItem('ls_lang')||'uk';}catch(e){}
 const T=(u,e)=>LANG==='en'?e:u;
 /* ================= setup ================= */
 let SC=4;const GY=150,VH=90,VY0=GY-70,WORLD=1120,LS=1,WAVE_EVERY=6;
-const LEVELS=[{name:T('Станція «Остання»','Last Station'),sign:'TERMINUS',days:20,boss:[7,14],diff:1,start:{m:14,g:0},tint:null,tut:true,cartStay:true},
+const LEVELS=[{name:T('Станція «Остання»','Last Station'),sign:'TERMINUS',days:20,boss:[7,14,20],diff:1,start:{m:14,g:0},tint:null,tut:true,cartStay:true},
   {name:T('Безіменна','Nameless'),sign:'???',days:15,boss:[8,14],diff:1.1,start:{m:12,g:6},tint:'rgba(30,60,30,.13)',tut:true,ab:true,boss2:true,id:2,partsKuz:true},
   {name:T('Зарічна','Zarichna'),sign:T('ЗАР Ч А','ZAR CH A'),days:14,boss:[5,14],diff:1.2,start:{m:16,g:4},tint:'rgba(50,30,60,.13)',tut:true,ab:true,ruin:true,spores:true,id:3,genFix:{m:4,g:4}},
   {name:T('Бастіон','Bastion'),sign:T('БАСТІОН','BASTION'),days:10,boss:[],diff:1.4,start:{m:18,g:8},tint:'rgba(40,52,32,.16)',tut:true,ab:true,mil:true,id:4,genFix:{m:5,g:5}},
@@ -604,6 +604,8 @@ function update(dt){
   if(!frozen&&!G.ending){
     G.t+=dt;
     const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
+    // 1-й рівень, остання ніч: світанок не настане, поки Громило живий
+    if(G.t>=len&&G.phase==='night'&&G.lvl===0&&G.day===LV().days&&(G.bossPending||G.muts.some(m=>m.boss&&!m.dead&&!m.flee))){G.t=len-.01;if(!G.bossHold){G.bossHold=1;banner(T('Світанку не буде, поки ГРОМИЛО живий!','No dawn while THE BRUTE lives!'),'#f87171',2600);}}
     if(G.t>=len){G.t=0;if(G.phase==='day')startNight();else startDay();if(G.over)return;}
   }
   updTut();
