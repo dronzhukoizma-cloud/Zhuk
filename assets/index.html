@@ -184,7 +184,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v19.5</div>
+  <div class="ver">v19.6</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -1707,8 +1707,8 @@ function drawTrain(X,st0){const st=st0!=null?st0:G.ending.stage;
     for(const wx of[-15,15]){ctx.save();ctx.translate(WX+wx,GY+12.6);ctx.rotate(-G.cart.wheel/3.75);ctx.drawImage(S.wheel.r,-3.75,-3.75,7.5,7.5);ctx.restore();}
     ds(S.wagon,WX,true,-9.6);R(WX-28,GY+7,4,1,'#2a2d31');
     if(st>=4)ds(S.turret2[0],WX-1,(G.cart.face||-1)<0,1.1);}
-  if(st>=1){ds(S.loco,X,true,-7);if(st>=3)ds(S.turret2[0],X-1,(G.cart.face||-1)<0,9.1);
-    if(st>=5){R(X+12.6,GY-15.6,1.8,.6,'#2a2d31');if(Math.sin(performance.now()/300)>0)R(X+13,GY-16.6,1,1,'#ff4a3a');else R(X+13,GY-16.6,1,1,'#5a1a16');}}}
+  if(st>=1){ds(S.loco,X,true,-8);if(st>=3)ds(S.turret2[0],X-1,(G.cart.face||-1)<0,8.1);
+    if(st>=5){R(X+12.6,GY-14.6,1.8,.6,'#2a2d31');if(Math.sin(performance.now()/300)>0)R(X+13,GY-15.6,1,1,'#ff4a3a');else R(X+13,GY-15.6,1,1,'#5a1a16');}}}
 /* ================= службова кімната та записки ================= */
 const NOTES2=[
  T('«День 1. Нас дванадцятеро. Генератор гуде, стіни тримають. Командир Остап каже: до весни дотягнемо. Назвали станцію Безіменною — на картах її однаково немає.»','“Day 1. There are twelve of us. The generator hums, the walls hold. Commander Ostap says we will make it to spring. We called the station Nameless — it is not on any map anyway.”'),
@@ -2206,7 +2206,7 @@ const INTRO=[
 let IN=null;
 
 /* ================= титри ================= */
-let CR=null;const CRK=window.CRK={x:10,y:14,cx:-3,cy:-1.8,hy:-7};
+let CR=null;const CRK=window.CRK={x:10,y:13,cx:-3,cy:-1.8,hy:-7};
 function playCredits(open,done){const el=$('credits'),cv=$('crC'),inn=$('crIn');cv.height=216;cv.width=Math.max(300,Math.round(216*innerWidth/Math.max(1,innerHeight)));document.body.classList.add('cine');
   const who=[[T('Командир','The Commander'),T('той, хто не здався','the one who did not give up')],[T('Кеша','Kesha'),T('снайперка з «Бастіону»','the sniper from the Bastion')],[T('Кузьма','Kuzma'),T('машиніст і гітарист','driver and guitarist')],[T('Каспер','Kasper'),T('хлопчик під простирадлом','the boy under the sheet')],[T('Доглядач','The Keeper'),T('глухий, але чує насоси','deaf, but hears the pumps')],[T('Наглядач Депо','The Depot Overseer'),T('двадцять років біля воріт','twenty years at the gate')]];
   inn.innerHTML=`<h1>${T('ОСТАННЯ СТАНЦІЯ','THE LAST STATION')}</h1><div class="e">${open?T('Фінал «Відкрита лінія»','Ending “The Open Line”'):T('Фінал «Карантин»','Ending “The Quarantine”')}</div>`+
