@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v20.1</div>
+  <div class="ver">v20.2</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -735,11 +735,7 @@ function startNight(){
   G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!LV().boss.includes(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
   if(kas)setTimeout(()=>{if(!G||G.over||G.phase!=='night')return;const t=G.bossPending?(G.bossSide<0?T('Каспер: гриби шепочуть… ВОНО йде ЗЛІВА! Зліва!','Kasper: the mushrooms whisper… IT comes from the LEFT! Left!'):T('Каспер: гриби шепочуть… ВОНО йде СПРАВА! Справа!','Kasper: the mushrooms whisper… IT comes from the RIGHT! Right!')):G.spore?T('Каспер: гриби сьогодні дихають! Тримайтеся подалі від фіолетового туману!','Kasper: the mushrooms breathe tonight! Keep away from the purple fog!'):G.spawnL>G.spawnR*1.4?T('Каспер: зліва! Їх більше зліва, я чую, як вони шкребуть!','Kasper: left! More of them on the left, I hear them scratching!'):G.spawnR>G.spawnL*1.4?T('Каспер: справа! Справа шкребуть!','Kasper: right! Scratching on the right!'):T('Каспер: звідусіль… вони звідусіль…','Kasper: from everywhere… they come from everywhere…');banner(t,'#c4b5fd',3200);babble(t,rand(90,230),18);},2600);
   G.rift=null;if(G.day===5||G.day===7||G.wave||(G.day>=13&&G.day%2===1)){G.rift={t:0,st:0,dogs:2+Math.floor(G.day/3)+(G.wave?2:0),big:G.day>=7?1:0,dt:0};}
-  // випадковий бос (не на Зарічній — там смерть боса веде сюжет, і не в Депо — там Матка)
-  const RB=[.12,.14,0,.12,.1,0][G.lvl]||0;
-  if(!LV().boss.includes(G.day)&&RB&&G.day>=4&&!G.wave&&!G.horde&&G.day<LV().days&&!G.muts.some(m=>m.boss&&!m.dead)&&Math.random()<RB){G.bossPending=true;G.bossSide=Math.random()<.5?-1:1;G.bossHp=Math.round(90*DIFF()*.7*(G.ngp?1.2:1));G.bossRand=1;
-    setTimeout(()=>{if(G&&G.phase==='night')banner(T('Несподівано! З тунелю чути ','Out of nowhere! From the tunnel you hear ')+bossName(),'#f87171',2600);},2600);}
-  if(LV().boss.includes(G.day)){G.bossPending=true;G.bossSide=G.lvl>=2&&Math.random()<.5?-1:1;G.bossHp=Math.round(90*DIFF()*(1+LV().boss.indexOf(G.day)*.5)*(LV().depot?1.15:1)*(G.ngp?1.2:1));}
+  if(LV().boss.includes(G.day)){G.bossPending=true;G.bossSide=Math.random()<.5?-1:1;G.bossHp=Math.round(90*DIFF()*(1+LV().boss.indexOf(G.day)*.5)*(LV().depot?1.15:1)*(G.ngp?1.2:1));}
   banner(G.horde?T(`Остання ніч: ОРДА! Тримайтеся до світанку!`,`Last night: THE HORDE! Hold until dawn!`):G.wave?T(`Ніч ${G.day}: ВЕЛИКА ХВИЛЯ`,`Night ${G.day}: BIG WAVE`):G.bossPending?T(`Ніч ${G.day}: земля тремтить…`,`Night ${G.day}: the ground trembles…`):T(`Ніч ${G.day}: вони йдуть`,`Night ${G.day}: they are coming`),G.wave||G.bossPending?'#f87171':'#93c5fd');sfx('night');
 }
 function startDay(){
