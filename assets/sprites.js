@@ -594,6 +594,16 @@ function icoMush(big){const p=new Pn(16,16);const k=big?1:1;
 function icoGear(){const p=new Pn(16,16);for(let i=0;i<8;i++){const a=i/8*6.283;p.rpoly(8,8,a,[[4,-1.3],[7,-1.1],[7,1.1],[4,1.3]],'#8e959e');}
   p.ell(8,8,4.8,4.8,'#9aa1aa');p.ell(8,8,1.8,1.8,'#1e232b',{emit:true});return p.done();}
 function icoJar(){const p=new Pn(16,16);p.box(4,4,8,10,'#2f5a4a',{bev:1});p.box(5,7,6,6,'#6ef0b0',{emit:true});p.px(6,8,'#e6fff0');p.box(4,2,8,2,'#8d939c',{bev:0});return p.done();}
+// емблема ролі (кругла табличка над робочим місцем): колір обідка = колір ролі
+function roleSign(k){const p=new Pn(36,36),rim={hammer:'#d9a521',pick:'#7fa23c',rifle:'#6b85a8',snipe:'#a9b4c4',flame:'#e0702a'}[k]||'#888';
+  p.ell(18,18,16.5,16.5,'#16181c');p.ell(18,18,15.5,15.5,rim,{emit:true});p.ell(18,18,13,13,'#1d2024',{emit:true});
+  p.box(16,0,4,3,'#3a3d42',{bev:0});
+  if(k==='hammer'){hammer(p,9.5,26.5,-0.785,1.15);}
+  else if(k==='pick'){pick(p,10,26,-0.785,1.08);p.ell(25,25,3.2,2,'#c8a06a',{emit:true});p.box(24.3,25.5,1.4,2.6,'#e8dcc0',{bev:0,emit:true});}
+  else if(k==='rifle'){rifle(p,15,19,-0.35,.78);}
+  else if(k==='snipe'){p.ell(18,18,8.5,8.5,'#cfd6df',{emit:true});p.ell(18,18,7,7,'#1d2024',{emit:true});p.box(17.3,7,1.4,22,'#cfd6df',{bev:0,emit:true});p.box(7,17.3,22,1.4,'#cfd6df',{bev:0,emit:true});p.box(16.8,16.8,2.4,2.4,'#ef4444',{bev:0,emit:true});}
+  else if(k==='flame'){p.ell(18,21,7,9,'#c2410c',{emit:true});p.cap(18,18,19,7,5,1,'#ea580c',{emit:true});p.ell(18,23,4.5,5.5,'#f59e0b',{emit:true});p.ell(18,25,2.4,3,'#fde68a',{emit:true});}
+  return p.done({rimA:.18});}
 function tinyTool(k){const p=new Pn(20,28);if(k==='rifle')rifle(p,10,15,-1.5708);else if(k==='hammer')hammer(p,10,24,-1.5708);else pick(p,10,25,-1.5708);return p.done();}
 
 /* ======================= ПОСТРОЙКИ ======================= */
@@ -1074,7 +1084,7 @@ function build(q){q=q||2;
   S.driver={pump:[-8,-5.3,-2.7,0,2.7,5.3,8].map(e=>human(ROLES.driver,0,'pump',5,e)),hang:[human(ROLES.driver,0,'hang')],guitar:[0,1].map(e=>human(ROLES.driver,0,'guitar',5,e))};
   S.rift=[0,1,2].map(riftSpr);S.boss2={walk:[1,2,3,4,5,6].map(l=>blobSpr(l,false)),stand:blobSpr(0,false),atk:blobSpr(0,true)};S.skel=[0,1,2].map(skelSpr);S.corpse=[0,1].map(corpseSpr);S.web=[0,1].map(webSpr);S.door=doorSpr(false);S.dog={walk:[1,2,3,4,5,6].map(l=>dogSpr(l,false)),stand:dogSpr(0,false),atk:dogSpr(0,true)};
   for(const k in MUTS){S[k]={walk:[],atk:null};for(let l=1;l<=6;l++)S[k].walk.push(mutant(MUTS[k],l,false));S[k].stand=mutant(MUTS[k],0,false);S[k].atk=mutant(MUTS[k],0,true);}
-  S.ico={m:icoMush(),g:icoGear(),j:icoJar()};S.tool={rifle:tinyTool('rifle'),hammer:tinyTool('hammer'),pick:tinyTool('pick')};
+  S.ico={m:icoMush(),g:icoGear(),j:icoJar()};S.tool={rifle:tinyTool('rifle'),hammer:tinyTool('hammer'),pick:tinyTool('pick')};S.rsign={hammer:roleSign('hammer'),pick:roleSign('pick'),rifle:roleSign('rifle'),snipe:roleSign('snipe'),flame:roleSign('flame')};
   S.wall=[0,1,2,3].map(wallSpr);S.turret=[turretSpr(false,1),turretSpr(true,1)];S.turret2=[turretSpr(false,2),turretSpr(true,2)];S.trap=[trapSpr(false),trapSpr(true)];
   S.core=[null,coreSpr(1),coreSpr(2),coreSpr(3),coreSpr(4)];S.spot=spotSpr();S.barracks=[1,2,3].map(barracksSpr);S.farm=[1,2].map(farmSpr);S.plateRack=[0,1,2,3].map(plateRackSpr);S.cache=[0,1,2].map(cacheSpr);S.lab=labSpr();S.lamp=lampPost();
   S.bench=benchSpr();S.armory=armorySpr();S.shed=shedSpr();S.post=[postSpr(false),postSpr(true)];
