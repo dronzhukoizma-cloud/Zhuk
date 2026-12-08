@@ -786,12 +786,13 @@ function depotSpr(full){const W=192,H=140,p=new Pn(W,H),R=rng(full?81:82);
   for(let k=0;k<60;k++)p.px(14+R()*164,134+R()*6,R()<.5?'#3f6e2a':'#5a8a36');
   for(let y=0;y<140;y++)for(let x=0;x<14;x++){p.px(x,y,'#000',.15);p.px(W-1-x,y,'#000',.15);}
   return p.done({ay:140});}
-function cartSpr(){const p=new Pn(176,60);
+function cartSpr(steel){const p=new Pn(176,60);
   p.box(8,34,160,8,'#3d4248',{bev:2,n:.06});rivets(p,12,37,152,8,METAL);p.box(8,34,160,2,'#5c636c',{bev:0});
   for(const x of[36,140])p.box(x-7,40,14,6,'#2a2d31',{bev:1});
-  for(let x=8;x<168;x+=10)p.box(x,28,9.5,6,tone(WOOD,((x*7)%5-2)*.04),{bev:1,n:.12,seed:x});
+  if(steel){p.box(8,28,160,6,'#474c52',{bev:1,n:.06});rivets(p,12,31,152,8,METAL);p.box(8,28,160,1,'#5c636c',{bev:0});}
+  else for(let x=8;x<168;x+=10)p.box(x,28,9.5,6,tone(WOOD,((x*7)%5-2)*.04),{bev:1,n:.12,seed:x});
   for(let x=14;x<62;x+=16)p.box(x,16,3,12,'#4a4f55',{bev:1});p.box(12,15,52,3,'#5c636c',{bev:1});
-  p.box(18,18,16,10,'#7a5a33',{bev:1,n:.15});p.ell(46,24,8,5,'#8a7354');p.box(118,20,14,8,'#6b4426',{bev:1,n:.15});
+  if(!steel){p.box(18,18,16,10,'#7a5a33',{bev:1,n:.15});p.ell(46,24,8,5,'#8a7354');p.box(118,20,14,8,'#6b4426',{bev:1,n:.15});}
   p.cap(80,28,88,6,1.6,1.4,'#4b5056');p.cap(96,28,88,6,1.6,1.4,'#4b5056');p.box(83,18,10,2,'#3a3d42',{bev:0});p.ell(88,6,3,3,'#6b7280');
   p.cap(162,28,162,4,1,1,'#33373c');p.box(157,0,10,8,'#2a2a2e',{bev:1});p.box(159,2,6,4,'#ffe9a0',{emit:true});
   p.box(4,30,6,5,'#2a2a2e',{bev:1});p.box(3,31,2,3,'#fff3c4',{emit:true});
@@ -1078,7 +1079,7 @@ function build(q){q=q||2;
   S.core=[null,coreSpr(1),coreSpr(2),coreSpr(3),coreSpr(4)];S.spot=spotSpr();S.barracks=[1,2,3].map(barracksSpr);S.farm=[1,2].map(farmSpr);S.plateRack=[0,1,2,3].map(plateRackSpr);S.cache=[0,1,2].map(cacheSpr);S.lab=labSpr();S.lamp=lampPost();
   S.bench=benchSpr();S.armory=armorySpr();S.shed=shedSpr();S.post=[postSpr(false),postSpr(true)];
   S.stash=stashSpr();S.chest=[chestSpr(false),chestSpr(true)];
-  S.cart=cartSpr();S.loco=locoSpr();S.wagon=wagonSpr();S.wheel=wheelSpr();S.mush=[0,1,2,3,4,5].map(mushSpr);
+  S.cart=cartSpr();S.cartT=cartSpr(true);S.loco=locoSpr();S.wagon=wagonSpr();S.wheel=wheelSpr();S.mush=[0,1,2,3,4,5].map(mushSpr);
   HK=PQ;
   S.panel=[0,1,2].map(wallPanel);S.pillar=[pillarSpr(0),pillarSpr(1)];S.floor=platformTile();S.sign=signSpr;S.ceil=ceilSpr();
   HK=Math.min(PQ,2);S.root=[0,1,2,3].map(v=>rootSpr(v,'#0d0a0c','#7a2a1a'));S.fogRoot=[0,1].map(v=>rootSpr(v+7,'#1d3346','#3a5a78'));S.moss=[0,1,2].map(mossStrip);S.rubble=[0,1,2].map(rubbleSpr);HK=1;
