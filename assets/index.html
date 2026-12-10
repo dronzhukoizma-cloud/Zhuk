@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v21.0</div>
+  <div class="ver">v21.1</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -324,7 +324,7 @@ let corpses=[],decals=[],shake=0;
 /* ================= state ================= */
 const WALL_COST=[{m:3},{m:5,g:3},{m:8,g:6}],WALL_HP=[0,40,110,220],WALL_H=[0,21,28,36];
 const CORE_COST={1:{m:8,g:5},2:{m:14,g:10},3:{m:20,g:14,j:3}},CORE_DAY={1:3,2:7,3:12},ARMOR_COST={0:{m:4,g:6},1:{m:6,g:10},2:{m:6,g:14,j:3}},ARMOR_DAY={0:4,1:8,2:13},ARMOR_CORE={0:1,1:2,2:3},BARRACKS_COST={0:{m:6,g:3},1:{m:10,g:6},2:{m:14,g:10,j:3}},FARM_COST={0:{m:5,g:3},1:{m:10,g:7,j:2}},LAB_COST={m:10,g:6},TOOLS={hammer:{m:3},pick:{m:3},rifle:{m:4,g:1},snipe:{m:5,g:4},flame:{m:4,g:6}};
-const TURRET_COST={m:6,g:8},TURRET_UP={m:6,g:10,j:2},TURRET_DAY=6,TRAP_COST={m:2,g:1},XP_LV=[0,0,4,12];
+const TURRET_COST={m:6,g:8},TURRET_UP={m:6,g:10,j:2},TURRET_DAY=6,TRAP_COST={m:2,g:1},SPIDER_COST={m:1,g:1},SPIDER_MAX=6,XP_LV=[0,0,4,12];
 const RECRUIT_COST={m:2},SORTIE_COST={m:4};
 const RIFT_X=470,CART_STAY=14,CART_COST={m:8,g:10},DAY_LEN=80,NIGHT_LEN=50,MAG=6,STOP=125;
 let G=null,camX=0,keys={l:false,r:false,a:false,f:false},paused=true,last=0;
@@ -337,7 +337,7 @@ const PERKS={
   scav:{n:T('Великі рюкзаки','Big backpacks'),d:T('Здобувачі носять на 1 ресурс більше','Scavengers carry 1 extra resource'),ic:'scav',max:1},
   mag:{n:T('Розширений магазин','Extended magazine'),d:T('Пістолет: +3 набої, перезаряджання швидше','Pistol: +3 rounds, faster reload'),ic:'boom',max:2},
   hp:{n:T('Бронежилет','Body armor'),d:T('Командир: +1 ❤','Commander: +1 ❤'),ic:'heart',max:2},
-  trap:{n:T('Самозвід','Auto-rearm'),d:T('Пастки самі перезаряджаються щоранку','Traps rearm themselves every morning'),ic:'boom',max:1},
+  trap:{n:T('Самозвід','Auto-rearm'),get d(){return G&&LV().depot?T('Щоранку +2 дрони-павуки (до 6)','+2 spider drones every morning (up to 6)'):T('Пастки самі перезаряджаються щоранку','Traps rearm themselves every morning');},ic:'boom',max:1},
   gen:{n:T('Форсаж генератора','Generator boost'),d:T('Генератор дає більше ресурсів на світанку','The generator gives more resources at dawn'),ic:'sun',max:2},
   dmg:{n:T('Бронебійні набої','AP rounds'),d:T('Пістолет б’є вдвічі сильніше','Pistol hits twice as hard'),ic:'guard',max:1}};
 const pk=k=>(G.perks&&G.perks[k])||0;
@@ -386,7 +386,7 @@ function newGame(lvl){
   if(!G.tut)banner(L.name,'#fde68a',2500);
 }
 function setupAbandoned(){
-  const C0=core(),L3=LV().ruin,L4=LV().mil,L5=LV().water;C0.dead=true;C0.hp=60;G.cart.train=true;const L6=LV().depot;G.cart.broken=!L3&&!L4&&!L5&&!L6;if(L6){G.cart.stay=true;G.cart.armed=true;G.cart.pside=1;G.cart.face=1;G.structs.push({type:'gate',x:GATE_X},{type:'crane',x:CRANE_X},{type:'flrack',x:-140,tool:'flame',rack:0,hidden:true});const b=addSurv(STOP-30,'guard');b.beret=true;b.sn=true;b.lvl=3;b.side=1;}if(L5||L6){G.snipe=true;G.structs.push({type:'snrack',x:L6?150:140,tool:'snipe',rack:0});}if(L5){G.structs.push({type:'pump',x:-262,level:0,pending:false,prog:0},{type:'pump',x:262,level:0,pending:false,prog:0});const b=addSurv(STOP-30,'guard');b.beret=true;b.sn=true;b.lvl=3;b.side=1;}if(L4){G.cart.stay=true;G.cart.armed=true;G.cart.pside=1;G.cart.face=1;G.structs.push({type:'hatch',x:1060,n:1,open:false,slam:true,pending:false,prog:0},{type:'hatch',x:-1060,n:2,open:false,pending:false,prog:0},{type:'snrack',x:140,tool:'snipe',rack:0,hidden:true});}
+  const C0=core(),L3=LV().ruin,L4=LV().mil,L5=LV().water;C0.dead=true;C0.hp=60;G.cart.train=true;const L6=LV().depot;G.cart.broken=!L3&&!L4&&!L5&&!L6;if(L6){G.structs=G.structs.filter(o=>o.type!=='trap');G.structs.push({type:'spdock',x:-27});G.spiders=2;G.spid=[];setTimeout(()=>{if(G&&!G.over&&LV().depot)banner(T('Інженери з інших станцій переробили міни на дронів-павуків 🕷 Док біля генератора: 1🍄 1⚙️ за павука, уночі вони самі біжать на тварюк','Engineers from other stations turned the mines into spider drones 🕷 Dock by the generator: 1🍄 1⚙️ per spider, at night they run at the creatures by themselves'),'#fde68a',6000);},12000);G.cart.stay=true;G.cart.armed=true;G.cart.pside=1;G.cart.face=1;G.structs.push({type:'gate',x:GATE_X},{type:'flrack',x:-140,tool:'flame',rack:0,hidden:true});const b=addSurv(STOP-30,'guard');b.beret=true;b.sn=true;b.lvl=3;b.side=1;}if(L5||L6){G.snipe=true;G.structs.push({type:'snrack',x:L6?150:140,tool:'snipe',rack:0});}if(L5){G.structs.push({type:'pump',x:-262,level:0,pending:false,prog:0},{type:'pump',x:262,level:0,pending:false,prog:0});const b=addSurv(STOP-30,'guard');b.beret=true;b.sn=true;b.lvl=3;b.side=1;}if(L4){G.cart.stay=true;G.cart.armed=true;G.cart.pside=1;G.cart.face=1;G.structs.push({type:'hatch',x:1060,n:1,open:false,slam:true,pending:false,prog:0},{type:'hatch',x:-1060,n:2,open:false,pending:false,prog:0},{type:'snrack',x:140,tool:'snipe',rack:0,hidden:true});}
   G.structs.splice(1,0,{type:'door',x:DOOR_X});
   G.notes=(L6?[[-300,0],[340,1],[-620,2],[660,3]]:L5?[[-240,0],[320,1],[-600,2],[640,3]]:L4?[[-260,0],[300,1],[-600,2],[640,3]]:L3?[[-230,0],[330,1],[-560,2],[520,3]]:[[-250,0],[290,1],[-520,2],[600,3]]).map(([x,i])=>({x,i,read:false}));
   G.inner={surv:(L6?[]:L5?[['keeper',.72]]:L4?[['beret',.86]]:L3?[['kasper',.7]]:[['eng',.56],['guard',.66],['guard',.76],['scav',.86]]).map(([role,f])=>({role,f,joined:false})),note:{i:4,read:false}};
@@ -423,7 +423,7 @@ const TUT5=[
 const TUT6=[
  {t:T('Ось воно, Депо. Світло горить — біле, холодне. Хтось тут живий… і на нас не чекав.','There it is, the Depot. The lights are on — white and cold. Someone is alive here… and was not expecting us.'),cond:()=>!G.player.riding,btn:false},
  {t:T('Ворота Депо зачинені. Із віконця за нами стежить Наглядач — підійди до воріт у стіні й поговори. Щодня з ним можна домовитися: або їхні припаси, або їхні люди.','The Depot gates are shut. The Overseer watches us from a little window — go to the gate in the wall and talk. Every day you can strike a deal: their supplies or their people.')},
- {t:T('Я лишаюся: поїзд стоїть на поворотному колі. Тисни на нього вдень — на ніч він стане поперек тунелю, турелі в той бік. А кран-балка праворуч скидає вантаж на тварюк (⚙️).','I am staying: the train is on the turntable. Tap it by day — for the night it blocks one side of the tunnel, turrets facing it. And the overhead crane on the right drops cargo on the creatures (⚙️).')},
+ {t:T('Я лишаюся: поїзд стоїть на поворотному колі. Тисни на нього вдень — на ніч він стане поперек тунелю, турелі в той бік. А міни інженери з інших станцій переробили на дронів-павуків 🕷 — їхній док біля генератора.','I am staying: the train is on the turntable. Tap it by day — for the night it blocks one side of the tunnel, turrets facing it. And engineers from other stations turned the mines into spider drones 🕷 — their dock is by the generator. The creatures (⚙️).')},
  {t:T('І ще… підлога тут тепла. Вона дихає. Під Депо щось росте. Будь готовий.','And… the floor here is warm. It breathes. Something grows under the Depot. Be ready.')}];
 const TUTL=()=>G?[TUT,TUT2,TUT3,TUT4,TUT5,TUT6][G.lvl]||TUT:TUT;
 const TUT=[
@@ -451,7 +451,7 @@ function endTut(){
   banner(T(`День 1 з ${LV().days}`,`Day 1 of ${LV().days}`),'#fde68a');save();
 }
 /* ===== підсвітка: у першому навчанні — те, про що каже Клин; далі — лише нові, ще не бачені будівлі ===== */
-const HL_SZ={core:[30,40],bench:[24,12],shed:[22,12],armory:[20,23],snrack:[20,23],flrack:[20,23],wall:[14,24],turret:[10,18],trap:[10,5],lab:[26,23],barracks:[28,26],farm:[28,26],plate:[12,14],pump:[18,22],crane:[22,30],gate:[22,40],door:[24,40],post:[26,34],hatch:[16,10],recruit:[8,14],patch:[14,6],cart:[44,16]};
+const HL_SZ={core:[30,40],bench:[24,12],shed:[22,12],armory:[20,23],snrack:[20,23],flrack:[20,23],wall:[14,24],turret:[10,18],trap:[10,5],spdock:[22,26],lab:[26,23],barracks:[28,26],farm:[28,26],plate:[12,14],pump:[18,22],crane:[22,30],gate:[22,40],door:[24,40],post:[26,34],hatch:[16,10],recruit:[8,14],patch:[14,6],cart:[44,16]};
 const hlKey=o=>o.tool?'tool:'+o.tool:o.type;
 let SEEN=null;function seenGet(){if(!SEEN){try{SEEN=JSON.parse(localStorage.getItem('ls_seen')||'null');}catch(e){}
   if(!SEEN){SEEN={};try{if(progN().unlocked>=2)for(const k of['core','tool:hammer','tool:pick','tool:rifle','wall','lab','barracks','farm','trap','turret','plate','post','door'])SEEN[k]=1;}catch(e){}}}return SEEN;}
@@ -527,7 +527,7 @@ function targetInfo(o){
     const t={bench:T('Верстат','Workbench'),armory:T('Збройня','Armory'),snrack:T('Збройня майора','Major’s armory'),flrack:T('Майстерня Депо','Depot workshop'),shed:T('Склад','Storeroom')}[o.type];return{cost:TOOLS[o.tool],label:`${t}: ${n}`};}
   if(o.type==='core'&&o.hp<coreMax(o.level)&&!o.pending&&(o.level>=4||danger()||G.day<coreDay(o.level))){const r=o.hp/coreMax(o.level);return{label:T('Генератор: ','Generator: ')+(r<.25?T('критичні пошкодження!','critical damage!'):r<.5?T('сильні пошкодження','heavy damage'):T('легкі пошкодження','light damage'))+T(' (інженери лагодять удень 🔨)',' (engineers repair by day 🔨)')};}
   if(o.type==='core'){if(o.pending)return{label:T('Генератор: триває покращення','Generator: upgrade in progress')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};if(o.level>=4)return{label:T('Генератор: максимальний рівень','Generator: max level')};
-    if(G.dlv&&!G.dlv.done)return{label:T('Генератор: кран-балка несе деталі від поїзда…','Generator: the crane is carrying parts from the train…')};
+    if(G.dlv&&!G.dlv.done)return{label:T('Генератор: Клин котить ящик із деталями…','Generator: Klin is rolling a crate of parts over…')};
     if(G.day<coreDay(o.level))return{label:LV().mil?(o.level===1?T(`Генератор рів. 1: деталі для рів. 2 інженери шукають на складі «Бастіону» (${coreDay(1)}-й день)`,`Generator lv. 1: engineers are searching the Bastion depot for lv. 2 parts (day ${coreDay(1)})`):coreDay(o.level)>=99?T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Клин привезе, коли зможе виїхати за шлюз`,`Generator lv. ${o.level}: Klin brings parts for lv. ${o.level+1} once he can get past the lock`):T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} — на ${coreDay(o.level)}-й день`,`Generator lv. ${o.level}: parts for lv. ${o.level+1} on day ${coreDay(o.level)}`)):coreDay(o.level)>=99?T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Клин привезе, коли повернеться з «Останньої»`,`Generator lv. ${o.level}: Klin brings parts for lv. ${o.level+1} when he returns from the Last Station`):T(`Генератор рів. ${o.level}: деталі для рів. ${o.level+1} Клин привезе на ${coreDay(o.level)}-й день`,`Generator lv. ${o.level}: Klin brings parts for lv. ${o.level+1} on day ${coreDay(o.level)}`)};
     return{cost:CORE_COST[o.level],label:T(`Генератор: покращити до рів. ${o.level+1}`,`Generator: upgrade to lv. ${o.level+1}`)+['',T(' (турелі, стіни рів. 2)',' (turrets, walls lv. 2)'),T(' (вилазки, стіни рів. 3)',' (sorties, walls lv. 3)'),T(' (турелі ×2, банки швидше)',' (turrets ×2, faster jars)')][o.level]};}
   if(o.type==='plate'){const C=core(),L=C.armorLv||0,need=cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)');if(o.pending)return{label:T('Броня генератора: інженер кріпить листи','Generator armor: engineer is fitting plates')+need};
@@ -554,6 +554,7 @@ function targetInfo(o){
       if(core().level<3)return{label:T('Турель рів. 1 (уночі стріляє з інженером-навідником)','Turret lv. 1 (at night fires with an engineer gunner)')+op};return{cost:TURRET_UP,label:T('Турель → рів. 2: спарений кулемет','Turret → lv. 2: twin machine gun')};}
     if(G.day<TURRET_DAY)return{label:LV().mil?T(`Турель: креслення в архіві «Бастіону», інженери розберуться на ${TURRET_DAY}-й день`,`Turret: blueprints are in the Bastion archive, engineers will sort them out on day ${TURRET_DAY}`):T(`Турель: креслення Клин привезе на ${TURRET_DAY}-й день`,`Turret: Klin brings blueprints on day ${TURRET_DAY}`)};
     if(core().level<2)return{label:T('Турель: потрібен генератор рів. 2','Turret: needs generator lv. 2')};return{cost:TURRET_COST,label:T('Збудувати турель (уночі потрібен інженер-навідник 🔨)','Build turret (needs an engineer gunner at night 🔨)')};}
+  if(o.type==='spdock'){const n=G.spiders||0;if(n>=SPIDER_MAX)return{label:T(`Док павуків: ${n}/${SPIDER_MAX} — повний 🕷`,`Spider dock: ${n}/${SPIDER_MAX} — full 🕷`)};return{cost:SPIDER_COST,label:T(`Док павуків ${n}/${SPIDER_MAX}: зібрати дрона-павука 🕷 (уночі сам біжить на тварюк)`,`Spider dock ${n}/${SPIDER_MAX}: build a spider drone 🕷 (runs at creatures at night)`)};}
   if(o.type==='trap'){if(o.armed)return{label:T('Пастка заряджена 💥','Trap armed 💥')};if(o.ring===2&&core().level<2)return{label:T('Пастка: потрібен генератор рів. 2','Trap: needs generator lv. 2')};return{cost:TRAP_COST,label:T('Зарядити пастку','Arm trap')};}
   if(o.type==='wall'){if(o.pending)return{label:T('Барикада будується','Barricade under construction')+(cnt('eng')?'':T(' (потрібен інженер 🔨)',' (needs an engineer 🔨)'))};const m=wallMax(o);
     if(o.level>=m)return o.level===0?{label:T('Потрібен генератор рів. 2','Needs generator lv. 2')}:(o.level<3?{label:T(`Барикада рів. ${o.level} (краще: генератор рів. ${o.level+1})`,`Barricade lv. ${o.level} (better: generator lv. ${o.level+1})`)}:{label:T('Барикада рів. 3','Barricade lv. 3')});
@@ -586,6 +587,7 @@ function complete(o){
     for(const s of cr){s.role='crew';s.gone=true;s.carry=null;if(s.item){s.item.claim=null;s.item=null;}s.follow=false;}o.armed=true;o.crew=0;sfx('build');puff(o.x,GY+4,'#fde68a');
     banner(T('Бойова дрезина готова: уночі патрулює між стінами','Battle handcar ready: patrols between walls at night'),'#fde68a',2200);babble('готово командире',150,8);return;}
   if(o.type==='trap'){o.armed=true;sfx('build');return;}
+  if(o.type==='spdock'){G.spiders=Math.min(SPIDER_MAX,(G.spiders||0)+1);sfx('build');puff(o.x,GY-8,'#fca5a5');return;}
   if(o.type==='crane'){craneDrop();return;}
   if(o.type==='post'){const gs=G.surv.filter(s=>s.role==='guard'&&!s.beret).slice(0,2);gs.forEach(s=>{s.role='away';s.gone=false;s.climb=0;s.follow=false;});G.sortie={members:gs,day:G.day};banner(T('Загін вирушив на вилазку','Squad set out on a sortie'),'#fde68a');sfx('buy');return;}
   o.pending=true;o.prog=0;sfx('buy');
@@ -622,7 +624,7 @@ function update(dt){
     G.floodWarn=(G.floodWarn||0)-dt;
     for(const o of pumps)if(pw&&o.level>0&&!o.down&&Math.random()<dt*(3+o.level*3))G.fx.push({x:o.x+sgn(o.x)*7,y:GY-22,vx:sgn(o.x)*rand(14,30),vy:rand(-10,6),t:0,life:.8,c:'#9fe7f0',sz:.45});}
   if(LV().water)G.wd=(G.wd==null?G.water:G.wd)+((G.water||0)-(G.wd==null?G.water:G.wd))*Math.min(1,dt*2);
-  if(G.drop)updDrop(dt);if(G.dlv)updDlv(dt);
+  if(G.drop)updDrop(dt);if(G.dlv)updDlv(dt);if(LV().depot&&!G.ending)updSpiders(dt);
   if(!G.ending)updCart(dt);
   if(P.riding){P.x=C.x-3;P.walk=0;if(C.state==='waiting'){P.riding=false;P.x=C.x-20;P.dir=-1;}}
   else if(G.cine){}
@@ -779,6 +781,7 @@ function startDay(){
     if(C.kept&&C.kept<G.day){C.kept=0;C.noKeep=G.day;C.state='waiting';C.t=0;msgX+=T(' · Клин ввечері їде по людей',' · Klin leaves for people tonight');}
     if(G.day>=4&&!G.snipe&&G.surv.some(s=>s.beret))setTimeout(beretBlueprint,3600);}
   if(pk('trap'))for(const o of G.structs)if(o.type==='trap'&&(o.ring===1||core().level>=2))o.armed=true;
+  if(LV().depot){const back=(G.spid||[]).length;G.spid=[];G.spiders=Math.min(SPIDER_MAX,(G.spiders||0)+back+(pk('trap')?2:0));if(pk('trap'))msgX+=T(` · Інженери зібрали 2 павуків 🕷 (${G.spiders}/${SPIDER_MAX})`,` · Engineers built 2 spiders 🕷 (${G.spiders}/${SPIDER_MAX})`);}
   let msg=(G.day===LV().days?T('Останній день! Протримайся!','Last day! Hold on!'):T(`День ${G.day} з ${LV().days}`,`Day ${G.day} of ${LV().days}`))+msgX;
   if(G.sortie&&G.day>G.sortie.day){
     const PP=G.player,lg=ri(4,8),lm=ri(8,14);PP.g=Math.min(CAP.g,PP.g+lg);PP.m=Math.min(CAP.m,PP.m+lm);let lost=0;
@@ -1227,7 +1230,7 @@ function render(){
   // у фіналі поїзд — на передньому плані, поверх трави
   if(G.ending||G.cart.train){G._fg=1;drawCart();G._fg=0;}
   if(LV().water&&(G.wd||0)>.05)drawWater(c,now);
-  if(LV().depot){drawCraneDrop(c,now);drawDlv(c,now);}
+  if(LV().depot){drawCraneDrop(c,now);drawDlv(c,now);drawSpiders(c,now);}
   for(const t of G.trac){const a=1-t.t/.1;c.strokeStyle=t.c;c.globalAlpha=a*.35;c.lineWidth=1.2;c.beginPath();c.moveTo(sx(t.x1),t.y);c.lineTo(sx(t.x2),t.y-.5);c.stroke();
     c.globalAlpha=a;c.lineWidth=.35;c.stroke();c.globalAlpha=1;}
   for(const p of G.fx){const X=sx(p.x),Y=sn(p.y),k=p.t/p.life;
@@ -1291,9 +1294,7 @@ function depotBg(c,P0,P1,now){
   for(let i=P0;i<=P1;i++){if(hash(i*3.9)<.35)continue;const X=sx(i*72-30+hash(i*2.1)*14),y=GY-30,w=48,h=22;
     R(X,y,w,h,tc('#2c333c'));R(X,y,w,1,tc('#4a5560'));R(X+2,y+h,w-4,2,tc('#1a1f25'));for(let k=0;k<5;k++)R(X+4+k*9,y+5,6,5,hash(i*7+k)<.15?'rgba(220,235,255,.35)':tc('#151a20'));
     R(X+6,y+h+1,5,3,tc('#111418'));R(X+w-11,y+h+1,5,3,tc('#111418'));c.fillStyle='rgba(200,60,50,.5)';c.beginPath();c.arc(X+w-6,y+15,1.6,0,7);c.fill();}
-  // кран-балка під стелею
-  R(0,96,W,1.6,tc('#3a3f46'));R(0,96,W,.4,tc('#7c838d'));for(let x=-((camX%24)+24)%24;x<W;x+=24){R(sn(x),95,.8,3.6,tc('#25282d'));}
-  const dp=G.dlv&&G.dlv.t>0?dlvPos(G.dlv):null,cx=sx(G.drop?G.drop.x:dp?dp.x:CRANE_X+Math.sin(now/2600)*30);R(cx-3,97.4,6,2.4,'#c9a227');R(cx-3,97.4,6,.5,'#f0d060');if(!dp)R(cx-.2,99.8,.4,G.drop?Math.min(6,4+G.drop.t*30):6,'#222');}
+}
 function depotFloor(c,now){for(let x=Math.floor((camX-30)/37)*37;x<camX+W+30;x+=37){if(hash(x*.41)<.4)continue;const X=sx(x),a=.25+.2*Math.sin(now/700+x);c.strokeStyle=`rgba(164,107,232,${a})`;c.lineWidth=.35;c.beginPath();c.moveTo(X,GY+.6);
     for(let k=1;k<6;k++)c.lineTo(X+k*3,GY+.6+Math.sin(x+k*1.7)*.6);c.stroke();}}
 function drawGate(o,X){const c=ctx,now=performance.now(),top=GY-36;
@@ -1309,34 +1310,62 @@ function drawCraneConsole(o,X){shadow(X,1);R(X-3,GY-10,6,10,'#4a4f56');R(X-3,GY-
 // Депо: кран-балка переносить ящик із деталями від поїзда Клина до генератора
 const DLV_TY=()=>GY-20;
 function dlvEase(f){return f<=0?0:f>=1?1:f*f*(3-2*f);}
-function dlvPos(D){const t=D.t,xs=D.xs==null?CRANE_X:D.xs,ty=DLV_TY();
-  if(t<1.6)return{x:xs+(D.x0-xs)*dlvEase(t/1.6),y:104,carry:false};
-  if(t<2.6)return{x:D.x0,y:104+(ty-104)*dlvEase(t-1.6),carry:false};
-  if(t<3.6)return{x:D.x0,y:ty+(104-ty)*dlvEase(t-2.6),carry:true};
-  if(t<6.2)return{x:D.x0+(D.x1-D.x0)*dlvEase((t-3.6)/2.6),y:104+Math.sin((t-3.6)*3.2)*1.4,carry:true,sway:Math.sin((t-3.6)*3.2)};
-  if(t<7.2)return{x:D.x1,y:104+(GY-9-104)*dlvEase(t-6.2),carry:true};
-  if(t<8.2)return{x:D.x1,y:GY-9-(GY-9-104)*dlvEase(t-7.2),carry:false};
-  return{x:D.x1+(CRANE_X-D.x1)*dlvEase((t-8.2)/1.6),y:104,carry:false};}
+// Клин сам вивантажує ящик: зістрибує з поїзда на підлогу й котиться до генератора
+function dlvPos(D){const t=D.t,ty=DLV_TY(),xl=D.x0-sgn(D.x0-D.x1)*14;
+  if(t<1)return{x:D.x0+Math.sin(t*40)*.3,y:ty,carry:true};
+  if(t<1.7){const f=(t-1)/.7;return{x:D.x0+(xl-D.x0)*f,y:ty+(GY-8-ty)*f-Math.sin(Math.PI*f)*8,carry:true,rot:f*.5};}
+  if(t<4.6){const f=dlvEase((t-1.7)/2.9);return{x:xl+(D.x1-xl)*f,y:GY-8,carry:true,roll:1};}
+  return{x:D.x1,y:GY-8,carry:false};}
 function updDlv(dt){const D=G.dlv;const t0=D.t;D.t+=dt;
-  if(t0<0&&D.t>=0){D.xs=CRANE_X+Math.sin(performance.now()/2600)*30;sfx('door');banner(T('Клин: розвантажую деталі для генератора — кран-балка, давай!','Klin: unloading generator parts — crane, go!'),'#fde68a',2600);babble('розвантажую деталі',150,10);}
-  if(t0<2.6&&D.t>=2.6){sfx('chest');}
-  if(t0<7.2&&D.t>=7.2){D.open=true;sfx('build');shake=Math.max(shake,2);dust(D.x1-3,GY-1);dust(D.x1+3,GY-1);puff(D.x1,GY-8,'#fde68a');const C=core();
+  if(t0<0&&D.t>=0){sfx('door');banner(T('Клин: вивантажую деталі для генератора!','Klin: unloading generator parts!'),'#fde68a',2400);babble('вивантажую деталі',150,10);}
+  if(t0<1.7&&D.t>=1.7){sfx('thud');shake=Math.max(shake,2);dust(D.x0-6,GY-1);dust(D.x0-12,GY-1);}
+  if(D.t>1.7&&D.t<4.6&&Math.random()<dt*10){const P=dlvPos(D);dust(P.x-sgn(D.x1-D.x0)*5,GY-1);}
+  if(t0<4.8&&D.t>=4.8){D.open=true;sfx('build');shake=Math.max(shake,2);puff(D.x1,GY-8,'#fde68a');const C=core();
     for(let i=0;i<7;i++)D.g.push({x:D.x1+rand(-3,3),y:GY-8,tx:C.x+rand(-6,6),ty:GY-rand(14,24),t:-i*.12,dur:.75+rand(0,.2),r:rand(0,6)});}
   for(const g of D.g){const pt=g.t;g.t+=dt;g.r+=dt*9;if(pt<g.dur&&g.t>=g.dur){spark(g.tx,g.ty);spark(g.tx,g.ty);sfx('pick');}}
-  if(t0<8.4&&D.t>=8.4){D.done=true;const C=core();G.flash.push({x:C.x,t:0,y:GY-18});puff(C.x,GY-14,'#86efac');banner(T(`Деталі на місці: генератор можна покращити до рів. ${D.lv} ⚡`,`Parts delivered: the generator can be upgraded to lv. ${D.lv} ⚡`),'#86efac',3200);}
-  if(D.t>9.9)G.dlv=null;}
+  if(t0<6&&D.t>=6){D.done=true;const C=core();G.flash.push({x:C.x,t:0,y:GY-18});puff(C.x,GY-14,'#86efac');banner(T(`Деталі на місці: генератор можна покращити до рів. ${D.lv} ⚡`,`Parts delivered: the generator can be upgraded to lv. ${D.lv} ⚡`),'#86efac',3200);}
+  if(D.t>7.5)G.dlv=null;}
 function drawGear(c,x,y,r,rot,col){c.fillStyle=col;for(let k=0;k<6;k++){const a=rot+k*1.047;c.fillRect(x+Math.cos(a)*r-.45,y+Math.sin(a)*r-.45,.9,.9);}c.beginPath();c.arc(x,y,r*.8,0,7);c.fill();c.fillStyle='#1c1917';c.beginPath();c.arc(x,y,r*.3,0,7);c.fill();}
 function drawDlvCrate(c,X,y,lid){R(X-5,y,10,8,'#5a4630');R(X-5,y,10,.8,'#7a6040');R(X-5,y+3.6,10,.6,'#3a2a1c');R(X-5,y,.7,8,'#3a2a1c');R(X+4.3,y,.7,8,'#3a2a1c');drawGear(c,X,y+4,1.9,performance.now()/900,'#c9a227');
   if(lid==null)R(X-5.4,y-.8,10.8,1,'#6b5238');}
 function drawDlv(c,now){const D=G.dlv;if(!D)return;
-  if(D.t<0){if(Math.sin(now/180)>0){const X=sx(D.x0);drawDlvCrate(c,X,DLV_TY(),null);}else{const X=sx(D.x0);drawDlvCrate(c,X,DLV_TY(),null);c.fillStyle='rgba(253,224,71,.25)';c.fillRect(X-6,DLV_TY()-1,12,10);}return;}
-  const P=dlvPos(D),X=sx(P.x);R(X-.2,99.8,.4,P.y-99.8,'#222');R(X-1.6,P.y-1,3.2,1.2,'#6b7280');
-  if(D.t<2.6)drawDlvCrate(c,sx(D.x0),DLV_TY(),null);
-  else if(P.carry){c.save();c.translate(X,P.y);c.rotate((P.sway||0)*.06);c.strokeStyle='#3f3f46';c.lineWidth=.35;c.beginPath();c.moveTo(0,0);c.lineTo(-4.5,1.2);c.moveTo(0,0);c.lineTo(4.5,1.2);c.stroke();drawDlvCrate(c,0,1.2,null);c.restore();
-    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(X,GY+.5,5*Math.min(1,(P.y-90)/(GY-100)),1,0,0,7);c.fill();}
-  if(D.open){const X1=sx(D.x1),a=Math.max(0,1-(D.t-8.2)/1.6);c.globalAlpha=a;R(X1-5,GY-8,10,8,'#5a4630');R(X1-5,GY-8,10,.8,'#7a6040');R(X1-5,GY-4.4,10,.6,'#3a2a1c');
-    c.save();c.translate(X1+4,GY-8.5);c.rotate(-Math.min(1.4,(D.t-7.2)*4));R(-10.8,-.5,10.8,1,'#6b5238');c.restore();c.globalAlpha=1;}
+  if(D.t<0){const X=sx(D.x0);drawDlvCrate(c,X,DLV_TY(),null);if(Math.sin(now/180)>0){c.fillStyle='rgba(253,224,71,.25)';c.fillRect(X-6,DLV_TY()-1,12,10);}return;}
+  const P=dlvPos(D),X=sx(P.x);
+  if(P.carry){c.save();c.translate(X,P.y+4);c.rotate((P.rot||0)*sgn(D.x1-D.x0));drawDlvCrate(c,0,-4,null);c.restore();
+    if(P.roll){const a=now/90;for(const dx of[-3.5,3.5]){c.fillStyle='#1f2328';c.beginPath();c.arc(X+dx,GY-.9,1.1,0,7);c.fill();R(X+dx+Math.cos(a)*.7-.2,GY-.9+Math.sin(a)*.7-.2,.4,.4,'#9aa3ad');}}}
+  if(D.open){const X1=sx(D.x1),a=Math.max(0,1-(D.t-6)/1.5);c.globalAlpha=a;R(X1-5,GY-8,10,8,'#5a4630');R(X1-5,GY-8,10,.8,'#7a6040');R(X1-5,GY-4.4,10,.6,'#3a2a1c');
+    c.save();c.translate(X1+4,GY-8.5);c.rotate(-Math.min(1.4,(D.t-4.8)*4));R(-10.8,-.5,10.8,1,'#6b5238');c.restore();c.globalAlpha=1;}
   for(const g of D.g){if(g.t<0||g.t>g.dur)continue;const f=g.t/g.dur,x=sx(g.x+(g.tx-g.x)*f),y=g.y+(g.ty-g.y)*f-Math.sin(Math.PI*f)*16;drawGear(c,x,y,1.5,g.r,'#e5e7eb');}}
+// Депо: дрони-павуки замість мін — слабші, але самі біжать на тварюк
+function spDock(){return G.structs.find(o=>o.type==='spdock');}
+function updSpiders(dt){G.spid=G.spid||[];const dk=spDock();if(!dk)return;G.spCd=(G.spCd||0)-dt;
+  const live=G.muts.filter(m=>!m.dead&&!m.flee&&!(m.sub>0)&&!(m.emerge>0)&&!m.root);
+  if(G.phase==='night'&&(G.spiders||0)>0&&G.spCd<=0){const th=live.filter(m=>Math.abs(m.x)<330).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x))[0];
+    if(th){G.spiders--;G.spCd=1.3;G.spid.push({x:dk.x,dir:sgn(th.x-dk.x)||1,t:0,leg:rand(0,6)});sfx('chest');}}
+  for(const sp of G.spid){sp.t+=dt;sp.leg+=dt*22;let tg=null,bd=1e9;for(const m of live){const d=Math.abs(m.x-sp.x)+(sgn(m.x-sp.x)!==sp.dir?60:0);if(d<bd){bd=d;tg=m;}}
+    if(tg){sp.dir=sgn(tg.x-sp.x)||sp.dir;sp.x+=sp.dir*Math.min(Math.abs(tg.x-sp.x),72*dt);
+      if(Math.abs(tg.x-sp.x)<4){sp.dead=true;for(const q of G.muts)if(!q.dead&&Math.abs(q.x-sp.x)<12)hurtMut(q,q.boss?5:q.root||q.matka?3:3,sgn(q.x-sp.x)||1);
+        G.flash.push({x:sp.x,t:0,y:GY-3});shake=Math.max(shake,2);sfx('thud');for(let i=0;i<12;i++)G.fx.push({x:sp.x,y:GY-2,vx:rand(-50,50),vy:rand(-80,-20),t:0,life:.5,c:i%2?'#f97316':'#4b5563'});decals.push({x:sp.x,w:4,t:0,life:15,c:'#141110'});}}
+    else{sp.dir=sgn(dk.x-sp.x)||1;sp.x+=sp.dir*Math.min(Math.abs(dk.x-sp.x),50*dt);if(Math.abs(dk.x-sp.x)<1){sp.dead=true;G.spiders=Math.min(SPIDER_MAX,(G.spiders||0)+1);}}
+    if(sp.t>25&&!sp.dead){sp.dead=true;G.spiders=Math.min(SPIDER_MAX,(G.spiders||0)+1);}}
+  G.spid=G.spid.filter(s=>!s.dead);}
+function drawSpider(c,X,y,leg,dir,now,small){const k=small?.85:1.4;c.strokeStyle='#2a2e34';c.lineWidth=.45*k;
+  for(let i=0;i<3;i++)for(const sd of[-1,1]){const ph=leg+i*2.1+(sd>0?Math.PI:0),lx=X+sd*(1.2+i*.9)*k,ly=y-.6*k,kx=X+sd*(2.4+i*1.1)*k,ky=y-2.2*k+Math.sin(ph)*.6*k,fx=X+sd*(3.2+i*1.2)*k+Math.cos(ph)*.5*k,fy=y+.6*k-Math.max(0,Math.sin(ph))*.6*k;
+    c.beginPath();c.moveTo(lx,ly);c.lineTo(kx,ky);c.lineTo(fx,fy);c.stroke();}
+  c.fillStyle='#3b4048';c.beginPath();c.ellipse(X,y-1.2*k,2.4*k,1.4*k,0,0,7);c.fill();c.fillStyle='#6b7480';c.fillRect(X-1.6*k,y-2.4*k,3.2*k,.45*k);
+  c.fillStyle='#c9a227';c.fillRect(X-1*k,y-1.4*k,2*k,.4*k);
+  const on=Math.sin(now/(small?400:90))>0;c.fillStyle=on?'#ef4444':'#5a1a1a';c.beginPath();c.arc(X+dir*1.4*k,y-1.5*k,.5*k,0,7);c.fill();
+  if(on&&!small){c.fillStyle='rgba(239,68,68,.25)';c.beginPath();c.arc(X+dir*1.4,y-1.5,2,0,7);c.fill();}}
+function drawSpDock(o,X){const c=ctx,now=performance.now(),n=G.spiders||0;shadow(X,1.6);
+  R(X-9,GY-15,18,15,'#3d434a');R(X-9,GY-15,18,.7,'#7c8794');R(X-9,GY-1.2,18,1.2,'#1f2328');R(X-9,GY-15,.7,15,'#2a2f35');R(X+8.3,GY-15,.7,15,'#2a2f35');
+  R(X-8,GY-8.4,16,.7,'#262a2f');for(let k=0;k<5;k++){c.fillStyle=k%2?'#c9a227':'#1a1a14';c.fillRect(X-9+k*3.6,GY-15.8,3.6,.8);}
+  for(let i=0;i<SPIDER_MAX;i++){const row=i<3?0:1,col=i%3,x=X-5+col*5,y=row?GY-1.6:GY-8.8;if(i<n)drawSpider(c,x,y,i,1,now+i*120,true);else{c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x-1.4,y-.6,2.8,.6);}}
+  c.fillStyle='#4b5259';c.beginPath();c.moveTo(X+9,GY-4);c.lineTo(X+14,GY);c.lineTo(X+9,GY);c.fill();
+  R(X+5.6,GY-13.6,1.4,1.4,n>0?'#22c55e':'#ef4444');
+  // вивіска з павуком
+  {const sy=GY-23;c.fillStyle='#1b1f24';c.beginPath();c.arc(X,sy,4.2,0,7);c.fill();c.strokeStyle='#c9a227';c.lineWidth=.6;c.beginPath();c.arc(X,sy,4.2,0,7);c.stroke();R(X-.3,sy+4.2,.6,3.8,'#2a2f35');drawSpider(c,X,sy+1.2,now/200,1,now,true);}
+  c.fillStyle='#e5e7eb';c.font='bold 3px Russo';c.textAlign='center';c.fillText(n+'/'+SPIDER_MAX,X,GY-10.3);c.textAlign='left';}
+function drawSpiders(c,now){for(const sp of G.spid||[]){const X=sx(sp.x);if(X<-10||X>W+10)continue;drawSpider(c,X,GY,sp.leg,sp.dir,now,false);}}
 function drawCraneDrop(c,now){const D=G.drop;if(!D)return;const X=sx(D.x),f=Math.min(1,D.t/.9),y=100+(GY-8-100)*f*f;
   if(!D.hit){R(X-.2,100,.4,y-100,'#222');R(X-5,y,10,8,'#5a4630');R(X-5,y,10,.8,'#7a6040');R(X-5,y+3.6,10,.6,'#3a2a1c');c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(X,GY+.5,6*f,1,0,0,7);c.fill();}
   else if(D.t<2.2){c.globalAlpha=Math.max(0,1-(D.t-.9)/1.3);R(X-6,GY-6,12,6,'#5a4630');R(X-6,GY-6,12,.7,'#7a6040');c.globalAlpha=1;}}
@@ -1475,6 +1504,7 @@ function drawStruct(o){
   if(o.type==='pump'){drawPump(o,X);return;}
   if(o.type==='gate'){drawGate(o,X);return;}
   if(o.type==='crane'){drawCraneConsole(o,X);return;}
+  if(o.type==='spdock'){drawSpDock(o,X);return;}
   if(o.type==='book'){shadow(X,.5);c.save();c.translate(X,GY-.9);c.rotate(-.12);R(-3.2,-1.1,6.4,2.2,'#6b2a1e');R(-3.2,-1.1,6.4,.5,'#8a3a28');R(2.6,-.9,.5,1.8,'#e8dcc0');R(-2,-.5,2.6,.4,'#c9a24a');c.restore();glint(X+1.5,GY-2.9,Math.max(0,Math.sin(performance.now()/600+o.x))**6*.75);return;}
   if(o.type==='core'){
     const cs=S.core[o.level];shadow(X-10,3.4);
@@ -2127,7 +2157,7 @@ function save(){try{if(!G||G.over||G.ending)return;
   JSON.parse(data);try{localStorage.setItem(SAVE_KEY,data);}catch(e){}try{if(window.AndroidStore)AndroidStore.put(SAVE_KEY,data);}catch(e){}}catch(e){}}
 function saveTexts(){const a=[];try{if(window.AndroidStore){const t=AndroidStore.get(SAVE_KEY);if(t)a.push(t);}}catch(e){}try{const t=localStorage.getItem(SAVE_KEY);if(t&&!a.includes(t))a.push(t);}catch(e){}return a;}
 function loadSave(){for(const t of saveTexts())if(loadSaveT(t))return true;return false;}
-function loadSaveT(t){try{if(!t)return false;const g=JSON.parse(t);if(!g||!g.structs||!g.surv||!g.player)return false;
+function loadSaveT(t){try{if(!t)return false;const g=JSON.parse(t);if(!g||!g.structs||!g.surv||!g.player)return false;if(LEVELS[g.lvl]&&LEVELS[g.lvl].depot){g.structs=g.structs.filter(o=>o.type!=='crane'&&o.type!=='trap');if(!g.structs.some(o=>o.type==='spdock'))g.structs.push({type:'spdock',x:-27});if(g.spiders==null)g.spiders=2;g.spid=[];g.drop=null;}
   if(!g.structs.some(o=>o.type==='plate'))g.structs.push({type:'plate',x:22,pending:false,prog:0});
   for(const o of g.structs){if(o.type==='turret'&&o.lv==null)o.lv=o.built?1:0;if(o.type==='core'&&o.armorLv==null){o.armorLv=0;o.armor=0;}if(o.type==='plate'&&o.prog==null){o.pending=false;o.prog=0;}}
   {const c0=g.structs.find(o=>o.type==='core');if(c0&&c0.hp==null)c0.hp=50+30*c0.level;}

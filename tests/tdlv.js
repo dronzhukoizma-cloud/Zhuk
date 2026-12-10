@@ -6,6 +6,6 @@ await p.evaluate(()=>{__g.start(5);const G=__g.G;for(let i=0;i<300&&G.player.rid
 await st(2);console.log(await p.evaluate(()=>JSON.stringify([__g.G.day,__g.G.dlv&&{x0:__g.G.dlv.x0,x1:__g.G.dlv.x1},__g.G.cart.x,__g.G.cart.state])));
 await p.evaluate(()=>{const G=__g.G;G.player.x=60;G.player.dir=1;});
 const D='/tmp/claude-0/s/385024587255/scratchpad/';
-const shots=[[2.0,'dlv0'],[2.4,'dlv1'],[3.0,'dlv2'],[2.0,'dlv3'],[2.0,'dlv4'],[0.6,'dlv5'],[1.4,'dlv6']];
+const shots=[[2.0,'dlv0'],[1.5,'dlv1'],[1.5,'dlv2'],[1.3,'dlv3'],[1.2,'dlv4']];
 for(const[s,n]of shots){await st(Math.round(s*30));await p.screenshot({path:D+n+'.png'});console.log(n,await p.evaluate(()=>__g.G.dlv?__g.G.dlv.t.toFixed(1):'none'));}
 console.log(errs.slice(0,3));await b.close();})();
