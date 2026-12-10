@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v21.3</div>
+  <div class="ver">v21.4</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -639,7 +639,7 @@ function update(dt){
     const gx=P.x+P.dir*GUN_P[0],gy=GY-GUN_P[1];let tgt=null,bd=150;
     for(const m of G.muts){const d=(m.x-P.x)*P.dir;if(d>-2&&d<bd){bd=d;tgt=m;}}
     G.trac.push({x1:gx,x2:tgt?tgt.x:gx+P.dir*150,y:gy,t:0,c:'#fff7c2'});G.flash.push({x:gx,t:0,y:gy});
-    if(tgt)hurtMut(tgt,(pk('dmg')?2:1)*(tgt.boss?.25:1),P.dir);if(tgt&&tgt.boss&&!G.bossTip){G.bossTip=1;banner(T('Пістолет ледве дряпає цю тварюку: потрібні вартові й турелі!','The pistol barely scratches it: you need guards and turrets!'),'#fca5a5',2200);}
+    if(tgt)hurtMut(tgt,(pk('dmg')?2:1)*(tgt.matka?.6:tgt.boss?.25:1),P.dir);if(tgt&&tgt.boss&&!G.bossTip){G.bossTip=1;banner(T('Пістолет ледве дряпає цю тварюку: потрібні вартові й турелі!','The pistol barely scratches it: you need guards and turrets!'),'#fca5a5',2200);}
     for(let i=0;i<3;i++)G.fx.push({x:gx,y:gy,vx:P.dir*rand(20,60),vy:rand(-30,0),t:0,life:.25,c:'#fde68a'});
     G.fx.push({x:P.x+P.dir*2,y:gy,vx:-P.dir*rand(20,40),vy:rand(-60,-30),t:0,life:.8,c:'#d4b04a',sz:.6});G.fx.push({x:gx,y:gy,vx:P.dir*8,vy:-6,t:0,life:.7,c:'#9ca3af',sm:1,sz:.8,g:-10});
     if(P.ammo===0)P.reload=2.3-.4*pk('mag');
@@ -888,7 +888,7 @@ function updSurv(s,dt){
     moveTo(s,post,F!=null?52:34,dt);
     s.cd=(s.cd||0)-dt;s.recoil=(s.recoil||0)-dt;s.aimT=(s.aimT||0)-dt;
     let tgt=null,bd=s.beret?210:s.sn?270:s.fl?48:150;
-    for(const m of G.muts){if(m.flee||m.sub>0||m.emerge>0)continue;const d=Math.abs(m.x-s.x);if(d<bd&&(sgn(m.x-s.x)===s.side||d<25||F!=null)){bd=d;tgt=m;}}
+    for(const m of G.muts){if(m.flee||m.sub>0||m.emerge>0)continue;const rg=m.root&&Math.abs(m.x)<34,d=Math.abs(m.x-s.x)*(rg?.3:1);if(d<bd&&(sgn(m.x-s.x)===s.side||d<25||rg||F!=null)){bd=d;tgt=m;}}
     if(tgt&&s.fl){s.dir=sgn(tgt.x-s.x);s.aimT=.8;const gx=s.x+s.dir*GUN_R[0];
       for(let i=0;i<3;i++)G.fx.push({x:gx,y:GY-GUN_R[1],vx:s.dir*rand(40,80),vy:rand(-14,6),t:0,life:rand(.25,.45),c:['#fde047','#f97316','#ef4444'][i],sz:rand(.6,1.1),g:-20});
       if(Math.random()<.2)G.fx.push({x:tgt.x,y:GY-6,vx:rand(-4,4),vy:-10,t:0,life:1.2,c:'#3a3030',sm:1,sz:1.4,g:-4});
@@ -963,7 +963,7 @@ function openCards(){
 function hurtMut(m,dmg,dir,src){
   if(m.dead)return;
   if(m.sub>0||(m.emerge>0&&(m.root||m.matka)))return;
-  if(m.root||m.matka)dmg*=src&&src.fl?3:m.matka?.6:.35;if(m.matka&&m.shield)dmg*=.6;
+  if(m.root||m.matka)dmg*=src&&src.fl?2.2:1;if(m.matka&&m.shield)dmg*=.7;
   if(m.boss&&m.flee&&RETREAT()&&G.day<LV().days)return;
   m.hp-=dmg;m.hit=.09;if(m.boss&&RETREAT()&&G.day<LV().days&&!m.flee&&m.hp<=m.max*.5){m.hp=Math.ceil(m.max*.5);m.flee=true;banner(LV().depot?T('МАТКА ховається під плиту… Коріння в’яне. Вона повернеться.','THE MOTHER hides under the slab… The roots wither. She will return.'):LV().water?T('УТОПЛЕНИК іде під воду… Він повернеться.','THE DROWNED sinks under the water… He will return.'):T('ГРИБНИК відступає в тунель… Воно повернеться.','THE FUNGAL ONE retreats into the tunnel… It will return.'),LV().water?'#7dd3fc':'#c4b5fd',3200);sfx('roar');return;}if(!m.boss&&!m.root){m.x+=dir*1.5;m.atk=Math.max(m.atk,.12);}blood(m.x,GY-(m.boss?16:m.big?10:7),5);
   if(m.hp<=0){killMut(m);if(src&&src.xp!==undefined){src.xp+=m.boss?5:1;lvlCheck(src);}}
@@ -1050,7 +1050,7 @@ function updRoot(m,dt){
         for(let i=0;i<22;i++)G.fx.push({x:x+rand(-6,6),y:GY-rand(0,8),vx:rand(-40,40),vy:rand(-50,-5),t:0,life:1.6,c:i%3?'#a46be8':'#e9d5ff',sm:i%2,sz:rand(.6,1.6),g:-1});
         const P=G.player;if(Math.abs(P.x-x)<12&&!P.riding&&!G.inside&&P.hitCd<=0){P.hitCd=1.3;P.hp--;sfx('hurt');blood(P.x,GY-10,5);if(P.hp<=0){P.hp=0;lose();}}
         for(const q of G.surv)if(!q.dead&&!q.gone&&!q.inside&&!q.beret&&!q.keeper&&q.role!=='away'&&Math.abs(q.x-x)<7&&Math.random()<.35){q.dead=true;if(q.item)q.item.claim=null;blood(q.x,GY-8,10);}
-        if(G.muts.filter(q=>q.root&&!q.dead).length<9)G.muts.push({root:true,x,emerge:.6,side:sgn(x)||1,hp:Math.round((4+G.day*.3)*DIFF()),speed:0,atk:1,walk:0,flee:false,lunge:0});}}
+        if(G.muts.filter(q=>q.root&&!q.dead).length<9)G.muts.push({root:true,x,emerge:.6,side:sgn(x)||1,hp:Math.round((2+G.day*.1)*DIFF()),speed:0,atk:1,walk:0,flee:false,lunge:0});}}
     m.pods=m.pods.filter(pd=>!pd.done);
     if(m.ph>=3){if(!m.wave){m.waveT=(m.waveT==null?2:m.waveT)-dt;if(m.waveT<=0){m.wave={x:m.x-sgn(m.x)*20,d:-sgn(m.x),tel:1,hit:[],ph:0};sfx('roar');}}
       else{const W2=m.wave;if(W2.tel>0){W2.tel-=dt;shake=Math.max(shake,1.2);}else{W2.x+=W2.d*85*dt;shake=Math.max(shake,2);if(Math.random()<dt*30)dust(W2.x,GY-rand(0,6));
@@ -1061,8 +1061,8 @@ function updRoot(m,dt){
     m.sp=(m.sp==null?2:m.sp)-dt*(m.ph>=3?1.5:1);if(Math.random()<dt*2)G.fx.push({x:m.x+rand(-16,16),y:GY-rand(10,30),vx:rand(-4,4),vy:rand(-8,-3),t:0,life:2,c:'#a46be8',sm:1,sz:1.4,g:-2});
     if(m.sp<=0&&G.muts.filter(q=>q.root&&!q.dead).length<(G.day>=LV().days?7:5)){m.sp=rand(3.2,5)/(G.day>=LV().days?1.4:1);
       const ws=walls().filter(w=>w.level>0&&w.hp>0),r=Math.random();let x;
-      if(r<.35&&ws.length){const w=ws[ri(0,ws.length-1)];x=w.x-sgn(w.x)*rand(8,16);}else if(r<.55)x=(Math.random()<.5?-1:1)*rand(14,24);else x=(Math.random()<.5?-1:1)*rand(40,340);
-      G.muts.push({root:true,x,emerge:1,side:sgn(x)||1,hp:Math.round((4+G.day*.3)*DIFF()),speed:0,atk:1,walk:0,flee:false,lunge:0});sfx('die');
+      if(r<.35&&ws.length){const w=ws[ri(0,ws.length-1)];x=w.x-sgn(w.x)*rand(8,16);}else if(r<.45)x=(Math.random()<.5?-1:1)*rand(14,24);else x=(Math.random()<.5?-1:1)*rand(40,340);
+      G.muts.push({root:true,x,emerge:1,side:sgn(x)||1,hp:Math.round((2+G.day*.1)*DIFF()),speed:0,atk:1,walk:0,flee:false,lunge:0});sfx('die');
       for(let i=0;i<10;i++)G.fx.push({x,y:GY-.5,vx:rand(-20,20),vy:rand(-40,-10),t:0,life:.6,c:i%2?'#5b3a6a':'#3a2a20',sz:.5});}
     return;}
   // корінь: б'є все, що поруч
@@ -1071,7 +1071,7 @@ function updRoot(m,dt){
   if(v){v.dead=true;if(v.item)v.item.claim=null;blood(v.x,GY-8,10);hit=true;m.face=sgn(v.x-m.x);}
   else if(Math.abs(P.x-m.x)<R0&&P.hitCd<=0&&!P.riding&&!G.inside&&!G.cine){P.hitCd=1.3;P.hp--;sfx('hurt');blood(P.x,GY-10,5);P.x+=sgn(P.x-m.x||1)*10;m.face=sgn(P.x-m.x);hit=true;if(P.hp<=0){P.hp=0;lose();}}
   else{const w=walls().find(w=>w.level>0&&w.hp>0&&Math.abs(w.x-m.x)<R0+4);if(w){w.hp-=6;dust(w.x,GY-rand(4,14));m.face=sgn(w.x-m.x);hit=true;if(w.hp<=0){w.hp=0;w.level=0;w.pending=false;banner(T('Корінь розламав барикаду!','A root broke the barricade!'),'#f87171',1400);}}
-    else{const C=core();if(Math.abs(C.x-m.x)<R0+8){let d=5;if(C.armor>0){const a=Math.min(C.armor,d);C.armor-=a;d-=a;}C.hp-=d;m.face=sgn(C.x-m.x);hit=true;for(let i=0;i<3;i++)spark(C.x+sgn(m.x-C.x)*8,GY-rand(6,20));if((G.coreWarn||0)<=0){G.coreWarn=6;banner(T('Коріння душить генератор!','Roots are strangling the generator!'),'#f87171',1500);}if(C.hp<=0){C.hp=0;lose('gen');}}}}
+    else{const C=core();if(Math.abs(C.x-m.x)<R0+8){let d=2;if(C.armor>0){const a=Math.min(C.armor,d);C.armor-=a;d-=a;}C.hp-=d;m.face=sgn(C.x-m.x);hit=true;for(let i=0;i<3;i++)spark(C.x+sgn(m.x-C.x)*8,GY-rand(6,20));if((G.coreWarn||0)<=0){G.coreWarn=6;banner(T('Коріння душить генератор!','Roots are strangling the generator!'),'#f87171',1500);}if(C.hp<=0){C.hp=0;lose('gen');}}}}
   if(hit){m.atk=1.3;m.lunge=.2;sfx('hit');}}
 function craneDrop(){let best=null,bn=0;for(const m of G.muts){if(m.dead||m.flee||m.sub>0||m.emerge>0)continue;const n=G.muts.filter(q=>!q.dead&&!q.flee&&Math.abs(q.x-m.x)<18).length+(m.boss?3:0);if(n>bn){bn=n;best=m;}}
   G.craneN=G.day;if(!best){G.player.g+=CRANE_COST.g;banner(T('Кран-балка: нема в кого цілитись','Crane: nothing to aim at'),'#e5e7eb',1400);return;}G.drop={x:best.x,t:0,hit:false};sfx('door');}

@@ -6,7 +6,7 @@ console.log(await p.evaluate(fl=>{__g.start(5);const G=__g.G,U=__g.update;for(le
  for(const o of G.structs){if(o.type==='wall'){o.level=2;o.hp=110;}if(o.type==='turret'){o.built=true;o.lv=2;}}
  if(fl){const rk=G.structs.find(o=>o.type==='flrack');for(const s of G.surv.filter(s=>s.role==='idle'||s.role==='guard').slice(0,2)){s.role='guard';s.fl=true;}}
  G.day=13;G.phase='night';G.t=49.99;G.muts=[];G.spawnL=G.spawnR=0;U(.05);G.t=79.99;U(.05);G.bossSide=1;
- const log=[];let m=null;for(let i=0;i<30*80;i++){const P=G.player;P.hp=5;if(G.cine)G.cine=null;
+ const log=[];let m=null;for(let i=0;i<30*240;i++){const P=G.player;P.hp=5;if(G.cine)G.cine=null;
   m=G.muts.find(q=>q.matka);if(m&&!(m.emerge>0)){const d=m.x-P.x;P.dir=Math.sign(d);__g.keys.r=d>70;__g.keys.l=d<40;__g.keys.f=true;}
-  U(1/30);if(i%150===0)log.push('t'+(G.t|0)+G.phase[0]+(m?':hp'+(m.hp|0)+'/'+m.max+' ph'+(m.ph||1)+(m.shield?'S':'')+(m.flee?'F':''):':-'));if(G.over||G.ending){log.push('END over='+G.over+' ending='+!!G.ending+' day='+G.day);break;}}
+  U(1/30);if(i%150===0)log.push('t'+(G.t|0)+G.phase[0]+' gen'+(C.hp|0)+'a'+(C.armor|0)+' rootsNear'+G.muts.filter(q=>q.root&&!q.dead&&Math.abs(q.x)<40).length+' muts'+G.muts.filter(q=>!q.dead&&!q.root&&!q.matka&&Math.abs(q.x)<40).length+' '+(m?':hp'+(m.hp|0)+'/'+m.max+' ph'+(m.ph||1)+(m.shield?'S':'')+(m.flee?'F':''):':-'));if(G.over||G.ending){log.push('END gen='+(C.hp|0)+' php='+G.player.hp+' over='+G.over+' ending='+!!G.ending+' day='+G.day);break;}}
  return log.join(' ');},fl));console.log(errs.slice(0,3));await b.close();})();
