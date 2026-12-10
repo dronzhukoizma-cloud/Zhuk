@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:800,height:360}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/laststation/assets/index.html');await p.evaluate(()=>{localStorage.setItem('laststation_progress',JSON.stringify({unlocked:6}));localStorage.setItem('laststation_journal','{"p":1}');});await p.reload();await p.waitForTimeout(800);
+const fl=+(process.argv[2]||0);
+console.log(await p.evaluate(fl=>{__g.start(5);const G=__g.G,U=__g.update;for(let i=0;i<300&&G.player.riding;i++)U(1/30);__g.endTut();G.cine=null;const C=__g.core();C.dead=false;C.level=3;C.hp=__g.coreMax(3);
+ for(const o of G.structs){if(o.type==='wall'){o.level=2;o.hp=110;}if(o.type==='turret'){o.built=true;o.lv=2;}}
+ if(fl){const rk=G.structs.find(o=>o.type==='flrack');for(const s of G.surv.filter(s=>s.role==='idle'||s.role==='guard').slice(0,2)){s.role='guard';s.fl=true;}}
+ G.day=13;G.phase='night';G.t=49.99;G.muts=[];G.spawnL=G.spawnR=0;U(.05);G.t=79.99;U(.05);G.bossSide=1;
+ const log=[];let m=null;for(let i=0;i<30*240;i++){const P=G.player;P.hp=5;if(G.cine)G.cine=null;
+  m=G.muts.find(q=>q.matka);if(m&&!(m.emerge>0)){const d=m.x-P.x;P.dir=Math.sign(d);__g.keys.r=d>70;__g.keys.l=d<40;__g.keys.f=true;}
+  C.hp=Math.max(C.hp,50);if(fl&&m&&!(m.emerge>0))for(const s of G.surv.filter(s=>s.fl)){s.x=m.x-m.side*30;s.postX=s.x;s.follow=false;}U(1/30);if(i%150===0)log.push('t'+(G.t|0)+G.phase[0]+(m?':hp'+(m.hp|0)+'/'+m.max+' ph'+(m.ph||1)+(m.shield?'S':'')+(m.flee?'F':''):':-'));if(G.over||G.ending){log.push('END over='+G.over+' ending='+!!G.ending+' day='+G.day);break;}}
+ return log.join(' ');},fl));console.log(errs.slice(0,3));await b.close();})();

@@ -185,7 +185,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v21.2</div>
+  <div class="ver">v21.3</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -609,7 +609,7 @@ function update(dt){
     G.t+=dt;
     const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
     // 1-й рівень, остання ніч: світанок не настане, поки Громило живий
-    if(G.t>=len&&G.phase==='night'&&!RETREAT()&&!LV().mil&&G.day===LV().days&&LV().boss.includes(G.day)&&(G.bossPending||G.muts.some(m=>m.boss&&!m.dead&&!m.flee))){G.t=len-.01;if(!G.bossHold){G.bossHold=1;banner(T('Світанку не буде, поки ','No dawn while ')+bossName()+T(' живий!',' lives!'),'#f87171',2600);}}
+    if(G.t>=len&&G.phase==='night'&&(!RETREAT()||LV().depot)&&!LV().mil&&G.day===LV().days&&LV().boss.includes(G.day)&&(G.bossPending||G.muts.some(m=>m.boss&&!m.dead&&!m.flee))){G.t=len-.01;if(!G.bossHold){G.bossHold=1;banner(T('Світанку не буде, поки ','No dawn while ')+bossName()+(LV().depot?T(' жива!',' lives!'):T(' живий!',' lives!')),'#f87171',2600);}}
     if(G.t>=len){G.t=0;if(G.phase==='day')startNight();else startDay();if(G.over)return;}
   }
   updTut();
@@ -963,7 +963,7 @@ function openCards(){
 function hurtMut(m,dmg,dir,src){
   if(m.dead)return;
   if(m.sub>0||(m.emerge>0&&(m.root||m.matka)))return;
-  if(m.root||m.matka)dmg*=src&&src.fl?3:.35;if(m.matka&&m.shield)dmg*=.4;
+  if(m.root||m.matka)dmg*=src&&src.fl?3:m.matka?.6:.35;if(m.matka&&m.shield)dmg*=.6;
   if(m.boss&&m.flee&&RETREAT()&&G.day<LV().days)return;
   m.hp-=dmg;m.hit=.09;if(m.boss&&RETREAT()&&G.day<LV().days&&!m.flee&&m.hp<=m.max*.5){m.hp=Math.ceil(m.max*.5);m.flee=true;banner(LV().depot?T('МАТКА ховається під плиту… Коріння в’яне. Вона повернеться.','THE MOTHER hides under the slab… The roots wither. She will return.'):LV().water?T('УТОПЛЕНИК іде під воду… Він повернеться.','THE DROWNED sinks under the water… He will return.'):T('ГРИБНИК відступає в тунель… Воно повернеться.','THE FUNGAL ONE retreats into the tunnel… It will return.'),LV().water?'#7dd3fc':'#c4b5fd',3200);sfx('roar');return;}if(!m.boss&&!m.root){m.x+=dir*1.5;m.atk=Math.max(m.atk,.12);}blood(m.x,GY-(m.boss?16:m.big?10:7),5);
   if(m.hp<=0){killMut(m);if(src&&src.xp!==undefined){src.xp+=m.boss?5:1;lvlCheck(src);}}
