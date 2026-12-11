@@ -1,6 +1,6 @@
-// trailer frame recorder: node rec.js [onlyScene] [stepEvery]
+// trailer frame recorder: node rec.js [onlyScene] [stepEvery]; CAPONLY=1 -> captions only on green
 const {chromium}=require('playwright');const fs=require('fs');
-const OUT='/tmp/claude-0/s/385024587255/scratchpad/tr/frames';
+const CO=!!process.env.CAPONLY;const OUT='/tmp/claude-0/s/385024587255/scratchpad/tr/'+(CO?'capframes':'frames');
 const only=process.argv[2]&&process.argv[2]!=='all'?process.argv[2].split(','):null,probe=+(process.argv[3]||0);
 (async()=>{const b=await chromium.launch();const errs=[];
 const p=await b.newPage({viewport:{width:960,height:540},deviceScaleFactor:2});p.on('pageerror',e=>errs.push(e.message));
@@ -14,6 +14,7 @@ body.trl .ctl,body.trl #prompt,body.trl #achO,body.trl #hTime,body.trl #bKeep,bo
 #card{position:fixed;inset:0;background:#000;z-index:99998;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Russo',sans-serif;color:#fbbf24;pointer-events:none}
 #card .a{font-size:30px;letter-spacing:12px;color:#fde68a}#card .b{font-size:110px;letter-spacing:8px;background:linear-gradient(#fde68a,#f59e0b 60%,#92400e);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 24px rgba(245,158,11,.45))}#card .c{font-size:22px;color:#d6d3d1;margin-top:18px;letter-spacing:3px}`});
 await p.evaluate(()=>{const d=document.createElement('div');d.id='cap';document.body.append(d);document.body.classList.add('trl');const c=document.createElement('div');c.id='card';document.body.append(c);});
+if(CO)await p.addStyleTag({content:`html,body{background:#00b140!important}body>*:not(#cap):not(#card){visibility:hidden!important}#card{background:transparent!important}`});
 const S=fs.readFileSync(__dirname+'/scenes.js','utf8');await p.evaluate(S);
 const scenes=await p.evaluate(()=>Object.keys(window.SC));let fi=0;fs.mkdirSync(OUT,{recursive:true});
 for(const name of scenes){if(only&&!only.includes(name))continue;
