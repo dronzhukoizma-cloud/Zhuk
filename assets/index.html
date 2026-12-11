@@ -106,6 +106,18 @@ html,body{font-family:'Russo','Courier New',monospace}
 #menu .row{margin-top:4px}
 #menu .row button{font-size:12px;padding:7px 26px}
 }
+@media (max-height:430px){
+#menu .tag{margin-bottom:4px}
+#menu h1 .t2{font-size:clamp(28px,12vh,60px)}
+#menu .rule{margin:1px 0 4px}
+#menu .sub{margin:0 0 4px;line-height:1.15}
+#menu .mb{gap:3px 10px}
+#menu .mb button{padding:7px 22px}
+#menu .mb #bStart,#menu .mb #bResume{padding:7px 24px}
+#menu .row{gap:5px 6px;max-width:760px}
+#menu .row button{padding:5px 20px}
+}
+#menu #bGfx{min-width:15.5em}#menu #bMusic{min-width:14em}
 
 #journal{justify-content:flex-start;background:radial-gradient(ellipse at 50% 0,#2a1a0a,#050403 70%)}#journal h1{margin-top:6px}#journal .sub{margin-bottom:6px}
 #jList,#aList{width:min(760px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;text-align:left}
@@ -185,7 +197,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v21.3</div>
+  <div class="ver">v21.4</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
