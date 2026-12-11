@@ -197,7 +197,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   </div>
   <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v21.4</div>
+  <div class="ver">v21.5</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -240,6 +240,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
     <p>🛡 <b>Броня генератора</b> (стійка з листами біля генератора) — окреме покращення на 3 рівні. Вона першою приймає удари, а вдень інженери її відновлюють.</p>
     <p>❤ У командира <b>одне життя</b>: якщо він загине, гра закінчиться. Здоров’я не відновлюється.</p>
     <p>🔨 <b>Інженер</b> будує й лагодить, а вночі стає навідником турелі. 🔫 <b>Вартовий</b> стріляє з барикад. ⛏ <b>Здобувач</b> збирає грибниці, розбирає завали й підбирає все з землі.</p>
+    <p>⭐ <b>Рівні людей</b> (до 3): вартовий росте за вбивства (2-й рів. — 4, 3-й — 12, бос дає 5), інженер — за будівництво, лабораторію й турель, здобувач — за принесене. З рівнем працюють швидше; на 3-му вартовий б'є вдвічі сильніше, здобувач носить по 2.</p>
     <p>🗼 <b>Турель</b> (з 6-го дня, генератор рів. 2) стріляє, лише коли поруч стоїть інженер-навідник. На рів. 2 це спарений кулемет. 💥 <b>Пастка</b> вибухає під потворами.</p>
     <p>🏠 <b>Барак</b> (3 рівні) дає місця, їжу й досвідчених новачків. 🍄 <b>Ферма</b> щоранку дає гриби. 🧪 <b>Лабораторія</b> (генератор рів. 2): інженер варить банки, за них обираєш покращення.</p>
     <p><b>Генератор рів. 3</b> відкриває вилазки: загін удень вилазить нагору драбиною і повертається на світанку. Кожного 6-го дня йде велика хвиля, а деякими ночами приходить <b>Громило</b>.</p>
@@ -317,6 +318,7 @@ function applyLang(){const en=LANG==='en';
 <p>🛡 <b>Generator armor</b> (the plate rack next to the generator) is a separate 3-level upgrade. It takes hits first, and engineers restore it by day.</p>
 <p>❤ The commander has <b>one life</b>: if he dies, the game is over. Health does not regenerate.</p>
 <p>🔨 <b>Engineers</b> build and repair, and at night man the turrets. 🔫 <b>Guards</b> shoot from barricades. ⛏ <b>Scavengers</b> harvest patches, clear rubble and pick up everything on the ground.</p>
+<p>⭐ <b>Levels</b> (up to 3): guards level up from kills (lv. 2 at 4, lv. 3 at 12, a boss counts 5), engineers from building, the lab and turrets, scavengers from what they bring in. Higher levels work faster; at lv. 3 guards hit twice as hard and scavengers carry 2.</p>
 <p>🗼 A <b>turret</b> (from day 6, generator lv. 2) only fires with an engineer gunner beside it. Lv. 2 is a twin machine gun. 💥 A <b>trap</b> explodes under creatures.</p>
 <p>🏠 <b>Barracks</b> (3 levels) give beds, food and experienced recruits. 🍄 The <b>farm</b> yields mushrooms every morning. 🧪 The <b>lab</b> (generator lv. 2): an engineer brews jars, which buy upgrades.</p>
 <p><b>Generator lv. 3</b> unlocks sorties: by day the squad climbs topside by the ladder and returns at dawn. Every 6th day a big wave comes, and some nights the <b>Brute</b> arrives.</p>
@@ -447,6 +449,7 @@ const TUT=[
  {t:T('Те, що випало на землю, ти можеш підняти сам, а грибниці й завали розбирають здобувачі. Якщо на щось не вистачило, відпусти кнопку, і вкладене повернеться.','You can pick up whatever falls on the ground yourself; scavengers harvest patches and clear rubble. If you run short, let go of the button and your payment comes back.')},
  {t:T('Кнопка 📣 кличе людей поруч за тобою. Підведи їх до стіни, грибниці або завалу й натисни ще раз, і вони займуть це місце. Праворуч від генератора можна збудувати лабораторію 🧪 і барак 🏠, а ліворуч грибну ферму.','The 📣 button calls nearby people to follow you. Lead them to a wall, patch or rubble and press again, and they take that spot. Right of the generator you can build a lab 🧪 and barracks 🏠, to the left a mushroom farm.')},
  {t:T('Інженер ставить барикади на краях станції. Уночі потвори полізуть із тунелів. Стріляй із пістолета, а вартових озброюй у збройні.','Engineers raise barricades at the station edges. At night creatures crawl out of the tunnels. Shoot with your pistol, and arm guards at the armory.')},
+ {t:T('Люди ростуть у рівнях ⭐: вартовий — за вбивства (4 — 2-й рівень, 12 — 3-й), інженер і здобувач — за роботу. Досвідчені стріляють і працюють швидше.','People gain levels ⭐: guards from kills (4 for lv. 2, 12 for lv. 3), engineers and scavengers from work. Veterans shoot and work faster.')},
  {t:T('Біля барикад можна поставити пастки, а з 6-го дня я привезу креслення турелей. Досвідчені люди працюють краще. Кожного 6-го дня йде велика хвиля, а в тунелях блукає Громило. Протримайтеся 20 днів. Я приїжджаю щоранку з новими людьми. Щасти!','Traps go next to the barricades; from day 6 I will bring turret blueprints. Experienced people work better. Every 6th day a big wave comes, and the Brute roams the tunnels. Hold out for 20 days. I come every morning with new people. Good luck!'),btn:T('Почати!','Start!')}];
 function showTut(){
   const d=$('dlg');if(!G||!G.tut){d.classList.remove('on');return;}
@@ -471,7 +474,7 @@ function seenAdd(k){const S0=seenGet();if(S0[k])return;S0[k]=1;try{localStorage.
 // цілі кроку першого навчання (рівень 1)
 function tutTargets(){if(!G.tut||G.lvl!==0)return null;const st=G.tut.step,f=t=>G.structs.filter(o=>o.type===t),near=a=>a.filter(o=>Math.abs(o.x)<260);
   return [[],f('core'),G.surv.filter(s=>s.role==='recruit').map(s=>({x:s.x,type:'recruit'})),f('bench'),f('shed'),G.patches.filter(p=>Math.abs(p.x)<300).map(p=>({x:p.x,type:'patch'})),
-    f('lab').concat(f('barracks'),f('farm')),near(f('wall')).concat(f('armory')),near(f('trap'))][st]||[];}
+    f('lab').concat(f('barracks'),f('farm')),near(f('wall')).concat(f('armory')),[],near(f('trap'))][st]||[];}
 let hlList=[],hlT=0;
 function updHL(dt){const bc=$('bc'),tt=tutTargets();bc.classList.toggle('hl',!!(tt&&G.tut.step===6));
   if(tt){hlList=tt;return;}
