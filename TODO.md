@@ -303,3 +303,4 @@
 
 ## v21.9
 - minSdk 24 (Android 7.0) — вимога Google Play для автоматичного захисту застосунку.
+- promo/short_night.mp4, short_stations.mp4, short_record.mp4 — вертикальні ролики 9:16 (1080×1920, 14–17 с) для TikTok/Shorts/Reels, без спойлерів. Скрипти: tests/trailer/recs.js (кадри без титрів) → ov.js (написи шрифтом гри) → make.py (ffmpeg).
