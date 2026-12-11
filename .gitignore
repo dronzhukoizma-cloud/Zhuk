@@ -11,3 +11,4 @@ gen/
 /v[0-9]*_*.png
 /ls_*.png
 /tests/*.png
+/*.png
