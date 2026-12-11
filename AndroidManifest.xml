@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.zhuk.laststation" android:versionCode="78" android:versionName="21.8">
-    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36"/>
+    package="com.zhuk.laststation" android:versionCode="79" android:versionName="21.9">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
     <application android:label="Остання станція" android:icon="@mipmap/ic_launcher" android:appCategory="game" android:enableOnBackInvokedCallback="true"
         android:allowBackup="true" android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">

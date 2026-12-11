@@ -11,7 +11,7 @@
 
 **Що це.** Оригінальна 2D піксель-арт гра для Android (WebView APK) у дусі side-scroller оборони (метро, генератор, ночі з потворами). Мова UI: українська + англійська. Користувач пише російською/українською, а відповідати треба російською, коротко і по ділу.
 
-**Поточна версія:** versionCode 78, versionName 21.8, package com.zhuk.laststation (на коді v21.3; стара 21.4 з коренями — гілка backup-v21.4). Наступна: 79 / «21.9». Збірка дає APK і LastStation.aab (Google Play), див. docs/GOOGLE_PLAY.md.
+**Поточна версія:** versionCode 79, versionName 21.9, minSdk 24, package com.zhuk.laststation (на коді v21.3; стара 21.4 з коренями — гілка backup-v21.4). Наступна: 80 / «22.0». Збірка дає APK і LastStation.aab (Google Play), див. docs/GOOGLE_PLAY.md.
 
 ### Правила роботи з користувачем
 - Лише оригінальний контент, не копіювати існуючі ігри.

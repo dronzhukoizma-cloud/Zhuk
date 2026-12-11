@@ -2,7 +2,7 @@
 
 ## Збірка
 - `./build.sh` → `PoslednyayaStanciya.apk` (для встановлення напряму) і **`LastStation.aab`** (саме його завантажують у Play Console; APK для нових застосунків Play не приймає).
-- targetSdk 36 (Android 16), minSdk 21. AAB перевірено `bundletool validate`, з нього збирається робочий universal APK.
+- targetSdk 36 (Android 16), minSdk 24 (вимога Play). AAB перевірено `bundletool validate`, з нього збирається робочий universal APK.
 - `android:appCategory="game"` — на планшетах Android 16 гра лишається горизонтальною.
 - Кнопка «назад» через `OnBackInvokedCallback` (Android 13+), повноекранний режим через `WindowInsetsController`.
 - Іконка: mipmap усіх щільностей + адаптивна іконка (Android 8+).
