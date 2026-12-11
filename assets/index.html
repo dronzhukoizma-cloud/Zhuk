@@ -117,7 +117,7 @@ html,body{font-family:'Russo','Courier New',monospace}
 #menu .row{gap:5px 6px;max-width:760px}
 #menu .row button{padding:5px 20px}
 }
-#menu #bGfx{min-width:15.5em}#menu #bMusic{min-width:14em}
+#menu #bGfx{min-width:15.5em}#menu #bInf.lock{opacity:.6;filter:grayscale(.6)}#menu #bMusic{min-width:14em}
 
 #journal{justify-content:flex-start;background:radial-gradient(ellipse at 50% 0,#2a1a0a,#050403 70%)}#journal h1{margin-top:6px}#journal .sub{margin-bottom:6px}
 #jList,#aList{width:min(760px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;text-align:left}
@@ -195,9 +195,9 @@ window.addEventListener('error',function(e){var d=document.getElementById('boot'
   <button id="bNGP" style="display:none">☢ Нова гра+</button>
   <button id="bHelp">Як грати</button>
   </div>
-  <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bMusic">♪ Музика: увімк.</button></div>
+  <div class="row"><button id="bLang">🌐 Українська</button><button id="bEnd" style="display:none">🎬 Фінал</button><button id="bJour">📜 Записи</button><button id="bAch">🏆 Досягнення</button><button id="bGfx">✨ Графіка: епік</button><button id="bInf">🔒 ♾</button><button id="bMusic">♪ Музика: увімк.</button></div>
   </div>
-  <div class="ver">v21.5</div>
+  <div class="ver">v21.6</div>
 </div>
 <div class="ov" id="map" style="background:#050508">
   <h1 style="font-size:28px" id="mapH">КАРТА МЕТРО</h1>
@@ -273,13 +273,20 @@ const LEVELS=[{name:T('Станція «Остання»','Last Station'),sign:'
 const MAP_ST=[T('Остання','Last'),T('Безіменна','Nameless'),T('Зарічна','Zarichna'),T('Бастіон','Bastion'),T('Водосховище','Reservoir'),T('Депо ★','Depot ★')];
 const TRAIN_COST={m:6,g:7},GEN_FIX0={m:3,g:3},DOOR_X=-70;
 const coreDay=l=>LV().mil&&l===2?(G.partsDay||99):LV().partsKuz&&l===1?(G.partsDay||99):CORE_DAY[l];
-const bossName=()=>LV().depot?(G&&G.day<LV().days?T('ОБХІДНИК','THE LINEWALKER'):T('МАТКА','THE MOTHER')):LV().water?T('УТОПЛЕНИК','THE DROWNED'):LV().boss2?T('ЗГУСТОК','THE CLOT'):LV().ruin?T('ГРИБНИК','THE FUNGAL ONE'):T('ГРОМИЛО','THE BRUTE');
-const LV=()=>LEVELS[G.lvl];
+const bossName=()=>G&&G.endless?T(...BK_NAME[(G.muts.find(m=>m.boss&&!m.dead)||{}).bk||G.bossKind||'brute']):LV().depot?(G&&G.day<LV().days?T('ОБХІДНИК','THE LINEWALKER'):T('МАТКА','THE MOTHER')):LV().water?T('УТОПЛЕНИК','THE DROWNED'):LV().boss2?T('ЗГУСТОК','THE CLOT'):LV().ruin?T('ГРИБНИК','THE FUNGAL ONE'):T('ГРОМИЛО','THE BRUTE');
+const INF={...LEVELS[5],name:T('Нескінченна лінія','Endless Line'),sign:'∞',days:9999,boss:[],diff:1.3,start:{m:26,g:16},tut:false,endless:true,spores:true};
+const LV=()=>G&&G.endless?INF:LEVELS[G.lvl];
+const INF_BK=['brute','clot','fungal','drowned','liner','matka'],INF_EVERY=4,INF_BEST='laststation_inf_best';
+const BK_NAME={brute:['ГРОМИЛО','THE BRUTE'],clot:['ЗГУСТОК','THE CLOT'],fungal:['ГРИБНИК','THE FUNGAL ONE'],drowned:['УТОПЛЕНИК','THE DROWNED'],liner:['ОБХІДНИК','THE LINEWALKER'],matka:['МАТКА','THE MOTHER']};
+const BK_SPR={brute:'boss',clot:'boss2',fungal:'boss3',drowned:'boss5',liner:'boss6'},BK_SPD={brute:22,clot:16,fungal:14,drowned:15,liner:18};
+const BK=m=>m.bk||(LV().depot?(m.matka?'matka':'liner'):LV().water?'drowned':LV().boss2?'clot':LV().ruin?'fungal':'brute');
+const isBossDay=d=>LV().endless?d%INF_EVERY===0:LV().boss.includes(d);
+const infBest=()=>{try{return +localStorage.getItem(INF_BEST)||0;}catch(e){return 0;}};
 // ---- рівень 5: вода й насоси
 const WATER_GEN=7,WATER_MAX=12,WATER_CART=.6,PUMP_COST=[{m:4,g:3},{m:6,g:6}],PUMP_FIX={m:2,g:1},PUMP_HP=2,RETREAT=()=>LV().ruin||LV().water||LV().depot;
 const DEPST=[T('КАРАНТИН','QUARANTINE'),T('ДЕПО','DEPOT')],CRANE_COST={g:3},FLAME_COST={m:4,g:6},CRANE_X=290,GATE_X=-258;
 const WMARKS=[T('ДЕНЬ 40 · ПО КОЛІНО','DAY 40 · KNEE DEEP'),T('ДЕНЬ 63 · ПО ПОЯС','DAY 63 · WAIST DEEP'),T('НАСОС №2 КЛИНИТЬ','PUMP 2 JAMS'),T('ВОДА НЕ ТЕРПИТЬ','WATER DOES NOT WAIT'),T('ДЕНЬ 90 · ВОНО ПІД ВОДОЮ','DAY 90 · IT IS UNDERWATER'),T('СЛУХАЙ НАСОСИ','LISTEN TO THE PUMPS')];
-const SAVE_KEY='laststation_save_v8',PROG_KEY='laststation_progress';
+const SAVE_KEY='laststation_save_v8',SAVE_KEY_C=SAVE_KEY,PROG_KEY='laststation_progress';
 let W=240;
 const cv=document.getElementById('cv'),ctx0=cv.getContext('2d',{alpha:false})||cv.getContext('2d');let ctx=ctx0;
 const lc=document.createElement('canvas'),lx=lc.getContext('2d');
@@ -357,13 +364,13 @@ const PERKS={
 const pk=k=>(G.perks&&G.perks[k])||0;
 const wallHp=l=>Math.round(WALL_HP[l]*(1+.35*pk('wall')));
 const magSize=()=>MAG+3*pk('mag');
-const hpMax=()=>3+pk('hp')+(G&&G.ngp?1:0);let NGP=false;const DIFF=()=>LEVELS[G.lvl].diff*(G&&G.ngp?1.5:1);
+const hpMax=()=>3+pk('hp')+(G&&G.ngp?1:0);let NGP=false;const DIFF=()=>LV().diff*(G&&G.ngp?1.5:1)*(G&&G.endless?1+Math.max(0,G.day-8)*.05:1);
 const RES_CAP={1:0,2:4,3:8,4:99};
 const resCost=()=>({j:3+(G.research||0)});
 
-function newGame(lvl){
-  lvl=lvl||0;const L=LEVELS[lvl];
-  G={ngp:NGP,lvl,t:0,phase:'day',day:1,over:false,wave:false,bossPending:false,bossHp:0,spawnL:0,spawnR:0,spawnT:0,
+function newGame(lvl,inf){
+  lvl=lvl||0;const L=inf?INF:LEVELS[lvl];
+  G={ngp:NGP,endless:!!inf,lvl,t:0,phase:'day',day:1,over:false,wave:false,bossPending:false,bossHp:0,spawnL:0,spawnR:0,spawnT:0,
     player:{x:WORLD+36,dir:-1,m:Math.round(L.start.m*(NGP?1.5:1)),g:Math.round(L.start.g*(NGP?1.5:1)),j:0,hp:NGP?4:3,walk:0,hitCd:0,payCd:0,ammo:MAG,reload:0,gcd:0,recoil:0,riding:true},
     stash:{x:22,m:0,g:0,cd:0},
     cart:{type:'cart',x:WORLD+40,state:'arriving',intro:true,wheel:0,t:0,paid:{m:0,g:0,j:0}},cartDay:1,perks:{},research:0,jarProg:0,
@@ -463,7 +470,7 @@ function endTut(){
   if(G.lvl===0)for(const k of['core','tool:hammer','tool:pick','tool:rifle','wall','lab','barracks','farm','trap'])seenAdd(k);
   G.tut=null;showTut();$('bc').classList.remove('hl');hlList=[];
   const P=G.player;if(P.riding){P.riding=false;G.cart.x=STOP;G.cart.state=G.cart.broken?'broken':'waiting';P.x=STOP-20;}
-  banner(T(`День 1 з ${LV().days}`,`Day 1 of ${LV().days}`),'#fde68a');save();
+  banner(LV().endless?T('Нескінченна лінія · День 1','Endless Line · Day 1'):T(`День 1 з ${LV().days}`,`Day 1 of ${LV().days}`),'#fde68a');save();
 }
 /* ===== підсвітка: у першому навчанні — те, про що каже Клин; далі — лише нові, ще не бачені будівлі ===== */
 const HL_SZ={core:[30,40],bench:[24,12],shed:[22,12],armory:[20,23],snrack:[20,23],flrack:[20,23],wall:[14,24],turret:[10,18],trap:[10,5],spdock:[22,26],lab:[26,23],barracks:[28,26],farm:[28,26],plate:[12,14],pump:[18,22],crane:[22,30],gate:[22,40],door:[24,40],post:[26,34],hatch:[16,10],recruit:[8,14],patch:[14,6],cart:[44,16]};
@@ -624,7 +631,7 @@ function update(dt){
     G.t+=dt;
     const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
     // 1-й рівень, остання ніч: світанок не настане, поки Громило живий
-    if(G.t>=len&&G.phase==='night'&&(!RETREAT()||LV().depot)&&!LV().mil&&G.day===LV().days&&LV().boss.includes(G.day)&&(G.bossPending||G.muts.some(m=>m.boss&&!m.dead&&!m.flee))){G.t=len-.01;if(!G.bossHold){G.bossHold=1;banner(T('Світанку не буде, поки ','No dawn while ')+bossName()+(LV().depot?T(' жива!',' lives!'):T(' живий!',' lives!')),'#f87171',2600);}}
+    if(G.t>=len&&G.phase==='night'&&(LV().endless||(!RETREAT()||LV().depot)&&!LV().mil&&G.day===LV().days&&LV().boss.includes(G.day))&&(G.bossPending||G.muts.some(m=>m.boss&&!m.dead&&!m.flee))){G.t=len-.01;if(!G.bossHold){G.bossHold=1;banner(T('Світанку не буде, поки ','No dawn while ')+bossName()+(LV().depot?T(' жива!',' lives!'):T(' живий!',' lives!')),'#f87171',2600);}}
     if(G.t>=len){G.t=0;if(G.phase==='day')startNight();else startDay();if(G.over)return;}
   }
   updTut();
@@ -704,8 +711,8 @@ function update(dt){
       if(F.st===2){F.dt-=dt;if(F.dt<=0&&(F.dogs>0||F.big>0)){F.dt=F.dogs>0?rand(.5,1.1):1.5;
         if(F.dogs>0){F.dogs--;G.muts.push({x:RIFT_X+rand(-3,3),side:1,dog:true,hp:Math.round((1+Math.floor(G.day/6))*DIFF()),speed:rand(46,56),atk:0,walk:0,flee:false,lunge:0});sfx('die');}
         else{F.big--;G.muts.push({x:RIFT_X,side:1,big:true,hp:Math.round((6+Math.floor(G.day/4))*DIFF()),speed:rand(14,17),atk:0,walk:0,flee:false,lunge:0});}}}}
-    if(G.bossPending&&G.t>6&&LV().depot&&G.day>=LV().days){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({matka:true,boss:true,big:true,x:bsd*rand(245,265),emerge:1,side:bsd,hp:G.bossHp,max:G.bossHp,speed:0,atk:0,walk:0,flee:false,lunge:0});shake=6;banner(T('МАТКА ПРОРОСТАЄ ','THE MOTHER BREAKS THROUGH ')+(bsd<0?T('ЗЛІВА! Веди вогнеметників 📣','ON THE LEFT! Lead the flamers 📣'):T('СПРАВА! Веди вогнеметників 📣','ON THE RIGHT! Lead the flamers 📣')),'#c084fc',3600);sfx('roar');}
-    if(G.bossPending&&G.t>4&&!(LV().depot&&G.day>=LV().days)){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:LV().depot?Math.round(G.bossHp*1.35):G.bossHp,max:LV().depot?Math.round(G.bossHp*1.35):G.bossHp,liner:!!LV().depot,boss:true,big:true,speed:LV().depot?18+G.day*.4:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
+    if(G.bossPending&&G.t>6&&(LV().endless?G.bossKind==='matka':LV().depot&&G.day>=LV().days)){G.bossPending=false;const bsd=G.bossSide||1;G.muts.push({bk:'matka',matka:true,boss:true,big:true,x:bsd*rand(245,265),emerge:1,side:bsd,hp:G.bossHp,max:G.bossHp,speed:0,atk:0,walk:0,flee:false,lunge:0});shake=6;banner(T('МАТКА ПРОРОСТАЄ ','THE MOTHER BREAKS THROUGH ')+(bsd<0?T('ЗЛІВА! Веди вогнеметників 📣','ON THE LEFT! Lead the flamers 📣'):T('СПРАВА! Веди вогнеметників 📣','ON THE RIGHT! Lead the flamers 📣')),'#c084fc',3600);sfx('roar');}
+    if(G.bossPending&&G.t>4&&!(LV().endless?G.bossKind==='matka':LV().depot&&G.day>=LV().days)){G.bossPending=false;const bsd=G.bossSide||1;const mh=LV().mil?MILHOLES.filter(h=>sgn(h)===bsd):null;G.muts.push({x:LV().water?bsd*560:mh&&mh.length?mh[ri(0,mh.length-1)]:bsd*640,emerge:LV().water||(mh&&mh.length)?1:0,side:bsd,hp:LV().depot?Math.round(G.bossHp*1.35):G.bossHp,max:LV().depot?Math.round(G.bossHp*1.35):G.bossHp,liner:!!LV().depot,boss:true,big:true,speed:LV().depot?18+G.day*.4:LV().water?15+G.day*.3:LV().boss2?16+G.day*.3:LV().ruin?14+G.day*.3:22+G.day*.4,atk:0,walk:0,flee:false,lunge:0});if(LV().endless){const b=G.muts[G.muts.length-1],k=G.bossKind||'brute';b.bk=k;b.liner=k==='liner';b.x=bsd*640;b.emerge=0;b.hp=b.max=Math.round(G.bossHp*(k==='liner'?1.2:1));b.speed=BK_SPD[k]+Math.min(G.day,40)*.3;}banner(bossName()+T(' ЙДЕ ',' IS COMING ')+(bsd<0?T('ЗЛІВА!','FROM THE LEFT!'):T('СПРАВА!','FROM THE RIGHT!')),'#f87171',3200);sfx('roar');}
   }
   for(const o of G.structs)if(o.type==='turret'&&o.built)updTurret(o,dt);
   if(G.phase==='day')for(const pt of G.patches){pt.t=(pt.t||20)-dt;if(pt.t<=0){pt.t=rand(18,26);if(pt.rem>0&&G.items.filter(i=>Math.abs(i.x-pt.x)<12).length<2){pt.rem--;dropItem('m',pt.x+rand(-4,4),GY-6,rand(-25,25),-60);}}}
@@ -756,11 +763,11 @@ function startNight(){
   const gd=G.surv.filter(s=>s.role==='guard'||s.beret).length,n=Math.round((3+G.day*2.05)*(G.horde?3:G.wave?2:1)*DIFF()*(1+.07*Math.max(0,gd-1)));
   const kas=G.surv.find(s=>s.role==='kasper');
   if(kas){const l=Math.round(n*rand(.2,.8));G.spawnL=l;G.spawnR=n-l;}else{G.spawnL=Math.ceil(n/2);G.spawnR=Math.floor(n/2);}G.spawnT=4;
-  G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!LV().boss.includes(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
+  G.spore=null;if(LV().spores&&G.day>=2&&G.day%2===0&&!isBossDay(G.day)){const sd=Math.random()<.5?-1:1;G.spore={x:sd*240,side:sd,t:0};}
   if(kas)setTimeout(()=>{if(!G||G.over||G.phase!=='night')return;const t=G.bossPending?(G.bossSide<0?T('Каспер: гриби шепочуть… ВОНО йде ЗЛІВА! Зліва!','Kasper: the mushrooms whisper… IT comes from the LEFT! Left!'):T('Каспер: гриби шепочуть… ВОНО йде СПРАВА! Справа!','Kasper: the mushrooms whisper… IT comes from the RIGHT! Right!')):G.spore?T('Каспер: гриби сьогодні дихають! Тримайтеся подалі від фіолетового туману!','Kasper: the mushrooms breathe tonight! Keep away from the purple fog!'):G.spawnL>G.spawnR*1.4?T('Каспер: зліва! Їх більше зліва, я чую, як вони шкребуть!','Kasper: left! More of them on the left, I hear them scratching!'):G.spawnR>G.spawnL*1.4?T('Каспер: справа! Справа шкребуть!','Kasper: right! Scratching on the right!'):T('Каспер: звідусіль… вони звідусіль…','Kasper: from everywhere… they come from everywhere…');banner(t,'#c4b5fd',3200);babble(t,rand(90,230),18);},2600);
   G.rift=null;if(G.day===5||G.day===7||G.wave||(G.day>=13&&G.day%2===1)){G.rift={t:0,st:0,dogs:2+Math.floor(G.day/3)+(G.wave?2:0),big:G.day>=7?1:0,dt:0};}
   if(LV().water)for(const o of G.structs)if(o.type==='pump'&&o.level===1&&!o.down&&G.day>=(o.brkDay||0))o.brkT=rand(15,NIGHT_LEN*.6);
-  if(LV().boss.includes(G.day)){G.bossPending=true;G.bossSide=Math.random()<.5?-1:1;G.bossHp=Math.round(90*DIFF()*(1+LV().boss.indexOf(G.day)*.5)*(LV().depot?1.15:1)*(G.ngp?1.2:1));}
+  if(isBossDay(G.day)){G.bossPending=true;G.bossSide=Math.random()<.5?-1:1;G.bossHp=Math.round(90*DIFF()*(1+LV().boss.indexOf(G.day)*.5)*(LV().depot?1.15:1)*(G.ngp?1.2:1));if(LV().endless){const n=G.day/INF_EVERY-1;G.bossKind=INF_BK[n%INF_BK.length];G.bossHp=Math.round(90*DIFF()*(1+n*.3)*(G.bossKind==='matka'?1.2:1)*(G.ngp?1.2:1));}}
   banner(G.horde?T(`Остання ніч: ОРДА! Тримайтеся до світанку!`,`Last night: THE HORDE! Hold until dawn!`):G.wave?T(`Ніч ${G.day}: ВЕЛИКА ХВИЛЯ`,`Night ${G.day}: BIG WAVE`):G.bossPending?T(`Ніч ${G.day}: земля тремтить…`,`Night ${G.day}: the ground trembles…`):T(`Ніч ${G.day}: вони йдуть`,`Night ${G.day}: they are coming`),G.wave||G.bossPending?'#f87171':'#93c5fd');sfx('night');
 }
 function startDay(){
@@ -797,7 +804,7 @@ function startDay(){
     if(G.day>=4&&!G.snipe&&G.surv.some(s=>s.beret))setTimeout(beretBlueprint,3600);}
   if(pk('trap'))for(const o of G.structs)if(o.type==='trap'&&(o.ring===1||core().level>=2))o.armed=true;
   if(LV().depot){const back=(G.spid||[]).length;G.spid=[];G.spiders=Math.min(SPIDER_MAX,(G.spiders||0)+back+(pk('trap')?2:0));if(pk('trap'))msgX+=T(` · Інженери зібрали 2 павуків 🕷 (${G.spiders}/${SPIDER_MAX})`,` · Engineers built 2 spiders 🕷 (${G.spiders}/${SPIDER_MAX})`);}
-  let msg=(G.day===LV().days?T('Останній день! Протримайся!','Last day! Hold on!'):T(`День ${G.day} з ${LV().days}`,`Day ${G.day} of ${LV().days}`))+msgX;
+  let msg=(LV().endless?T(`День ${G.day} · рекорд ${infBest()}`,`Day ${G.day} · best ${infBest()}`):G.day===LV().days?T('Останній день! Протримайся!','Last day! Hold on!'):T(`День ${G.day} з ${LV().days}`,`Day ${G.day} of ${LV().days}`))+msgX;
   if(G.sortie&&G.day>G.sortie.day){
     const PP=G.player,lg=ri(4,8),lm=ri(8,14);PP.g=Math.min(CAP.g,PP.g+lg);PP.m=Math.min(CAP.m,PP.m+lm);let lost=0;
     for(const s of G.sortie.members){if(s.dead)continue;if(Math.random()<.1){s.dead=true;lost++;}else{s.role='guard';s.gone=false;s.x=ladderX();s.climb=1;s.down=true;}}
@@ -979,8 +986,8 @@ function hurtMut(m,dmg,dir,src){
   if(m.dead)return;
   if(m.sub>0||(m.emerge>0&&(m.root||m.matka)))return;
   if(m.root||m.matka)dmg*=src&&src.fl?3:m.matka?.6:.35;if(m.matka&&m.shield)dmg*=.6;
-  if(m.boss&&m.flee&&RETREAT()&&G.day<LV().days)return;
-  m.hp-=dmg;m.hit=.09;if(m.boss&&RETREAT()&&G.day<LV().days&&!m.flee&&m.hp<=m.max*.5){m.hp=Math.ceil(m.max*.5);m.flee=true;banner(LV().depot?T('МАТКА ховається під плиту… Коріння в’яне. Вона повернеться.','THE MOTHER hides under the slab… The roots wither. She will return.'):LV().water?T('УТОПЛЕНИК іде під воду… Він повернеться.','THE DROWNED sinks under the water… He will return.'):T('ГРИБНИК відступає в тунель… Воно повернеться.','THE FUNGAL ONE retreats into the tunnel… It will return.'),LV().water?'#7dd3fc':'#c4b5fd',3200);sfx('roar');return;}if(!m.boss&&!m.root){m.x+=dir*1.5;m.atk=Math.max(m.atk,.12);}blood(m.x,GY-(m.boss?16:m.big?10:7),5);
+  if(m.boss&&m.flee&&RETREAT()&&!LV().endless&&G.day<LV().days)return;
+  m.hp-=dmg;m.hit=.09;if(m.boss&&RETREAT()&&!LV().endless&&G.day<LV().days&&!m.flee&&m.hp<=m.max*.5){m.hp=Math.ceil(m.max*.5);m.flee=true;banner(LV().depot?T('МАТКА ховається під плиту… Коріння в’яне. Вона повернеться.','THE MOTHER hides under the slab… The roots wither. She will return.'):LV().water?T('УТОПЛЕНИК іде під воду… Він повернеться.','THE DROWNED sinks under the water… He will return.'):T('ГРИБНИК відступає в тунель… Воно повернеться.','THE FUNGAL ONE retreats into the tunnel… It will return.'),LV().water?'#7dd3fc':'#c4b5fd',3200);sfx('roar');return;}if(!m.boss&&!m.root){m.x+=dir*1.5;m.atk=Math.max(m.atk,.12);}blood(m.x,GY-(m.boss?16:m.big?10:7),5);
   if(m.hp<=0){killMut(m);if(src&&src.xp!==undefined){src.xp+=m.boss?5:1;lvlCheck(src);}}
 }
 function lvlCheck(s){
@@ -1006,7 +1013,7 @@ function updMut(m,dt){
   if(m.flee&&LV().mil&&!m.dive){let bh=null,bd=1e9;for(const h of MILHOLES){const d=Math.abs(h-m.x);if(d<bd){bd=d;bh=h;}}m.dive=bh;}
   if(m.flee&&m.dive!=null){const d=m.dive-m.x;if(Math.abs(d)<2){m.dead=true;for(let i=0;i<8;i++)G.fx.push({x:m.x+rand(-4,4),y:GY-1,vx:rand(-16,16),vy:rand(-30,-8),t:0,life:.6,c:'#4a423a',sz:.5});return;}m.x+=sgn(d)*m.speed*1.8*dt;m.walk+=dt;m.face=sgn(d);return;}
   if(m.flee){m.x+=m.side*m.speed*(m.boss?4.2:1.8)*dt;m.walk+=dt;m.face=m.side;if(Math.abs(m.x)>WORLD+20)m.dead=true;return;}
-  if(m.boss&&LV().water){
+  if(m.boss&&BK(m)==='drowned'){
     if(m.sub>0){m.sub-=dt;const d=m.subTx-m.x;m.x+=sgn(d)*Math.min(Math.abs(d),95*dt);m.face=sgn(d)||m.face;if(Math.random()<dt*14)G.fx.push({x:m.x+rand(-10,10),y:GY-G.wd,vx:rand(-10,10),vy:rand(-20,-6),t:0,life:.5,c:'#9fe7f0',sz:.4});
       if(m.sub<=0){m.sub=0;m.side=sgn(m.x)||1;m.atk=.9;shake=Math.max(shake,4);sfx('roar');for(let i=0;i<30;i++)G.fx.push({x:m.x+rand(-14,14),y:GY-G.wd,vx:rand(-60,60),vy:rand(-110,-30),t:0,life:.9,c:i%2?'#9fe7f0':'#3b7a86',sz:rand(.4,.9)});
         const v=G.surv.find(q=>!q.dead&&!q.gone&&!q.inside&&!q.beret&&!q.keeper&&q.role!=='recruit'&&q.role!=='away'&&!(q.climb>0)&&Math.abs(q.x-m.x)<26);
@@ -1041,7 +1048,7 @@ function updMut(m,dt){
     G.flash.push({x:t.x,t:0,y:GY-4,big:1});shake=Math.max(shake,4);decals.push({x:t.x,w:7,t:0,life:25,c:'#141110'});for(let i=0;i<6;i++)G.fx.push({x:t.x+rand(-4,4),y:GY-3,vx:rand(-10,10),vy:rand(-14,-4),t:0,life:1.6,c:'#57534e',sm:1,sz:2,g:-4});for(let i=0;i<20;i++)G.fx.push({x:t.x,y:GY-3,vx:rand(-70,70),vy:rand(-110,-30),t:0,life:.7,c:i%2?'#f97316':'#57534e'});sfx('thud');if(m.dead)return;}
   m.x=Math.max(-WORLD-20,Math.min(WORLD+20,m.x));
   if(m.atk>0)return;
-  const hr=m.boss?(LV().boss2?17:12):6;
+  const hr=m.boss?(BK(m)==='clot'?17:12):6;
   for(const s of G.surv){if(s.beret&&!(s.hurt>0)&&!s.gone&&!s.inside&&!(s.climb>0)&&Math.abs(s.x-m.x)<hr&&!G.ending){s.hurt=22;m.atk=1.2;m.lunge=.15;blood(s.x,GY-8,6);sfx('hurt');banner(T('Кешу поранено! Відходить до генератора','Kesha is wounded! Falling back to the generator'),'#f87171',2200);return;}
     if(s.beret||s.keeper||s.role==='recruit'||s.role==='kasper'||s.role==='away'||s.climb>0||s.gone||s.inside||s.dead)continue;if(Math.abs(s.x-m.x)<hr){s.dead=true;if(s.item)s.item.claim=null;m.atk=1.2;m.lunge=.15;blood(s.x,GY-8,10);sfx('hit');return;}}
   if(Math.abs(P.x-m.x)<hr+2&&P.hitCd<=0&&!P.riding&&!G.inside&&!G.cine){
@@ -1053,7 +1060,7 @@ function updMut(m,dt){
 function updRoot(m,dt){
   if(m.matka&&m.flee){m.pods=[];m.wave=null;for(const q of G.muts)if(q.root)q.flee=true;}
   if(m.flee){m.sink=(m.sink||0)+dt*.7;if(Math.random()<dt*8)G.fx.push({x:m.x+rand(-6,6),y:GY-1,vx:rand(-10,10),vy:rand(-20,-6),t:0,life:.6,c:'#5b3a6a',sz:.5});if(m.sink>=1)m.dead=true;return;}
-  if(m.matka){const fin=G.day>=LV().days,fr=m.hp/m.max,ph=fr>.66?1:(fr>.33||!fin)?2:3;m.pods=m.pods||[];
+  if(m.matka){const fin=LV().endless||G.day>=LV().days,fr=m.hp/m.max,ph=fr>.66?1:(fr>.33||!fin)?2:3;m.pods=m.pods||[];
     if(ph!==(m.ph||1)){if(ph===2&&(m.ph||1)===1){shake=12;sfx('thud');for(let i=0;i<34;i++)G.fx.push({x:m.x+rand(-26,26),y:GY-rand(10,46),vx:rand(-90,90),vy:rand(-120,-30),t:0,life:1.4,c:i%3?'#4b5259':'#6b4632',sz:rand(1,2.2)});for(let i=0;i<10;i++)G.fx.push({x:m.x+rand(-20,20),y:GY-rand(10,40),vx:rand(-10,10),vy:rand(-14,-4),t:0,life:2.4,c:'#3fd0c0',sm:1,sz:1.6,g:-3});}m.ph=ph;shake=Math.max(shake,8);sfx('roar');m.tele=0;m.sporeT=1.5;m.waveT=2;for(let i=0;i<30;i++)G.fx.push({x:m.x+rand(-20,20),y:GY-rand(5,45),vx:rand(-50,50),vy:rand(-70,-10),t:0,life:1.4,c:i%2?'#c084fc':'#f97316',sz:rand(.5,1.2)});
       banner(ph===2?T('МАТКА СКИНУЛА ПАНЦИР І РОЗКРИЛА ОКО! Спори летять у станцію — тримайся подалі від місць падіння!','THE MOTHER SHEDS HER SHELL AND OPENS HER EYE! Spores fly into the station — stay clear of where they land!'):T('МАТКА В ЛЮТІ! Шипи йдуть хвилею по підлозі до генератора!','THE MOTHER IS ENRAGED! Spikes surge along the floor toward the generator!'),'#f0abfc',3600);}
     const alive=G.muts.filter(q=>q.root&&!q.dead&&!q.flee);m.shield=alive.length>=5;
@@ -1103,7 +1110,7 @@ function ovrDeal(){const t=OVR_OFFER[G.day%OVR_OFFER.length],tr=G.trust||0,room=
 function killMut(m){if(m.boss)ach(m.matka?'matka':'boss');if(m.matka)ach('boss');
   m.dead=true;blood(m.x,GY-(m.boss?16:7),m.boss?40:14);sfx('die');
   if(m.matka){for(const q of G.muts)if(q.root&&!q.dead){q.dead=true;puff(q.x,GY-6,'#5b3a6a');}for(let i=0;i<40;i++)G.fx.push({x:m.x+rand(-16,16),y:GY-rand(4,30),vx:rand(-60,60),vy:rand(-90,-20),t:0,life:1.2,c:i%3?'#a46be8':'#f97316',sz:rand(.5,1.1)});}
-  if(!m.root&&!m.matka)corpses.push({x:m.x,kind:m.boss?(LV().depot?'boss6':LV().water?'boss5':LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut',dir:m.face||-m.side,t:0});decals.push({x:m.x,w:m.boss?14:m.big?9:6,t:0,life:40,c:'#3a1010'});if(m.boss)shake=5;
+  if(!m.root&&!m.matka)corpses.push({x:m.x,kind:m.boss?BK_SPR[BK(m)]||'boss':m.dog?'dog':m.big?'big':'mut',dir:m.face||-m.side,t:0});decals.push({x:m.x,w:m.boss?14:m.big?9:6,t:0,life:40,c:'#3a1010'});if(m.boss)shake=5;
   if(m.boss&&LV().ruin){G.cmdrFall={x:m.x,t:0,dir:(m.face||-m.side)>0?1:-1};for(const q of G.muts)if(!q.dead&&q!==m)q.flee=true;}
   if(m.boss){for(let i=0;i<12;i++)dropItem('m',m.x,GY-14,rand(-60,60),rand(-120,-60));for(let i=0;i<6;i++)dropItem('g',m.x,GY-14,rand(-60,60),rand(-120,-60));banner(bossName()+T(' ЗНИЩЕНО!',' IS DESTROYED!'),'#86efac',3000);sfx('day');}
   else if(Math.random()<.3)dropItem(Math.random()<.5?'g':'m',m.x,GY-8,rand(-20,20),-70);
@@ -1144,7 +1151,7 @@ function survSpr(s){
   else up='hang';
   const a=set[up];return a[li]||a[0];
 }
-function mutSet(m){return S[m.boss?(LV().depot?'boss6':LV().water?'boss5':LV().boss2?'boss2':LV().ruin?'boss3':'boss'):m.dog?'dog':m.big?'big':'mut'];}
+function mutSet(m){return S[m.boss?BK_SPR[BK(m)]||'boss':m.dog?'dog':m.big?'big':'mut'];}
 function mutSpr(m){const set=mutSet(m);if(m.lunge>0||(m.atk>(m.boss?1.25:.75)&&m.walk<=0))return set.atk;return m.walk>0?set.walk[Math.floor(m.walk*(m.boss?6:m.dog?14:9))%6]:set.stand;}
 function render(){
   if(G.inside){drawInside();return;}
@@ -1677,7 +1684,7 @@ function updHud(){
   {const t='❤'.repeat(Math.max(0,P.hp))+'♡'.repeat(Math.max(0,hpMax()-P.hp));if($('hHp').dataset.t!==t){$('hHp').dataset.t=t;$('hHp').innerHTML=emo(t);}}
   {let wd=Math.ceil(G.day/WAVE_EVERY)*WAVE_EVERY;if(LV().mil&&wd>LV().days)wd=LV().days;const n=wd-G.day;const t=G.wave&&G.phase==='night'?T('🌊 ХВИЛЯ!','🌊 WAVE!'):n===0?T('🌊 хвиля цієї ночі','🌊 wave tonight'):T(`🌊 за ${n} дн.`,`🌊 in ${n} d.`);if($('hWave').dataset.t!==t){$('hWave').dataset.t=t;$('hWave').innerHTML=emo(t);}}
   {const t=(G.phase==='day'?T('☀ День ','☀ Day '):T('☾ Ніч ','☾ Night '))+G.day;if($('hDay').dataset.t!==t){$('hDay').dataset.t=t;$('hDay').innerHTML=emo(t);}}
-  {const t=`🎯 ${Math.min(G.day,LV().days)}/${LV().days}`;if($('goal').dataset.t!==t){$('goal').dataset.t=t;$('goal').innerHTML=emo(t);}}
+  {const t=LV().endless?`♾ ${G.day}`:`🎯 ${Math.min(G.day,LV().days)}/${LV().days}`;if($('goal').dataset.t!==t){$('goal').dataset.t=t;$('goal').innerHTML=emo(t);}}
   const len=G.phase==='day'?DAY_LEN:NIGHT_LEN;
   const bar=$('phase').firstChild;bar.style.width=(G.tut&&G.tut.step<2?100:100-G.t/len*100)+'%';bar.style.background=G.phase==='day'?'#facc15':(G.wave?'#dc2626':'#60a5fa');
   {const t=`👥${popNow()}/${popCap()} 🔨${cnt('eng')} 🔫${cnt('guard')+cnt('away')+cnt('crew')} ⛏${cnt('scav')} 🧍${cnt('idle')}`;if($('hRoles').dataset.t!==t){$('hRoles').dataset.t=t;$('hRoles').innerHTML=emo(t);}}
@@ -1735,7 +1742,7 @@ function babble(text,base,n){try{if(!AC)return;const t0=AC.currentTime+.02,ch=Ar
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(bp);bp.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.06);}}catch(e){}}
 
 /* ================= end states ================= */
-function lose(why){if(G.over)return;G.over=true;clearSave();setTimeout(()=>{$('endT').textContent=why==='gen'?T('ГЕНЕРАТОР ЗГАС','THE GENERATOR WENT OUT'):T('ТЕМРЯВА ПОГЛИНУЛА ТЕБЕ','THE DARKNESS TOOK YOU');$('endS').textContent=T(`${LV().name}: протримався ${G.day} з ${LV().days} днів.`,`${LV().name}: survived ${G.day} of ${LV().days} days.`);$('bNext').style.display='none';$('endS').insertAdjacentHTML('beforeend',`<div class="tml" style="margin-top:8px;color:#fbbf24;font-size:13px">${timeLine()}</div>`);$('end').classList.add('on');paused=true;},900);}
+function lose(why){if(G.over)return;G.over=true;clearSave();setTimeout(()=>{$('endT').textContent=why==='gen'?T('ГЕНЕРАТОР ЗГАС','THE GENERATOR WENT OUT'):T('ТЕМРЯВА ПОГЛИНУЛА ТЕБЕ','THE DARKNESS TOOK YOU');if(LV().endless){const b=infBest(),nb=G.day>b;if(nb)try{localStorage.setItem(INF_BEST,G.day);}catch(e){}$('endS').textContent=T(`Нескінченна лінія: протримався ${G.day} дн.`,`Endless Line: survived ${G.day} days.`)+(nb?T(' Новий рекорд!',' New record!'):T(` Рекорд: ${b}.`,` Best: ${b}.`));}else $('endS').textContent=T(`${LV().name}: протримався ${G.day} з ${LV().days} днів.`,`${LV().name}: survived ${G.day} of ${LV().days} days.`);$('bNext').style.display='none';if(!LV().endless)$('endS').insertAdjacentHTML('beforeend',`<div class="tml" style="margin-top:8px;color:#fbbf24;font-size:13px">${timeLine()}</div>`);$('end').classList.add('on');paused=true;},900);}
 /* ================= фінал: станцію захищено, дрезина стає бронепоїздом ================= */
 const END_LINES=[
  T('Світанок, командире! Ми вистояли. Генератор гуде, люди живі — станцію захищено.','Dawn, commander! We held out. The generator hums, people are alive — the station is safe.'),
@@ -2167,11 +2174,12 @@ function drawInside(){const c=ctx,T0=VY0,now=performance.now(),P=G.player;
   if(G.trans>0){c.fillStyle=`rgba(0,0,0,${G.trans})`;c.fillRect(0,T0,W,VH);}}
 /* ================= save / load ================= */
 const TRANSIENT=['claim','job','item','room','payObj','pile','op','opT'];
-function save(){try{if(!G||G.over||G.ending)return;
+const SK=()=>G&&G.endless?SAVE_KEY+'_inf':SAVE_KEY;
+function save(){try{if(!G||G.over||G.ending)return;const SAVE_KEY=SK();
   const data=JSON.stringify(G,(k,v)=>{if(TRANSIENT.includes(k))return undefined;if(k==='members')return v.map(m=>G.surv.indexOf(m));if(['fly','fx','trac','flash'].includes(k))return [];return v;});
   JSON.parse(data);try{localStorage.setItem(SAVE_KEY,data);}catch(e){}try{if(window.AndroidStore)AndroidStore.put(SAVE_KEY,data);}catch(e){}}catch(e){}}
-function saveTexts(){const a=[];try{if(window.AndroidStore){const t=AndroidStore.get(SAVE_KEY);if(t)a.push(t);}}catch(e){}try{const t=localStorage.getItem(SAVE_KEY);if(t&&!a.includes(t))a.push(t);}catch(e){}return a;}
-function loadSave(){for(const t of saveTexts())if(loadSaveT(t))return true;return false;}
+function saveTexts(SAVE_KEY0){const SAVE_KEY=SAVE_KEY0||SAVE_KEY_C;const a=[];try{if(window.AndroidStore){const t=AndroidStore.get(SAVE_KEY);if(t)a.push(t);}}catch(e){}try{const t=localStorage.getItem(SAVE_KEY);if(t&&!a.includes(t))a.push(t);}catch(e){}return a;}
+function loadSave(k){for(const t of saveTexts(k))if(loadSaveT(t))return true;return false;}
 function loadSaveT(t){try{if(!t)return false;const g=JSON.parse(t);if(!g||!g.structs||!g.surv||!g.player)return false;if(LEVELS[g.lvl]&&LEVELS[g.lvl].depot){g.structs=g.structs.filter(o=>o.type!=='crane'&&o.type!=='trap');if(!g.structs.some(o=>o.type==='spdock'))g.structs.push({type:'spdock',x:-27});if(g.spiders==null)g.spiders=2;g.spid=[];g.drop=null;}
   if(!g.structs.some(o=>o.type==='plate'))g.structs.push({type:'plate',x:22,pending:false,prog:0});
   for(const o of g.structs){if(o.type==='turret'&&o.lv==null)o.lv=o.built?1:0;if(o.type==='core'&&o.armorLv==null){o.armorLv=0;o.armor=0;}if(o.type==='plate'&&o.prog==null){o.pending=false;o.prog=0;}}
@@ -2181,7 +2189,7 @@ function loadSaveT(t){try{if(!t)return false;const g=JSON.parse(t);if(!g||!g.str
   for(const s of g.surv){if(s.inside){s.inside=false;s.dig=0;}s.claim=s.job=s.item=s.room=null;s.follow=false;}
   for(const it of g.items)it.claim=null;
   g.inside=false;g.cine=null;g.cmdrFall=null;g.payObj=null;g.tut=null;g.fly=[];g.fx=[];g.trac=[];g.flash=[];G=g;NGP=!!g.ngp;camX=G.player.x-W/2;lvClass();showTut();return true;}catch(e){return false;}}
-function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}try{if(window.AndroidStore)AndroidStore.del(SAVE_KEY);}catch(e){}}
+function clearSave(){const SAVE_KEY=SK();try{localStorage.removeItem(SAVE_KEY);}catch(e){}try{if(window.AndroidStore)AndroidStore.del(SAVE_KEY);}catch(e){}}
 function progKey(){return PROG_KEY+(NGP?'_ngp':'');}
 function prog(){try{return JSON.parse(localStorage.getItem(progKey()))||{unlocked:0};}catch(e){return{unlocked:0};}}
 function progN(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{unlocked:0};}catch(e){return{unlocked:0};}}
@@ -2233,7 +2241,9 @@ function progN(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{unlocke
   requestAnimationFrame(frame);
 })();
 function gfxLabel(){const b=$('bGfx');if(b)b.textContent=['✨ '+T('Графіка: проста','Graphics: simple'),'✨ '+T('Графіка: гарна','Graphics: nice'),'✨ '+T('Графіка: епік','Graphics: epic')][FXQ];}
-function refreshMenu(){gfxLabel();{const nb=$('bNGP');if(nb)nb.style.display=progN().unlocked>=6?'':'none';}{const mt=$('menuTime');if(mt)mt.textContent=TM.run>1?timeLine():'';}
+const infOpen=()=>Math.max(progN().unlocked||0,(()=>{try{return JSON.parse(localStorage.getItem(PROG_KEY+'_ngp')).unlocked||0;}catch(e){return 0;}})())>=6;
+function infLabel(){const b=$('bInf');if(!b)return;const bs=infBest();b.textContent=infOpen()?'♾ '+T('Нескінченна','Endless')+(bs?' · '+bs:''):'🔒 ♾ '+T('Нескінченна','Endless');b.classList.toggle('lock',!infOpen());}
+function refreshMenu(){gfxLabel();infLabel();{const nb=$('bNGP');if(nb)nb.style.display=progN().unlocked>=6?'':'none';}{const mt=$('menuTime');if(mt)mt.textContent=TM.run>1?timeLine():'';}
   let _sv=saveTexts().length>0;
   $('bEnd').style.display=prog().unlocked>0?'':'none';$('bEnd').textContent=T('🎬 Фінали','🎬 Endings');
   $('bLoad').style.display=_sv&&!(G&&!G.over&&$('bResume').style.display==='')?'':'none';
@@ -2303,6 +2313,10 @@ $('bStart').onclick=()=>{audioInit();NGP=false;if(!jGet().p){playIntro(showMap);
 $('bNGP').onclick=()=>{audioInit();NGP=true;showMap();banner(T('☢ НОВА ГРА+: потвор більше й вони міцніші. У тебе +1 ❤ і більше припасів.','☢ NEW GAME+: more and tougher creatures. You get +1 ❤ and more supplies.'),'#fca5a5',4200);};
 $('bMapBack').onclick=()=>$('map').classList.remove('on');
 $('bLvBack').onclick=()=>$('levels').classList.remove('on');
+$('bInf').onclick=()=>{audioInit();if(!infOpen()){const sb=$('menuSub'),o=sb.textContent;sb.textContent=T('🔒 Пройди Депо, щоб відкрити нескінченний режим','🔒 Beat the Depot to unlock Endless mode');setTimeout(()=>{if(sb.textContent.startsWith('🔒'))sb.textContent=o;},2600);return;}
+  NGP=false;$('menu').classList.remove('on');$('bResume').style.display='none';paused=false;
+  if(saveTexts(SAVE_KEY+'_inf').length&&loadSave(SAVE_KEY+'_inf')){banner(T(`Нескінченна лінія · День ${G.day}`,`Endless Line · Day ${G.day}`),'#fde68a');return;}
+  document.body.classList.remove('cine');newGame(5,true);lvClass();sfx('cart');};
 $('bLoad').onclick=()=>{if(loadSave()){$('menu').classList.remove('on');$('bResume').style.display='none';paused=false;banner(T(`${LV().name} · День ${G.day}`,`${LV().name} · Day ${G.day}`),'#fde68a');}};
 $('bNext').onclick=()=>{$('end').classList.remove('on');if(LV().depot&&G.ending){playCredits(G.ending.chosen!=='seal',()=>$('end').classList.add('on'));return;}startLevel(Math.min(LEVELS.length-1,G.lvl+1));};
 $('bMenu').onclick=()=>{document.body.classList.remove('cine');$('end').classList.remove('on');$('bResume').style.display='none';refreshMenu();$('menu').classList.add('on');};
@@ -2598,7 +2612,7 @@ newGame(0);G.tut=null;$('dlg').classList.remove('on');paused=true;refreshMenu();
 try{document.fonts&&document.fonts.ready.then(()=>{try{S.door=ART.doorSpr(false);signK='';}catch(e){}});}catch(e){}
 {const bt=$('boot');if(bt&&bt.textContent.indexOf('Помилка')<0)bt.remove();}
 requestAnimationFrame(frame);
-window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits,ach,aGet,TM:()=>TM,postFX};window.__setFX=q=>{FXQ=q;};window.__setSC=s=>{SC=s;resize();};
+window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits,ach,aGet,TM:()=>TM,lose:w=>lose(w),postFX};window.__setFX=q=>{FXQ=q;};window.__setSC=s=>{SC=s;resize();};
 })();
 </script>
 </body>
