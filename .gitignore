@@ -10,3 +10,4 @@ gen/
 # test run screenshots
 /v[0-9]*_*.png
 /ls_*.png
+/tests/*.png
