@@ -12,3 +12,7 @@ gen/
 /ls_*.png
 /tests/*.png
 /*.png
+tools/android-36.jar
+tools/bundletool/
+*.aab
+tools/aapt2

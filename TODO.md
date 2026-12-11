@@ -289,3 +289,11 @@
 - promo/Ostannya_Stanciya_trailer.mp4 — трейлер 41 с, 1080p, титри українською, фоновий гул.
 - promo/screen_*.png — 7 скриншотів 1920×1080 без титрів.
 - Скрипти: tests/trailer/rec.js + scenes.js (кадри з гри через керований годинник Playwright, потім ffmpeg).
+
+## v21.7 — готовність до Google Play
+- targetSdk 36, збірка через свіжий aapt2 (tools/fetch.sh), крім APK тепер ще й LastStation.aab для Play (перевірено bundletool).
+- appCategory=game, «назад» через OnBackInvokedCallback, повноекранний режим через WindowInsetsController.
+- Іконки mipmap усіх щільностей + адаптивна.
+- Трейлер і скриншоти без спойлерів: Матку замінено Згустком. Обкладинка 1024×500 та іконка 512 у promo/.
+- PRIVACY.md (політика конфіденційності), docs/GOOGLE_PLAY.md (чеклист для Play Console).
+- Відкрите питання: змінити package name з com.claude.laststation до першої публікації.

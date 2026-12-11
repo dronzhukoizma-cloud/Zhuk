@@ -3,7 +3,13 @@ package com.claude.laststation;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.webkit.JavascriptInterface;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.ValueCallback;
@@ -42,10 +48,34 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(0xFF000000);
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                new OnBackInvokedCallback() { @Override public void onBackInvoked() { handleBack(); } });
+        }
+        immersive();
+    }
+
+    // Повноекранний режим: ховаємо статус- і навігаційну панелі (Android 15+ малює застосунок під ними)
+    @SuppressWarnings("deprecation")
+    private void immersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
     }
 
     @Override
-    public void onBackPressed() {
+    public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) immersive(); }
+
+    private void handleBack() {
         web.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false", new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String v) {
@@ -53,6 +83,10 @@ public class MainActivity extends Activity {
             }
         });
     }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() { handleBack(); }
 
     @Override
     protected void onPause() { web.evaluateJavascript("window.pauseGame&&pauseGame()", null); web.onPause(); super.onPause(); }
