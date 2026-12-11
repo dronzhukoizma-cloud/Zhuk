@@ -1,4 +1,4 @@
-package com.claude.laststation;
+package com.zhuk.laststation;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
