@@ -2612,7 +2612,7 @@ newGame(0);G.tut=null;$('dlg').classList.remove('on');paused=true;refreshMenu();
 try{document.fonts&&document.fonts.ready.then(()=>{try{S.door=ART.doorSpr(false);signK='';}catch(e){}});}catch(e){}
 {const bt=$('boot');if(bt&&bt.textContent.indexOf('Помилка')<0)bt.remove();}
 requestAnimationFrame(frame);
-window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits,ach,aGet,TM:()=>TM,lose:w=>lose(w),postFX};window.__setFX=q=>{FXQ=q;};window.__setSC=s=>{SC=s;resize();};
+window.__g={get G(){return G},keys,update,render,core,hurtMut,coreMax,start:(i)=>{$('menu').classList.remove('on');startLevel(i||0);},endTut,nextTut,save,loadSave,LEVELS,WHO,startCine,playCredits,ach,aGet,TM:()=>TM,lose:w=>lose(w),win:()=>win(),postFX};window.__setFX=q=>{FXQ=q;};window.__setSC=s=>{SC=s;resize();};
 })();
 </script>
 </body>
